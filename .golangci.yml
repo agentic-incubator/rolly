@@ -1,0 +1,32 @@
+version: "2"
+
+linters:
+  default: standard  # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - gosec
+    - misspell
+    - nilerr
+    - revive
+    - unconvert
+    - whitespace
+  settings:
+    gosec:
+      excludes:
+        # rolly runs git with fixed arguments, to check that the data folder is ignored.
+        - G204
+        # Files are opened at paths the owner chose: the data folder, the settings file, a file to import.
+        - G304
+        # The same two findings again, from gosec's taint analysis (paths from settings, flags, environment).
+        - G703
+    revive:
+      rules:
+        - name: exported
+          disabled: true  # internal packages; doc comments where they help, not on every name
+  exclusions:
+    presets:
+      - std-error-handling  # unchecked Close/RemoveAll in defers
+formatters:
+  enable:
+    - gofmt
+    - goimports

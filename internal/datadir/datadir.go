@@ -1,0 +1,234 @@
+// Package datadir finds rolly's data folder: the one place that holds the database, the photos, the
+// imported files and the backups. See docs/adr/ADR-004-data-folder-configurable.md.
+//
+// The folder is looked up in this order, and the first answer wins:
+//
+//  1. the --data-dir flag
+//  2. the ROLLY_DATA_DIR environment variable
+//  3. data_dir in the per-user settings file
+//
+// If none of them names a folder, rolly stops and says so. It never picks a folder on its own, and
+// it never starts a fresh empty database: an agent started in some other folder must open the same
+// database as the web app, or nothing at all.
+package datadir
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+
+	"github.com/BurntSushi/toml"
+
+	"github.com/pacphi/rolly/internal/store"
+)
+
+// DefaultName is the folder `rolly init` makes when it is not told where: .rolly in the folder it is
+// run from.
+const DefaultName = ".rolly"
+
+// The folders inside the data folder.
+const (
+	PhotosDir  = "photos"
+	ImportsDir = "imports"
+	BackupsDir = "backups"
+)
+
+// Env is what the lookup reads from the outside world. Tests fill it in by hand, so they never touch
+// the real home folder.
+type Env struct {
+	Getenv func(string) string
+	Home   string // the user's home folder
+	Cwd    string // the folder rolly was started in
+}
+
+// OSEnv reads the real environment.
+func OSEnv() (Env, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return Env{}, fmt.Errorf("find your home folder: %w", err)
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return Env{}, err
+	}
+	return Env{Getenv: os.Getenv, Home: home, Cwd: cwd}, nil
+}
+
+// ConfigPath returns the per-user settings file: $ROLLY_CONFIG, else
+// $XDG_CONFIG_HOME/rolly/config.toml, else ~/.config/rolly/config.toml (the same place willy and
+// sully use, on macOS too).
+func (e Env) ConfigPath() string {
+	if p := e.Getenv("ROLLY_CONFIG"); p != "" {
+		return e.abs(p)
+	}
+	if x := e.Getenv("XDG_CONFIG_HOME"); x != "" {
+		return filepath.Join(x, "rolly", "config.toml")
+	}
+	return filepath.Join(e.Home, ".config", "rolly", "config.toml")
+}
+
+func (e Env) abs(p string) string {
+	if filepath.IsAbs(p) {
+		return filepath.Clean(p)
+	}
+	return filepath.Join(e.Cwd, p)
+}
+
+// Config is the per-user settings file.
+type Config struct {
+	// DataDir is the full path of the data folder. It is always a full path: a relative one would
+	// mean a different folder for every program that reads it.
+	DataDir string `toml:"data_dir"`
+}
+
+// ReadConfig reads the settings file. A missing file is not an error: it returns an empty Config and
+// false.
+func ReadConfig(path string) (Config, bool, error) {
+	var c Config
+	if _, err := toml.DecodeFile(path, &c); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return Config{}, false, nil
+		}
+		return Config{}, false, fmt.Errorf("read the settings file %s: %w", path, err)
+	}
+	return c, true, nil
+}
+
+// WriteConfig writes the settings file, replacing it in one step.
+func WriteConfig(path string, c Config) error {
+	if !filepath.IsAbs(c.DataDir) {
+		return fmt.Errorf("data_dir must be a full path, got %q", c.DataDir)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	var buf bytes.Buffer
+	buf.WriteString("# rolly's settings for this user. `rolly init` writes this file.\n")
+	buf.WriteString("# data_dir is the folder that holds your contacts. It must be a full path.\n")
+	if err := toml.NewEncoder(&buf).Encode(c); err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, buf.Bytes(), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+// Found is a data folder and where its location came from.
+type Found struct {
+	Dir  string
+	From string // for messages: "the --data-dir flag", "ROLLY_DATA_DIR" or "the settings file <path>"
+}
+
+// DB returns the database file inside the folder.
+func (f Found) DB() string { return filepath.Join(f.Dir, store.FileName) }
+
+// Photos returns the photos folder.
+func (f Found) Photos() string { return filepath.Join(f.Dir, PhotosDir) }
+
+// Imports returns the folder that keeps a copy of each imported file.
+func (f Found) Imports() string { return filepath.Join(f.Dir, ImportsDir) }
+
+// Backups returns the backups folder.
+func (f Found) Backups() string { return filepath.Join(f.Dir, BackupsDir) }
+
+// ErrNotConfigured is returned by Resolve when nothing names a data folder.
+var ErrNotConfigured = errors.New("rolly does not know where your data folder is")
+
+// Resolve finds the data folder. flag is the value of --data-dir, or "".
+func Resolve(e Env, flag string) (Found, error) {
+	var f Found
+	switch {
+	case flag != "":
+		f = Found{Dir: e.abs(flag), From: "the --data-dir flag"}
+	case e.Getenv("ROLLY_DATA_DIR") != "":
+		f = Found{Dir: e.abs(e.Getenv("ROLLY_DATA_DIR")), From: "ROLLY_DATA_DIR"}
+	default:
+		path := e.ConfigPath()
+		c, ok, err := ReadConfig(path)
+		if err != nil {
+			return Found{}, err
+		}
+		if !ok || c.DataDir == "" {
+			return Found{}, fmt.Errorf("%w: no --data-dir flag, no ROLLY_DATA_DIR, and no data_dir in %s. Run `rolly init` to make a data folder", ErrNotConfigured, path)
+		}
+		if !filepath.IsAbs(c.DataDir) {
+			return Found{}, fmt.Errorf("data_dir in %s must be a full path, but it is %q", path, c.DataDir)
+		}
+		f = Found{Dir: filepath.Clean(c.DataDir), From: "the settings file " + path}
+	}
+	info, err := os.Stat(f.Dir)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return Found{}, fmt.Errorf("the data folder %s (from %s) does not exist. Run `rolly init`, or fix where it points", f.Dir, f.From)
+		}
+		return Found{}, err
+	}
+	if !info.IsDir() {
+		return Found{}, fmt.Errorf("the data folder %s (from %s) is a file, not a folder", f.Dir, f.From)
+	}
+	return f, nil
+}
+
+// MakeLayout creates the data folder and the folders inside it, readable by the owner only.
+func MakeLayout(dir string) (Found, error) {
+	if !filepath.IsAbs(dir) {
+		return Found{}, fmt.Errorf("the data folder must be a full path, got %q", dir)
+	}
+	f := Found{Dir: filepath.Clean(dir), From: "rolly init"}
+	for _, d := range []string{f.Dir, f.Photos(), f.Imports(), f.Backups()} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			return Found{}, err
+		}
+		if err := os.Chmod(d, 0o700); err != nil { //nolint:gosec // G302: a folder needs the search bit; 0700 is owner only
+			return Found{}, err
+		}
+	}
+	return f, nil
+}
+
+// GitState says how git sees a folder.
+type GitState int
+
+const (
+	GitNotARepo   GitState = iota // the folder is not inside a git repository (or git is not installed)
+	GitIgnored                    // inside a repository, ignored, nothing tracked: the safe state
+	GitNotIgnored                 // inside a repository and not ignored: a commit could pick it up
+	GitTracked                    // inside a repository with files already tracked: they are in history
+)
+
+// GitCheck reports how git sees dir. rolly's data must never enter a repository's history, so
+// `rolly init` and `rolly doctor` both ask.
+func GitCheck(dir string) (GitState, error) {
+	if _, lookErr := exec.LookPath("git"); lookErr != nil {
+		return GitNotARepo, nil //nolint:nilerr // no git on this computer means no repository to leak into
+	}
+	parent := filepath.Dir(dir)
+	top, topErr := exec.Command("git", "-C", parent, "rev-parse", "--show-toplevel").Output()
+	if topErr != nil {
+		return GitNotARepo, nil //nolint:nilerr // git says the folder is not inside a work tree
+	}
+	root := strings.TrimSpace(string(top))
+	tracked, err := exec.Command("git", "-C", root, "ls-files", "--", dir).Output()
+	if err != nil {
+		return GitNotARepo, fmt.Errorf("ask git which files it tracks under %s: %w", dir, err)
+	}
+	if len(bytes.TrimSpace(tracked)) > 0 {
+		return GitTracked, nil
+	}
+	err = exec.Command("git", "-C", root, "check-ignore", "-q", filepath.Join(dir, store.FileName)).Run()
+	if err == nil {
+		return GitIgnored, nil
+	}
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && exit.ExitCode() == 1 {
+		return GitNotIgnored, nil
+	}
+	return GitNotARepo, fmt.Errorf("ask git whether %s is ignored: %w", dir, err)
+}
