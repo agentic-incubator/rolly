@@ -64,4 +64,25 @@ func TestOwnerSetsASourcesLabelAndASetting(t *testing.T) {
 	}
 }
 
+// A flag feeds what rolly works out for people, so changing one works everyone out again.
+func TestChangingAFlagWorksEveryoneOutAgain(t *testing.T) {
+	s, ctx := newService(t)
+	id, _, err := s.AddContact(ctx, Owner, "Val Sample")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.SetMine(ctx, Owner, id, meta.FieldCloseness, "warm"); err != nil {
+		t.Fatal(err)
+	}
+	if p, _ := s.Get(ctx, id); p == nil || !p.Marked {
+		t.Fatalf("a person rated warm counts as marked: %+v", p)
+	}
+	if _, err := s.SetOption(ctx, Owner, meta.VocabCloseness, "warm", OptionChange{Flags: map[string]bool{meta.FlagUnrated: true}}); err != nil {
+		t.Fatal(err)
+	}
+	if p, _ := s.Get(ctx, id); p == nil || p.Marked {
+		t.Errorf("once warm means no rating, that person is no longer marked: %+v", p)
+	}
+}
+
 func second[T any](_ T, err error) error { return err }

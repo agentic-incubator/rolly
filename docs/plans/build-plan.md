@@ -84,8 +84,12 @@ unmerge, and re-import without losing edits.
   are only taken once by default.
 - **Checked against the page itself.** The saved page's own code was run outside a browser to work
   out every person, and that was compared with rolly person by person: every field, source, flag,
-  photo, history entry and merge receipt. Everyone matched. So did the page's counts for its
-  filters, and a sample of searches.
+  photo, history entry and merge receipt. Everyone matched. So did a sample of searches, and the
+  page's counts for the filters rolly can already work out (shown, staff, hidden, edited, marked,
+  logged, with or without email, evidence level, each core source, and two or more core sources).
+- **Not checked yet, because rolly cannot work them out yet:** the duplicate finder, the "close" and
+  "known" filters, the ready-for-newsletter filters and the invite text. They come with the web app
+  (step 4), and the same check can be run again then.
 - **One difference, already known:** the default list holds the same people, but not always in the
   same order. The page sorts names the way a browser does; rolly's sort is simpler. Matching it is
   part of the web app (step 4).

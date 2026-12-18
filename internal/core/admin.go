@@ -65,6 +65,9 @@ func (s *Service) SetOption(ctx context.Context, actor Actor, vocab, choice stri
 			return err
 		}
 		out, _ = w.m.Option(vocab, opt.Key)
+		// A flag can change what is worked out for people (whether a closeness counts as a rating, for
+		// one), so everyone is worked out again.
+		w.all = true
 		_, err := w.journal("", actMetaOption, changeDetail{Field: vocab + "/" + opt.Key, Before: rawJSON(before), After: rawJSON(after)})
 		return err
 	})
