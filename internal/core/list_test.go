@@ -279,3 +279,67 @@ func TestCheckLinkedIn(t *testing.T) {
 		}
 	}
 }
+
+// The three rules of the duplicate finder, one pair each, and who it leaves out.
+func TestDuplicateFinderRules(t *testing.T) {
+	s, ctx := newService(t)
+	add := func(name string, fields map[string]any) string {
+		t.Helper()
+		id, _, err := s.AddContact(ctx, Owner, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(fields) > 0 {
+			if _, err := s.SaveEdit(ctx, Owner, id, EditPatch{Fields: fields}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return id
+	}
+	// Same first and last name, whatever the case, accents or punctuation.
+	name1, name2 := add("Zoë O'Made-Up", nil), add("zoe omadeup", nil)
+	// Same LinkedIn profile and the same first three letters of the first name.
+	link := []string{"https://www.linkedin.com/in/kit-sample/"}
+	link1 := add("Kit Sample", map[string]any{meta.FieldLinks: link})
+	link2 := add("Kitty Changed", map[string]any{meta.FieldLinks: link})
+	// The same profile under a different first name is not a match.
+	other := add("Zed Shared", map[string]any{meta.FieldLinks: link})
+	// Same email.
+	mail1 := add("Pat First", map[string]any{meta.FieldEmails: []string{"pat@example.com"}})
+	mail2 := add("P. Second", map[string]any{meta.FieldEmails: []string{"PAT@example.com"}})
+	// A hidden record is left out, even when it would match.
+	hidden := add("Pat Third", map[string]any{meta.FieldEmails: []string{"pat@example.com"}})
+	if _, err := s.SetHidden(ctx, Owner, hidden, true); err != nil {
+		t.Fatal(err)
+	}
+	alone := add("Nobody Else", nil)
+
+	groups, err := s.DuplicateGroups(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	group := map[string]int{}
+	for i, g := range groups {
+		for _, id := range g {
+			group[id] = i + 1
+		}
+	}
+	for _, pair := range [][2]string{{name1, name2}, {link1, link2}, {mail1, mail2}} {
+		if group[pair[0]] == 0 || group[pair[0]] != group[pair[1]] {
+			t.Errorf("%s and %s should be one group: %v", pair[0], pair[1], groups)
+		}
+	}
+	if len(groups) != 3 || group[other] != 0 || group[hidden] != 0 || group[alone] != 0 {
+		t.Errorf("want three pairs and nobody else, got %v", groups)
+	}
+	// In the duplicates view the two halves of a pair sit next to each other.
+	res, err := s.List(ctx, ListQuery{View: "duplicates"})
+	if err != nil || len(res.Rows) != 6 {
+		t.Fatalf("the duplicates view: %d rows, %v", len(res.Rows), err)
+	}
+	for i := 0; i < len(res.Rows); i += 2 {
+		if group[res.Rows[i].ID] != group[res.Rows[i+1].ID] {
+			t.Errorf("rows %d and %d are not a pair: %s, %s", i, i+1, res.Rows[i].Name, res.Rows[i+1].Name)
+		}
+	}
+}
