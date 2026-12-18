@@ -1,0 +1,1002 @@
+{
+ "made_with": "the rolodex page's own functions, run in Node v26.15.0 on made-up input",
+ "clean": [
+  {
+   "in": "Ada Example",
+   "out": [
+    "Ada",
+    "Example"
+   ]
+  },
+  {
+   "in": "Dr. Ada Example",
+   "out": [
+    "Ada",
+    "Example"
+   ]
+  },
+  {
+   "in": "dr ada example",
+   "out": [
+    "ada",
+    "example"
+   ]
+  },
+  {
+   "in": "Mr Bo Sample Jr.",
+   "out": [
+    "Bo",
+    "Sample"
+   ]
+  },
+  {
+   "in": "Mrs. Cy Placeholder, PhD",
+   "out": [
+    "Cy",
+    "Placeholder"
+   ]
+  },
+  {
+   "in": "Ms Di Testcase MBA",
+   "out": [
+    "Di",
+    "Testcase"
+   ]
+  },
+  {
+   "in": "Eve (Evie) Fixture",
+   "out": [
+    "Eve",
+    "Fixture"
+   ]
+  },
+  {
+   "in": "Flo [she/her] Dummy III",
+   "out": [
+    "Flo",
+    "Dummy"
+   ]
+  },
+  {
+   "in": "Gus Mock II",
+   "out": [
+    "Gus",
+    "Mock"
+   ]
+  },
+  {
+   "in": "Hal",
+   "out": [
+    "Hal"
+   ]
+  },
+  {
+   "in": "",
+   "out": []
+  },
+  {
+   "in": "  Ivy   Stub  ",
+   "out": [
+    "Ivy",
+    "Stub"
+   ]
+  },
+  {
+   "in": "Jo Nbsp Person",
+   "out": [
+    "Jo",
+    "Nbsp",
+    "Person"
+   ]
+  },
+  {
+   "in": "Kim Van Der Sample",
+   "out": [
+    "Kim",
+    "Van",
+    "Der",
+    "Sample"
+   ]
+  },
+  {
+   "in": "Lee Sample, CPA",
+   "out": [
+    "Lee",
+    "Sample"
+   ]
+  },
+  {
+   "in": "Dr.Mo Nospace",
+   "out": [
+    "Dr.Mo",
+    "Nospace"
+   ]
+  },
+  {
+   "in": "Ned Sr. Example",
+   "out": [
+    "Ned",
+    "Example"
+   ]
+  },
+  {
+   "in": "Ola Example Sr",
+   "out": [
+    "Ola",
+    "Example"
+   ]
+  },
+  {
+   "in": "Pat Example PhD MBA",
+   "out": [
+    "Pat",
+    "Example"
+   ]
+  },
+  {
+   "in": "Zoë Ünïcode",
+   "out": [
+    "Zoë",
+    "Ünïcode"
+   ]
+  },
+  {
+   "in": "Mr. Mr. Double",
+   "out": [
+    "Mr.",
+    "Double"
+   ]
+  },
+  {
+   "in": "Mrsa Notatitle",
+   "out": [
+    "Mrsa",
+    "Notatitle"
+   ]
+  },
+  {
+   "in": "Quinn (a) (b) Example",
+   "out": [
+    "Quinn",
+    "Example"
+   ]
+  },
+  {
+   "in": "Rae Example,  Jr.",
+   "out": [
+    "Rae",
+    "Example"
+   ]
+  },
+  {
+   "in": "Sam Example III.",
+   "out": [
+    "Sam",
+    "Example"
+   ]
+  },
+  {
+   "in": "Tess Drake",
+   "out": [
+    "Tess",
+    "Drake"
+   ]
+  },
+  {
+   "in": "O’Neil Example",
+   "out": [
+    "O’Neil",
+    "Example"
+   ]
+  },
+  {
+   "in": "Li Na",
+   "out": [
+    "Li",
+    "Na"
+   ]
+  }
+ ],
+ "slug": [
+  {
+   "in": "https://www.linkedin.com/in/ada-example/",
+   "slug": "ada-example",
+   "url": "https://www.linkedin.com/in/ada-example/"
+  },
+  {
+   "in": "http://linkedin.com/in/Bo-Sample?trk=x",
+   "slug": "bo-sample",
+   "url": "https://www.linkedin.com/in/bo-sample/"
+  },
+  {
+   "in": "https://www.linkedin.com/in/cy%20placeholder/",
+   "slug": "cy placeholder",
+   "url": "https://www.linkedin.com/in/cy%20placeholder/"
+  },
+  {
+   "in": "linkedin.com/in/di-testcase#about",
+   "slug": "di-testcase",
+   "url": "https://www.linkedin.com/in/di-testcase/"
+  },
+  {
+   "in": "https://www.linkedin.com/in/zo%C3%AB-%C3%BCnicode-123/",
+   "slug": "zoë-ünicode-123",
+   "url": "https://www.linkedin.com/in/zo%C3%AB-%C3%BCnicode-123/"
+  },
+  {
+   "in": "https://www.linkedin.com/in/bad%ZZslug/",
+   "slug": "bad%zzslug",
+   "url": "https://www.linkedin.com/in/bad%25zzslug/"
+  },
+  {
+   "in": "https://www.linkedin.com/company/example/",
+   "slug": "",
+   "url": ""
+  },
+  {
+   "in": "https://example.com/in/nope",
+   "slug": "",
+   "url": ""
+  },
+  {
+   "in": "",
+   "slug": "",
+   "url": ""
+  },
+  {
+   "in": "https://www.LinkedIn.com/IN/Eve.Fixture_9",
+   "slug": "eve.fixture_9",
+   "url": "https://www.linkedin.com/in/eve.fixture_9/"
+  },
+  {
+   "in": "https://www.linkedin.com/in/o'neil-(ex)!~*/",
+   "slug": "o'neil-(ex)!~*",
+   "url": "https://www.linkedin.com/in/o'neil-(ex)!~*/"
+  },
+  {
+   "in": "https://www.linkedin.com/in/",
+   "slug": "",
+   "url": ""
+  },
+  {
+   "in": "https://uk.linkedin.com/in/flo-dummy/de",
+   "slug": "flo-dummy",
+   "url": "https://www.linkedin.com/in/flo-dummy/"
+  },
+  {
+   "in": "see https://www.linkedin.com/in/gus-mock and more",
+   "slug": "gus-mock",
+   "url": "https://www.linkedin.com/in/gus-mock/"
+  }
+ ],
+ "key": [
+  {
+   "row": {
+    "u": "https://www.linkedin.com/in/ada-example/",
+    "n": "Ada Example",
+    "d": "2026-01-12"
+   },
+   "key": "ada-example",
+   "id": "li625af984"
+  },
+  {
+   "row": {
+    "n": "Bo Sample",
+    "d": "2025-03-04"
+   },
+   "key": "n:bo sample|2025-03-04",
+   "id": "li9bc48c04"
+  },
+  {
+   "row": {
+    "n": "Cy Placeholder"
+   },
+   "key": "n:cy placeholder|",
+   "id": "licb9a9214"
+  },
+  {
+   "row": {
+    "n": "Zoë Ünïcode",
+    "d": "2024-12-31"
+   },
+   "key": "n:zoë ünïcode|2024-12-31",
+   "id": "lid499dfc6"
+  },
+  {
+   "row": {
+    "n": "İstanbul Example"
+   },
+   "key": "n:i̇stanbul example|",
+   "id": "li1353a38"
+  },
+  {
+   "row": {
+    "n": "名前 Example",
+    "d": "2023-05-06"
+   },
+   "key": "n:名前 example|2023-05-06",
+   "id": "li978d85"
+  },
+  {
+   "row": {
+    "n": "Emoji 😀 Person"
+   },
+   "key": "n:emoji 😀 person|",
+   "id": "li2dd73ca1"
+  },
+  {
+   "row": {
+    "u": "https://www.linkedin.com/in/zo%C3%AB-%C3%BCnicode-123/",
+    "n": "x"
+   },
+   "key": "zoë-ünicode-123",
+   "id": "li7f29915d"
+  },
+  {
+   "row": {
+    "n": ""
+   },
+   "key": "n:|",
+   "id": "lib87514d"
+  },
+  {
+   "row": {
+    "u": "https://example.com/x",
+    "n": "Not A Profile",
+    "d": "2022-02-02"
+   },
+   "key": "n:not a profile|2022-02-02",
+   "id": "lif15d4230"
+  }
+ ],
+ "date": [
+  {
+   "in": "12 Jan 2026",
+   "out": "2026-01-12"
+  },
+  {
+   "in": "3 Feb 2025",
+   "out": "2025-02-03"
+  },
+  {
+   "in": "03 feb 2025",
+   "out": "2025-02-03"
+  },
+  {
+   "in": "7 September 2024",
+   "out": "2024-09-07"
+  },
+  {
+   "in": "7 Sept 2024",
+   "out": "2024-09-07"
+  },
+  {
+   "in": "2026-01-12",
+   "out": "2026-01-12"
+  },
+  {
+   "in": "2026-01-12T10:00:00Z",
+   "out": "2026-01-12"
+  },
+  {
+   "in": " 5 Mar 2023 ",
+   "out": "2023-03-05"
+  },
+  {
+   "in": "31 Foo 2020",
+   "out": ""
+  },
+  {
+   "in": "Jan 12, 2026",
+   "out": ""
+  },
+  {
+   "in": "",
+   "out": ""
+  },
+  {
+   "in": "12/01/2026",
+   "out": ""
+  },
+  {
+   "in": "1 May 1999",
+   "out": "1999-05-01"
+  },
+  {
+   "in": "10 DEC 2021",
+   "out": "2021-12-10"
+  },
+  {
+   "in": "2026-1-2",
+   "out": ""
+  }
+ ],
+ "tidy": [
+  {
+   "first": "Ada",
+   "last": "Example",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada 🚀",
+   "last": "Example",
+   "out": "Ada Example"
+  },
+  {
+   "first": "✨ Ada",
+   "last": "Example ✨",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, MBA",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, MBA, PMP",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, Ph.D.",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, Jr.",
+   "out": "Ada Example Jr."
+  },
+  {
+   "first": "Ada",
+   "last": "Example, Sr",
+   "out": "Ada Example Sr"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, the Great",
+   "out": "Ada Example, the Great"
+  },
+  {
+   "first": "Ada (she/her)",
+   "last": "Example [hiring]",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, CISSP & CISM",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, MBA/PMP",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, III",
+   "out": "Ada Example"
+  },
+  {
+   "first": "",
+   "last": "Example",
+   "out": "Example"
+  },
+  {
+   "first": "Ada",
+   "last": "",
+   "out": "Ada"
+  },
+  {
+   "first": "",
+   "last": "",
+   "out": ""
+  },
+  {
+   "first": "  Ada  Lou ",
+   "last": "  Example  ",
+   "out": "Ada Lou Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, AB12",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, a1",
+   "out": "Ada Example, a1"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, PMP®",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, Certified™ Coach",
+   "out": "Ada Example, Certified™ Coach"
+  },
+  {
+   "first": "Ada",
+   "last": "• Example |",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example,MBA",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": ", MBA",
+   "out": "Ada , MBA"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, RN, BSN",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada~",
+   "last": "*Example*",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada Lou",
+   "last": "Example",
+   "out": "Ada Lou Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, Ph D",
+   "out": "Ada Example"
+  },
+  {
+   "first": "A.",
+   "last": "Example, Esq.",
+   "out": "A. Example"
+  },
+  {
+   "first": "Ada 👩‍💻",
+   "last": "Example",
+   "out": "Ada Example"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, II & Jr",
+   "out": "Ada Example II & Jr"
+  },
+  {
+   "first": "Ada",
+   "last": "Example, TOOLONGCRED9",
+   "out": "Ada Example, TOOLONGCRED9"
+  }
+ ],
+ "csv": [
+  {
+   "name": "plain",
+   "in": "a,b,c\n1,2,3\n",
+   "out": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "1",
+     "2",
+     "3"
+    ]
+   ]
+  },
+  {
+   "name": "quoted",
+   "in": "name,note\n\"Example, Ada\",\"said \"\"hi\"\" twice\"\r\n\"multi\nline\",x",
+   "out": [
+    [
+     "name",
+     "note"
+    ],
+    [
+     "Example, Ada",
+     "said \"hi\" twice"
+    ],
+    [
+     "multi\nline",
+     "x"
+    ]
+   ]
+  },
+  {
+   "name": "bom",
+   "in": "﻿a,b\r1,2\r",
+   "out": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "1",
+     "2"
+    ]
+   ]
+  },
+  {
+   "name": "empty",
+   "in": "",
+   "out": []
+  },
+  {
+   "name": "trailing",
+   "in": "a,b\n1,\n,2\n\n3",
+   "out": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "1",
+     ""
+    ],
+    [
+     "",
+     "2"
+    ],
+    [
+     ""
+    ],
+    [
+     "3"
+    ]
+   ]
+  },
+  {
+   "name": "loneQuote",
+   "in": "a\"b,c\n",
+   "out": [
+    [
+     "ab,c\n"
+    ]
+   ]
+  }
+ ],
+ "parse": [
+  {
+   "name": "linkedinExport",
+   "in": "Notes:\n\"When exporting your connection data, you may notice that some of the email addresses are missing.\"\n\nFirst Name,Last Name,URL,Email Address,Company,Position,Connected On\nAda,Example,https://www.linkedin.com/in/ada-example,ada@example.com,Example Co,Engineer,12 Jan 2026\nBo 🚀,\"Sample, MBA\",https://www.linkedin.com/in/bo-sample,,Sample LLC,\"Founder, CEO\",03 Feb 2025\n,,,,Hidden Co,Somebody,01 Mar 2024\nCy,Placeholder,,NOT-AN-EMAIL,,,\n\n",
+   "out": {
+    "rows": [
+     {
+      "n": "Ada Example",
+      "q": "x",
+      "u": "https://www.linkedin.com/in/ada-example/",
+      "e": "ada@example.com",
+      "c": "Example Co",
+      "r": "Engineer",
+      "d": "2026-01-12"
+     },
+     {
+      "n": "Bo Sample",
+      "q": "x",
+      "f": "Bo 🚀 Sample, MBA",
+      "u": "https://www.linkedin.com/in/bo-sample/",
+      "c": "Sample LLC",
+      "r": "Founder, CEO",
+      "d": "2025-02-03"
+     },
+     {
+      "n": "Cy Placeholder",
+      "q": "x"
+     }
+    ],
+    "redacted": 1,
+    "isExport": true
+   }
+  },
+  {
+   "name": "otherStyle",
+   "in": "First Name,Last Name,Profile URL,Email,Company,Position,Connected On\nAda,Example,https://www.linkedin.com/in/ada-example/,ADA@Example.com,Example Co,Senior Engineer,2026-01-12\nDi,Testcase,https://www.linkedin.com/in/di-testcase/,,,,\n",
+   "out": {
+    "rows": [
+     {
+      "n": "Ada Example",
+      "u": "https://www.linkedin.com/in/ada-example/",
+      "e": "ada@example.com",
+      "c": "Example Co",
+      "r": "Senior Engineer",
+      "d": "2026-01-12"
+     },
+     {
+      "n": "Di Testcase",
+      "u": "https://www.linkedin.com/in/di-testcase/"
+     }
+    ],
+    "redacted": 0,
+    "isExport": false
+   }
+  },
+  {
+   "name": "notLinkedIn",
+   "in": "Name,Email\nAda,ada@example.com\n",
+   "out": null
+  },
+  {
+   "name": "headerOnly",
+   "in": "First Name,Last Name,URL\n",
+   "out": {
+    "rows": [],
+    "redacted": 0,
+    "isExport": false
+   }
+  },
+  {
+   "name": "mixedCase",
+   "in": "first name,LAST NAME, Url ,Email Address\nEve,Fixture,linkedin.com/in/eve-fixture,eve@example.org\n",
+   "out": {
+    "rows": [
+     {
+      "n": "Eve Fixture",
+      "u": "https://www.linkedin.com/in/eve-fixture/",
+      "e": "eve@example.org"
+     }
+    ],
+    "redacted": 0,
+    "isExport": false
+   }
+  }
+ ],
+ "merge": [
+  {
+   "name": "export over the other style keeps earlier names and turns the old role into the headline",
+   "existing": [
+    {
+     "n": "Ada Example",
+     "f": "Ada Q Example",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Builder of things",
+     "c": "Old Co"
+    }
+   ],
+   "incoming": [
+    {
+     "n": "Ada Example-New",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer",
+     "c": "Example Co",
+     "d": "2026-01-12"
+    }
+   ],
+   "fromExport": true,
+   "out": [
+    {
+     "n": "Ada Example",
+     "f": "Ada Q Example",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer",
+     "c": "Example Co",
+     "h": "Builder of things",
+     "d": "2026-01-12"
+    }
+   ],
+   "added": 0,
+   "updated": 1
+  },
+  {
+   "name": "export over export replaces",
+   "existing": [
+    {
+     "n": "Ada Example",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer"
+    }
+   ],
+   "incoming": [
+    {
+     "n": "Ada Renamed",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Director"
+    }
+   ],
+   "fromExport": true,
+   "out": [
+    {
+     "n": "Ada Renamed",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Director"
+    }
+   ],
+   "added": 0,
+   "updated": 1
+  },
+  {
+   "name": "other style over export overwrites without a headline",
+   "existing": [
+    {
+     "n": "Ada Example",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer"
+    }
+   ],
+   "incoming": [
+    {
+     "n": "Ada E.",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Chief Tinkerer",
+     "e": "ada@example.com"
+    }
+   ],
+   "fromExport": false,
+   "out": [
+    {
+     "n": "Ada E.",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Chief Tinkerer",
+     "e": "ada@example.com"
+    }
+   ],
+   "added": 0,
+   "updated": 1
+  },
+  {
+   "name": "an existing headline is not replaced",
+   "existing": [
+    {
+     "n": "Ada Example",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Builder",
+     "h": "Already here"
+    }
+   ],
+   "incoming": [
+    {
+     "n": "Ada X",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer"
+    }
+   ],
+   "fromExport": true,
+   "out": [
+    {
+     "n": "Ada Example",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer",
+     "h": "Already here"
+    }
+   ],
+   "added": 0,
+   "updated": 1
+  },
+  {
+   "name": "rows with no profile link are keyed by name and date; new rows are added",
+   "existing": [
+    {
+     "n": "Bo Sample",
+     "d": "2025-02-03"
+    }
+   ],
+   "incoming": [
+    {
+     "n": "Bo Sample",
+     "d": "2025-02-03",
+     "c": "Sample LLC"
+    },
+    {
+     "n": "Bo Sample",
+     "d": "2024-01-01"
+    },
+    {
+     "n": "Cy Placeholder",
+     "u": "https://www.linkedin.com/in/cy/"
+    }
+   ],
+   "fromExport": false,
+   "out": [
+    {
+     "n": "Bo Sample",
+     "d": "2025-02-03",
+     "c": "Sample LLC"
+    },
+    {
+     "n": "Bo Sample",
+     "d": "2024-01-01"
+    },
+    {
+     "n": "Cy Placeholder",
+     "u": "https://www.linkedin.com/in/cy/"
+    }
+   ],
+   "added": 2,
+   "updated": 1
+  },
+  {
+   "name": "same role does not make a headline",
+   "existing": [
+    {
+     "n": "Ada Example",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer"
+    }
+   ],
+   "incoming": [
+    {
+     "n": "Ada Example",
+     "q": "x",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer"
+    }
+   ],
+   "fromExport": true,
+   "out": [
+    {
+     "n": "Ada Example",
+     "u": "https://www.linkedin.com/in/ada-example/",
+     "r": "Engineer"
+    }
+   ],
+   "added": 0,
+   "updated": 1
+  }
+ ],
+ "norm": [
+  {
+   "in": "Zoë",
+   "out": "zoe"
+  },
+  {
+   "in": "Ünïcode",
+   "out": "unicode"
+  },
+  {
+   "in": "O'Neil",
+   "out": "oneil"
+  },
+  {
+   "in": "Smith-Jones",
+   "out": "smithjones"
+  },
+  {
+   "in": "José",
+   "out": "jose"
+  },
+  {
+   "in": "İstanbul",
+   "out": "istanbul"
+  },
+  {
+   "in": "Ægir",
+   "out": "gir"
+  },
+  {
+   "in": "Łukasz",
+   "out": "ukasz"
+  },
+  {
+   "in": "naïve café",
+   "out": "naivecafe"
+  },
+  {
+   "in": "ß",
+   "out": ""
+  },
+  {
+   "in": "名前",
+   "out": ""
+  },
+  {
+   "in": "A1 b2",
+   "out": "a1b2"
+  },
+  {
+   "in": "",
+   "out": ""
+  }
+ ]
+}
