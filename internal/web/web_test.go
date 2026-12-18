@@ -273,6 +273,9 @@ func TestThePagesLoadNothingFromOutsideAndUseNoInlineCode(t *testing.T) {
 		if err != nil {
 			return err
 		}
+		if strings.HasSuffix(path, ".woff2") {
+			return nil // a font file is not text; TestTheTypefacesAreBuiltIn looks at those
+		}
 		text := string(raw)
 		if strings.HasSuffix(path, ".html") && inline.MatchString(text) {
 			t.Errorf("%s has inline script or style: %q", path, inline.FindString(text))
@@ -287,6 +290,57 @@ func TestThePagesLoadNothingFromOutsideAndUseNoInlineCode(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// The page's three typefaces come from rolly itself: every file the stylesheet names is there, is a
+// font, is served as one, and sits beside its licence.
+func TestTheTypefacesAreBuiltIn(t *testing.T) {
+	s := newSite(t)
+	sheet, err := staticFiles.ReadFile("static/fonts.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	named := regexp.MustCompile(`url\("(fonts/[a-z-]+\.woff2)"\)`).FindAllStringSubmatch(string(sheet), -1)
+	if len(named) == 0 {
+		t.Fatal("fonts.css names no font files")
+	}
+	families := map[string]bool{}
+	for _, m := range named {
+		// Signed out on purpose: the sign-in page uses the fonts too.
+		res := s.send(s.out, "GET", "/static/"+m[1], "", nil)
+		body, _ := io.ReadAll(res.Body)
+		if res.StatusCode != 200 || res.Header.Get("Content-Type") != "font/woff2" || !bytes.HasPrefix(body, []byte("wOF2")) {
+			t.Errorf("%s: %d, %q, %d bytes", m[1], res.StatusCode, res.Header.Get("Content-Type"), len(body))
+		}
+		families[strings.SplitN(strings.TrimPrefix(m[1], "fonts/"), "-", 2)[0]] = true
+	}
+	entries, err := fs.ReadDir(staticFiles, "static/fonts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fonts := 0
+	for _, e := range entries {
+		if strings.HasSuffix(e.Name(), ".woff2") {
+			fonts++
+		}
+	}
+	if fonts != len(named) {
+		t.Errorf("%d font files are built in, but fonts.css names %d", fonts, len(named))
+	}
+	for _, name := range []string{"bricolage-grotesque", "inter", "jetbrains-mono"} {
+		if !families[strings.SplitN(name, "-", 2)[0]] {
+			t.Errorf("fonts.css has no file for %s", name)
+		}
+		licence, err := staticFiles.ReadFile("static/fonts/OFL-" + name + ".txt")
+		if err != nil || !strings.Contains(string(licence), "SIL Open Font License, Version 1.1") {
+			t.Errorf("%s has no open font licence beside it: %v", name, err)
+		}
+	}
+	for _, v := range []string{"Bricolage Grotesque", "Inter", "JetBrains Mono"} {
+		if !strings.Contains(string(sheet), `font-family: "`+v+`"`) {
+			t.Errorf("fonts.css does not define %s", v)
+		}
 	}
 }
 
