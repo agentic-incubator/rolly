@@ -14,13 +14,11 @@ the same with the starter set.
 | **P** | Same answer as the page's own code, run on a practice copy of the owner's data |
 | **T** | An automated test, run on every commit |
 
-Three lines are still open:
+Two lines are still open:
 
 - **The two Copy buttons.** Each button and its fallback ("Select it") were seen, but the browser used
   for checking does not let a page write to the clipboard. One click in the owner's browser settles it.
   Both of those lines carry letters for the parts that were checked.
-- **The typefaces.** They are not built in yet, so rolly uses the computer's own. Building them in
-  means adding font files to the repo, which is the owner's call.
 
 ## Header
 
@@ -198,7 +196,7 @@ Three lines are still open:
 - [x] Two panes side by side; one column on a narrow screen (B)
 - [x] Light and dark themes that follow the computer's setting (B)
 - [x] Visible focus outlines, labelled controls, and reduced motion when the computer asks for it (B: the outline and the labels were seen; the reduced-motion rule is in the stylesheet, but the setting was not switched on to watch it)
-- [ ] The same three typefaces as the page, served by rolly and not fetched from the internet
+- [x] The same three typefaces as the page, served by rolly and not fetched from the internet (B, T)
 - [x] A change made somewhere else (another tab, or an agent) shows up without a reload, and does not
       interrupt you while you are typing in the card (B)
 

@@ -4,7 +4,7 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 4 of 9 is built and waiting for the owner's read, with three
+**Where things stand:** build step 4 of 9 is built and waiting for the owner's read, with two
 checklist lines still open (see `docs/plans/build-plan.md`). The database,
 the metadata, the rulebook, the importers, backups, a small command line and the rolodex screens
 (`rolly serve`) are built, and the owner's real data lives in `.rolly/` on their computer (never in
@@ -71,6 +71,7 @@ before changing anything.
 | `internal/export/` | Writes the Excel file, with the standard library only |
 | `internal/auth/` | The sign-in code and the browser sessions |
 | `internal/web/` | The rolodex screens (`static/`) and the small API they call. Every request is checked: this computer's address, rolly's own page, a signed-in session |
+| `internal/web/FONTS.md` | Where each built-in font file came from, and its licence. Ask before adding or replacing a font |
 | `internal/demo/` | A practice rolodex of made-up people, for `rolly demo`, tests and screenshots |
 | `internal/repocheck/` | One test: git tracks no personal data |
 | `.githooks/pre-commit` | Refuses a commit that adds data files. Each clone turns it on: `git config core.hooksPath .githooks` |

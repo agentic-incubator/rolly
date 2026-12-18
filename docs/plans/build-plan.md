@@ -15,7 +15,7 @@ Standing rules for every step:
 | 1 | Repo and write-up | Done |
 | 2 | Storage, metadata and importers | Done |
 | 3 | Bring the owner's data over | Done |
-| 4 | Web app | Built, three checklist lines open, waiting for the owner's read |
+| 4 | Web app | Built, two checklist lines open, waiting for the owner's read |
 | 5 | Admin screens | Next |
 | 6 | Local MCP | Waiting |
 | 7 | Insights and vectors | Waiting |
@@ -111,7 +111,7 @@ unmerge, and re-import without losing edits.
 **Done means:** every parity line is ticked in a real browser, with screenshots taken on made-up
 data.
 
-**How it went:** the rolodex opens in a browser and does what the page does. Three checklist lines
+**How it went:** the rolodex opens in a browser and does what the page does. Two checklist lines
 are still open, and they are named below.
 
 - **What was built.** `rolly serve` (the two-pane rolodex, a sign-in link, live updates), the Excel
@@ -130,12 +130,14 @@ are still open, and they are named below.
 - **Sorting like a browser, with no new dependency.** The page sorts names the way a browser does.
   rolly now does the same with a table built into the program. `internal/pagerules/gen/tables.mjs`
   remakes that table; it needs Node, but building rolly does not.
-- **Still open, three lines:**
-  - *The typefaces.* Not built in. rolly uses the computer's own until the owner decides whether
-    font files go into the repo (see the open questions).
-  - *The two Copy buttons.* The buttons and their fallback were seen, but the browser used for
-    checking does not let a page write to the clipboard. One click in the owner's own browser
-    settles it.
+- **The typefaces are built in.** The owner said yes to all alphabets on 2026-12-18. Sixteen font
+  files, about 400 KB together, sit in `internal/web/static/fonts/` with each typeface's open font
+  licence, and [FONTS.md](../../internal/web/FONTS.md) records where every file came from. In a
+  browser the page read its fonts from rolly alone, and fetched another alphabet's file only when
+  text in that alphabet appeared.
+- **Still open, two lines: the two Copy buttons.** The buttons and their fallback were seen, but the
+  browser used for checking does not let a page write to the clipboard. One click in the owner's
+  own browser settles it.
 - **Checked less than fully, said plainly:**
   - The Excel file was read back by a test, by a second reader and by the Mac's file preview. It has
     not been opened in Excel or Numbers.
@@ -222,8 +224,6 @@ Not decided yet. Each will be put to the owner when its step needs it.
 - **Release tooling** (tagged releases, Homebrew). Left out until there is a repo to release from.
 - **Links between contacts** ("introduced by", "works with"). Useful for learning from the network.
   Not in the page today, so not in the first nine steps.
-- **The page's three typefaces.** Building them in means adding font files and their licence files
-  to the repo. Until then rolly uses the typefaces already on the computer.
 
 Two choices were made in the design and accepted with it, and are easy to change if the owner
 prefers otherwise:

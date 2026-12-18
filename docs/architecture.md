@@ -396,9 +396,8 @@ Not offered to agents at all: merge, hide, import, full export, and anything in 
   SQLite's write-ahead mode and a wait-and-retry rule keep them from tripping over each other, and
   the open browser page picks up an agent's change by asking whether the database has changed.
 - **Remote is off** until you turn it on, needs a sign-in, and starts read-only.
-- **Nothing is fetched from the internet to run rolly.** The Excel file is written by rolly itself,
-  and the page uses the typefaces already on your computer. Building the page's own three typefaces
-  into rolly is an open question in the build plan.
+- **Nothing is fetched from the internet to run rolly.** The page's three typefaces are built in
+  (their licences travel with them), and the Excel file is written by rolly itself.
 
 One limit that no design removes: when a cloud AI looks someone up, that person's details go to that
 AI's company as part of the chat. Only a model on your own computer keeps a lookup fully private.

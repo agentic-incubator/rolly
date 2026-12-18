@@ -91,3 +91,8 @@ fully private.
 rolly borrows its shape from [willy](https://github.com/agentic-incubator/willy) and
 [sully](https://github.com/agentic-incubator/sully) (both MIT): one Go program, a settings file in
 TOML, a `doctor` command, and commands laid out one per file.
+
+The screens are set in three open typefaces, built into the program so nothing is fetched from the
+internet: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage),
+[Inter](https://github.com/rsms/inter) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono),
+each under the SIL Open Font License 1.1. [FONTS.md](internal/web/FONTS.md) lists every file.
