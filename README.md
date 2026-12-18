@@ -47,7 +47,10 @@ go build -o rolly ./cmd/rolly
 | `rolly import photos <photos-thumbs.json>` | Brings in a photos file. |
 | `rolly backup` | Saves the database and every photo into one file. Add `--to <folder>` to put it somewhere else. |
 | `rolly find <words>` | Looks people up by name, email, company, role or place. |
+| `rolly show <id>` | Shows everything about one person. The id is the code at the start of each line `find` prints. |
 | `rolly meta show` | Shows the lists, fields and views. |
+| `rolly meta source <name>` | Sets a source's short label (`--short`) and whether it is a core source (`--core yes` or `no`). |
+| `rolly meta set <setting> <value>` | Fills in a setting, such as `owner_name` or `newsletter_name`. |
 
 Every import saves a backup first, and can be run again without losing your notes or edits. To put a
 backup back, unzip it into an empty folder and run `rolly init --data-dir <that folder>`. To keep

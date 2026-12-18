@@ -13,9 +13,9 @@ Standing rules for every step:
 | # | Step | Status |
 |---|---|---|
 | 1 | Repo and write-up | Done |
-| 2 | Storage, metadata and importers | Built and committed locally, waiting for the owner's read |
-| 3 | Bring the owner's data over | Next (asks first) |
-| 4 | Web app | Waiting |
+| 2 | Storage, metadata and importers | Done |
+| 3 | Bring the owner's data over | Done, waiting for the owner's read |
+| 4 | Web app | Next |
 | 5 | Admin screens | Waiting |
 | 6 | Local MCP | Waiting |
 | 7 | Insights and vectors | Waiting |
@@ -77,6 +77,25 @@ unmerge, and re-import without losing edits.
 
 **Done means:** the counts match and a spot check of a few people looks right.
 **Asks first:** yes. This is the first time real data is touched, so it needs its own go-ahead.
+
+**How it went:** the owner's data is in `.rolly/`, and none of it is in git.
+
+- **Rehearsed first.** The import was run in a throwaway folder before the real one, because marks
+  are only taken once by default.
+- **Checked against the page itself.** The saved page's own code was run outside a browser to work
+  out every person, and that was compared with rolly person by person: every field, source, flag,
+  photo, history entry and merge receipt. Everyone matched. So did the page's counts for its
+  filters, and a sample of searches.
+- **One difference, already known:** the default list holds the same people, but not always in the
+  same order. The page sorts names the way a browser does; rolly's sort is simpler. Matching it is
+  part of the web app (step 4).
+- **Three small commands were added to do this through the rulebook, not by hand:**
+  `rolly meta source` (a source's short label and core flag), `rolly meta set` (a setting) and
+  `rolly show` (one person's card). `rolly find` gained `--offset`.
+- **One reader fix.** The page keeps a note of its last LinkedIn import beside the connections. The
+  reader now skips it instead of reading it as a person.
+- **The checking scripts are not in the repo.** They load the owner's private page. Whether a
+  parity-checking tool belongs in the repo is a question for step 4.
 
 ## Step 4: Web app
 

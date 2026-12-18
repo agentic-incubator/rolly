@@ -64,7 +64,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/remote` | The opt-in remote door and its sign-in flow |
 
 Built so far (build step 2): `datadir`, `store`, `meta`, `core`, `pagerules`, `pagedata`, `backup`, and the
-commands `init`, `doctor`, `import`, `backup`, `find` and `meta show`. The rest are planned.
+commands `init`, `doctor`, `import`, `backup`, `find`, `show` and `meta`. The rest are planned.
 
 ## Where data lives
 
