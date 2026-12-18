@@ -148,7 +148,7 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 		info, err := os.Stat(dir)
 		switch {
 		case err != nil:
-			say(false, "The folder %s is missing. `rolly init` puts it back without touching your data", dir)
+			say(false, "The folder %s is missing. This puts it back without touching your data: rolly init --data-dir %s", dir, found.Dir)
 		case info.Mode().Perm()&0o077 != 0:
 			say(false, "Other people on this computer can open %s (mode %o). Fix it with: chmod 700 %s", dir, info.Mode().Perm(), dir)
 		}
@@ -163,7 +163,7 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 	db, err := store.Open(ctx, found.DB())
 	if err != nil {
 		if errors.Is(err, store.ErrNoDatabase) {
-			say(false, "The data folder has no database in it. Run `rolly init`, or put a backup back")
+			say(false, "The data folder has no database in it. To start an empty rolodex there: rolly init --data-dir %s. To put a backup back, unzip it into that folder first", found.Dir)
 		} else {
 			say(false, "The database cannot be opened: %v", err)
 		}
@@ -190,11 +190,11 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 	whole, err := svc.CacheIsWhole(ctx)
 	switch {
 	case err != nil:
-		say(false, "The saved pictures of people cannot be checked: %v", err)
+		say(false, "The list rolly searches cannot be checked: %v", err)
 	case !whole:
-		say(false, "Some people have no saved picture, which means a change was cut short. Any import will rebuild them")
+		say(false, "Some people are missing from the list rolly searches, which means a change was cut short. Any import rebuilds it")
 	default:
-		say(true, "Every person has a saved picture")
+		say(true, "Everyone is in the list rolly searches")
 	}
 	if c, err := svc.Counts(ctx); err != nil {
 		say(false, "The head count failed: %v", err)

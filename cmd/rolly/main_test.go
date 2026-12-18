@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"image"
 	"image/png"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -185,6 +186,86 @@ func TestFromAnEmptyFolderToABackup(t *testing.T) {
 	wantAll(t, w.ok("--data-dir", data, "doctor"), "from the --data-dir flag", "3 people in the list")
 }
 
+// A backup is only worth having if it can be put back: unzip it into an empty folder, run init on
+// that folder, and everything works again.
+func TestABackupCanBePutBack(t *testing.T) {
+	w := newWorld(t)
+	w.ok("init")
+	w.write("page/contacts.json", pageContacts)
+	w.write("page/marks.json", pageMarks)
+	w.ok("import", "page", "page")
+	photos, _ := json.Marshal([][]string{{"c2", tinyPhoto(t)}})
+	w.ok("import", "photos", w.write("photos-thumbs.json", string(photos)))
+	away := t.TempDir()
+	w.ok("backup", "--to", away)
+	zips, _ := filepath.Glob(filepath.Join(away, "rolly-backup-*.zip"))
+	if len(zips) != 1 {
+		t.Fatalf("want one backup, got %v", zips)
+	}
+
+	// The computer is lost. Unzip the backup into an empty folder somewhere new.
+	restored := filepath.Join(t.TempDir(), "rolodex")
+	zr, err := zip.OpenReader(zips[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer zr.Close()
+	for _, f := range zr.File {
+		dest := filepath.Join(restored, filepath.FromSlash(f.Name))
+		if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		in, err := f.Open()
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(in)
+		_ = in.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dest, body, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	w.home, w.cwd = t.TempDir(), t.TempDir()
+	vars := map[string]string{"ROLLY_CONFIG": filepath.Join(w.home, "rolly.toml")}
+	w.env = datadir.Env{Getenv: func(k string) string { return vars[k] }, Home: w.home, Cwd: w.cwd}
+
+	// Before init, rolly says exactly what to run.
+	out, _, code := w.rolly("--data-dir", restored, "doctor")
+	if code != exitFailure {
+		t.Errorf("doctor on a freshly unzipped backup should ask for init, got exit %d", code)
+	}
+	wantAll(t, out, "rolly init --data-dir "+restored)
+
+	wantAll(t, w.ok("init", "--data-dir", restored), "already a rolodex in "+restored, "left as it is", "Wrote the folder's full path")
+	wantAll(t, w.ok("doctor"), "All good.", "2 people in the list", "1 history entry, 1 photo")
+	wantAll(t, w.ok("find", "ada"), "Ada Example")
+	type result struct {
+		People []struct {
+			Fields map[string]any  `json:"fields"`
+			Photo  json.RawMessage `json:"photo"`
+		} `json:"people"`
+	}
+	var bo, ada result
+	if err := json.Unmarshal([]byte(w.ok("find", "--json", "bo")), &bo); err != nil {
+		t.Fatal(err)
+	}
+	if len(bo.People) != 1 || string(bo.People[0].Photo) == "null" || len(bo.People[0].Photo) == 0 {
+		t.Errorf("Bo's photo should have come back with the backup: %+v", bo)
+	}
+	if err := json.Unmarshal([]byte(w.ok("find", "--json", "ada")), &ada); err != nil {
+		t.Fatal(err)
+	}
+	if len(ada.People) != 1 || ada.People[0].Fields["closeness"] != "warm" || ada.People[0].Fields["note"] != "Likes tea" {
+		t.Errorf("Ada's marks should have come back with the backup: %+v", ada.People)
+	}
+	// And it is a working rolodex again: imports and backups run.
+	wantAll(t, w.ok("import", "linkedin", w.write("Connections.csv", connectionsCSV)), "Saved a backup first", "2 connections in all")
+	wantAll(t, w.ok("backup"), "the database and 1 photo")
+}
+
 // rolly never makes a data folder or a database by mistake, and never quietly opens an empty one.
 func TestNothingIsMadeByMistake(t *testing.T) {
 	w := newWorld(t)
@@ -217,7 +298,6 @@ func TestNothingIsMadeByMistake(t *testing.T) {
 		{"import", "page", w.cwd},
 		{"import", "linkedin", w.write("notes.csv", "name,email\nAda,ada@example.com\n")},
 		{"import", "photos", w.write("p.json", `[["ada","nope"]]`)},
-		{"import", "page", filepath.Dir(w.write("page/contacts.json", pageContacts)), "--marks", "sometimes"},
 	} {
 		if _, errOut, code := w.rolly(bad...); code != exitFailure || errOut == "" {
 			t.Errorf("rolly %v: exit %d, %q", bad, code, errOut)
@@ -270,7 +350,7 @@ func TestCommandLine(t *testing.T) {
 	wantAll(t, w.ok("help", "import"), "rolly import page <folder>", "rolly import linkedin")
 	wantAll(t, w.ok("find", "--help"), "rolly find")
 	wantAll(t, w.ok("--version"), "rolly dev (database version 1)")
-	for _, args := range [][]string{{}, {"fly"}, {"--nope"}, {"init", "extra"}, {"import"}, {"import", "fax", "x"}, {"import", "page"},
+	for _, args := range [][]string{{}, {"fly"}, {"--nope"}, {"init", "extra"}, {"import"}, {"import", "fax", "x"}, {"import", "page"}, {"import", "page", "x", "--marks", "sometimes"},
 		{"find", "--limit", "0"}, {"find", "--limit", "9999"}, {"find", "--wat"}, {"meta"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}} {
 		if _, errOut, code := w.rolly(args...); code != exitUsage || errOut == "" {
 			t.Errorf("rolly %v: want a usage error, got exit %d %q", args, code, errOut)

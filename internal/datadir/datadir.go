@@ -170,7 +170,7 @@ func Resolve(e Env, flag string) (Found, error) {
 	info, err := os.Stat(f.Dir)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return Found{}, fmt.Errorf("the data folder %s (from %s) does not exist. Run `rolly init`, or fix where it points", f.Dir, f.From)
+			return Found{}, fmt.Errorf("the data folder %s (from %s) does not exist. Fix where it points, or make it with: rolly init --data-dir %s", f.Dir, f.From, f.Dir)
 		}
 		return Found{}, err
 	}

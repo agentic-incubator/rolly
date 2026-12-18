@@ -92,6 +92,9 @@ func cmdImport(ctx context.Context, a *app, args []string) error {
 	if len(words) != 1 {
 		return usagef("import %s takes one path", kind)
 	}
+	if *marks != core.MarksFirst && *marks != core.MarksSkip && *marks != core.MarksReplace {
+		return usagef("--marks must be first, skip or replace, not %q", *marks)
+	}
 	path := a.env.Abs(words[0])
 
 	// Read and check the input before touching the data folder.

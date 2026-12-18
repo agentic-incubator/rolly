@@ -76,7 +76,7 @@ One folder holds everything ([ADR-004](adr/ADR-004-data-folder-configurable.md))
   rolly.db      the SQLite database
   photos/       image files
   imports/      files brought in, kept so an import can be re-run
-  backups/      dated copies of the database
+  backups/      backup files: the database and photos, one zip file each
   vectors/      the optional search index (can always be rebuilt)
 ```
 
@@ -130,7 +130,8 @@ The order matters, and it is the page's order:
 - **Unmerge** follows the same rule for what the merge added to your marks. A closeness or status you
   changed after the merge stays as you set it.
 - **An import is not undone from the journal.** `rolly import` saves a backup first, and that backup
-  is the way back.
+  is the way back: unzip it into an empty folder, then run `rolly init --data-dir <that folder>`.
+  rolly finds the database, leaves it as it is, and points itself at that folder.
 
 ### Bringing data in
 

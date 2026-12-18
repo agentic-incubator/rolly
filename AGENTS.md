@@ -4,8 +4,8 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 2 of 9 is done: the database, the metadata, the rulebook, the
-importers, backups and a small command line. No web screens and no MCP server yet.
+**Where things stand:** build step 2 of 9 is built and waiting for the owner's read: the database,
+the metadata, the rulebook, the importers, backups and a small command line. No web screens and no MCP server yet.
 `docs/plans/build-plan.md` says what is built in which order, and `docs/adr/` says why. Read both
 before changing anything.
 
@@ -72,4 +72,5 @@ before changing anything.
 This table grows as code lands. The planned packages are listed in `docs/architecture.md`.
 
 `internal/pagerules/testdata/page_golden.json` was made by running the page's own functions on
-made-up input. If a page rule changes, make the file again the same way; do not edit it by hand.
+made-up input. The script that made it is not in this repo, because it loads the owner's private
+page. Do not edit the file by hand; if a page rule changes, ask the owner.

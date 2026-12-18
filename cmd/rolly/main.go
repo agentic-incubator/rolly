@@ -219,7 +219,7 @@ func (a *app) open(ctx context.Context) (*opened, error) {
 	}
 	db, err := store.Open(ctx, found.DB())
 	if errors.Is(err, store.ErrNoDatabase) {
-		return nil, fmt.Errorf("the data folder %s (from %s) has no database in it. Run `rolly init`, or put a backup back", found.Dir, found.From)
+		return nil, fmt.Errorf("the data folder %s (from %s) has no database in it. To start an empty rolodex there: rolly init --data-dir %s. To put a backup back, unzip it into that folder first", found.Dir, found.From, found.Dir)
 	}
 	if err != nil {
 		return nil, err

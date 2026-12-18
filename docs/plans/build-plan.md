@@ -53,8 +53,12 @@ unmerge, and re-import without losing edits.
   thousand people; a search index can be added if it is ever needed.
 - **Views are stored and checked but not yet worked out.** Filters, sorting and the duplicate finder
   come with the web app (step 4).
-- **Putting a backup back is done by hand** (unzip it into an empty data folder). A `rolly restore`
-  command can come with the admin screens (step 5).
+- **Putting a backup back takes two steps by hand:** unzip it into an empty folder, then run
+  `rolly init --data-dir <that folder>`. A test does exactly this. A one-step `rolly restore` command
+  can come with the admin screens (step 5).
+- **The file of page-rule examples cannot be remade from the repo.** It was made by running the
+  page's own code, which is private, on made-up input. The script that did it is kept out of the
+  repo for that reason.
 - **Removed photos stay on disk** so a removal can be undone. Clearing out photo files nothing points
   at comes with the admin screens (step 5).
 - **macOS and Linux only so far.** Windows has not been built or tested.

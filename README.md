@@ -49,7 +49,8 @@ go build -o rolly ./cmd/rolly
 | `rolly find <words>` | Looks people up by name, email, company, role or place. |
 | `rolly meta show` | Shows the lists, fields and views. |
 
-Every import saves a backup first, and can be run again without losing your notes or edits. To keep
+Every import saves a backup first, and can be run again without losing your notes or edits. To put a
+backup back, unzip it into an empty folder and run `rolly init --data-dir <that folder>`. To keep
 your data somewhere else, say where when you set up: `rolly init --data-dir ~/rolodex`.
 
 ## Read more

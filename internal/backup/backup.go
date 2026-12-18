@@ -30,7 +30,9 @@ const PhotosPrefix = "photos/"
 // Create writes a backup into destDir, which must exist, and returns where it is. The backup is a
 // zip file readable by the owner only, named for the time it was made.
 //
-// To put a backup back: stop rolly, unzip the file into an empty data folder, and start rolly.
+// To put a backup back: unzip the file into an empty folder, then run
+// `rolly init --data-dir <that folder>`. init finds the database, leaves it as it is, makes the
+// folders a backup does not carry, and points the settings file at it.
 func Create(ctx context.Context, db *store.DB, photosDir, destDir string, now time.Time) (Result, error) {
 	var res Result
 	info, err := os.Stat(destDir)
