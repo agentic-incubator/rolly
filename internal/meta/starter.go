@@ -145,7 +145,7 @@ func Starter() *Meta {
 	field(FieldLocation, "Location", TypeText, LayerRecord, "", MergeFill, AccessWrite, true)
 	field(FieldChatHandle, "Chat handle", TypeText, LayerRecord, "", MergeFill, AccessWrite, true)
 	field(FieldLinks, "Links", TypeLinks, LayerRecord, "", MergeUnion, AccessWrite, false)
-	field(FieldOtherEmails, "Other emails seen", TypeEmails, LayerRecord, "", MergeUnion, AccessRead, false)
+	field(FieldOtherEmails, "Other emails seen", TypeList, LayerRecord, "", MergeUnion, AccessRead, false)
 	field(FieldStaffGroup, "Staff of", TypeText, LayerRecord, "", MergeKeep, AccessRead, false)
 	field(FieldEvidence, "How you know them (evidence)", TypeList, LayerRecord, "", MergeUnion, AccessRead, false)
 	field(FieldMergeNotes, "Merged from", TypeList, LayerRecord, "", MergeKeep, AccessRead, false)
