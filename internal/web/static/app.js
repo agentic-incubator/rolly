@@ -91,7 +91,14 @@
     mergeSel.length = 0; comparing = false; lastRemoved = null; st.q = ''; $('q').value = '';
     fill($('rows')); fill($('card')); fill($('stats')); fill($('mergeInfo'));
   }
-  function showGate(msg) { wipe(); $('app').hidden = true; $('gate').hidden = false; $('gateState').textContent = msg || ''; $('gateCode').focus(); }
+  // A late answer that finds the session gone calls this again with no message; what the form
+  // already says is kept.
+  function showGate(msg) {
+    const fresh = $('gate').hidden;
+    wipe(); $('app').hidden = true; $('gate').hidden = false;
+    if (msg || fresh) $('gateState').textContent = msg || '';
+    if (fresh) $('gateCode').focus();
+  }
   async function signIn(code) { await api('POST', '/api/signin', {code}); }
   $('gateForm').addEventListener('submit', async e => {
     e.preventDefault();
