@@ -1,0 +1,25 @@
+# rolly's data folder: contacts, photos, imports and backups. Never commit it.
+# A test and a pre-commit check fail if anything in here is tracked (ADR-004).
+/.rolly/
+
+# Databases, wherever they turn up.
+*.db
+*.db-wal
+*.db-shm
+
+# Build output
+/dist/
+/rolly
+*.test
+coverage.out
+
+# Secrets and local config
+.env
+.mcp.json
+
+# Files that agent tools generate
+/.claude/worktrees/
+/.claude-flow/
+/.swarm/
+
+.DS_Store
