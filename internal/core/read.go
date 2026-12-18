@@ -42,47 +42,26 @@ const MaxFind = 200
 // emails, company, role, location or chat handle, or in the name of a record merged into them.
 // People merged into someone else are never returned; the main record is.
 //
-// Results are ordered by last name, then first name. total is how many people match in all.
+// Results are in the list's own order: by last name, then first name, sorted the way the page sorted
+// them. total is how many people match in all.
 func (s *Service) Find(ctx context.Context, query string, opt FindOptions) (people []*Contact, total int, err error) {
-	where := `root_id = ''`
-	var args []any
-	if !opt.IncludeHidden {
-		where += ` AND hidden = 0`
-	}
-	if !opt.IncludeStaff {
-		where += ` AND staff = 0`
-	}
-	for _, word := range pagerules.Fields(pagerules.Lower(query)) {
-		where += ` AND instr(search_text, ?) > 0`
-		args = append(args, word)
-	}
-	if err := s.db.Reader().QueryRowContext(ctx, `SELECT count(*) FROM contact_resolved WHERE `+where, args...).Scan(&total); err != nil {
+	sn, err := s.snapshot(ctx)
+	if err != nil {
 		return nil, 0, err
 	}
+	words := pagerules.Fields(pagerules.Lower(query))
+	picked := sn.pick(SortLast, false, false, func(p *person) bool {
+		c := p.c
+		return c.MergedInto == "" && (opt.IncludeHidden || !c.Hidden) && (opt.IncludeStaff || !c.Staff) && hasEveryWord(p.search, words)
+	})
 	limit := opt.Limit
 	if limit <= 0 || limit > MaxFind {
 		limit = MaxFind
 	}
-	// People with no name to sort by go last, as on the page.
-	const sortKey = `CASE WHEN sort_last != '' THEN sort_last ELSE sort_first END`
-	rows, err := s.db.Reader().QueryContext(ctx, `SELECT data FROM contact_resolved WHERE `+where+
-		` ORDER BY (`+sortKey+`) = '', `+sortKey+`, sort_last, sort_first, contact_id LIMIT ? OFFSET ?`, append(args, limit, max(opt.Offset, 0))...)
-	if err != nil {
-		return nil, 0, err
+	for i := max(opt.Offset, 0); i < len(picked) && len(people) < limit; i++ {
+		people = append(people, picked[i].c)
 	}
-	defer rows.Close()
-	for rows.Next() {
-		var raw string
-		if err := rows.Scan(&raw); err != nil {
-			return nil, 0, err
-		}
-		var c Contact
-		if err := json.Unmarshal([]byte(raw), &c); err != nil {
-			return nil, 0, err
-		}
-		people = append(people, &c)
-	}
-	return people, total, rows.Err()
+	return people, len(picked), nil
 }
 
 // Counts is a head count of what the database holds.
@@ -131,4 +110,13 @@ func (s *Service) Rebuild(ctx context.Context) error {
 		w.all = true
 		return nil
 	})
+}
+
+// LinkedInStatus counts the LinkedIn connections held: how many in all, how many are people already
+// in the contact list, and how many are known from LinkedIn only.
+func (s *Service) LinkedInStatus(ctx context.Context) (total, matched, alone int, err error) {
+	err = s.db.Reader().QueryRowContext(ctx, `SELECT count(*), coalesce(sum(NOT EXISTS (
+			SELECT 1 FROM record o WHERE o.contact_id = r.contact_id AND o.layer = 'source' AND o.source_kind <> 'linkedin')), 0)
+		FROM record r WHERE r.layer = 'source' AND r.source_kind = 'linkedin'`).Scan(&total, &alone)
+	return total, total - alone, alone, err
 }

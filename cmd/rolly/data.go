@@ -6,14 +6,13 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/backup"
 	"github.com/pacphi/rolly/internal/core"
+	"github.com/pacphi/rolly/internal/intake"
 	"github.com/pacphi/rolly/internal/meta"
 	"github.com/pacphi/rolly/internal/pagedata"
 )
@@ -34,44 +33,6 @@ func readFile(path string) ([]byte, error) {
 		return nil, fmt.Errorf("%s is %d MB, which is larger than rolly will read (%d MB)", path, info.Size()>>20, maxImportBytes>>20)
 	}
 	return os.ReadFile(path)
-}
-
-// keepCopies puts a copy of what was imported into the data folder's imports folder, so the owner
-// can always see what a past import read.
-func keepCopies(importsDir, stamp, kind string, paths ...string) (string, error) {
-	if err := os.MkdirAll(importsDir, 0o700); err != nil {
-		return "", err
-	}
-	dir := filepath.Join(importsDir, stamp+"-"+kind)
-	for n := 2; ; n++ { // two imports in the same second each get a folder of their own
-		err := os.Mkdir(dir, 0o700)
-		if err == nil {
-			break
-		}
-		if !errors.Is(err, os.ErrExist) || n > 100 {
-			return "", err
-		}
-		dir = filepath.Join(importsDir, fmt.Sprintf("%s-%s-%d", stamp, kind, n))
-	}
-	for _, p := range paths {
-		in, err := os.Open(p)
-		if errors.Is(err, os.ErrNotExist) {
-			continue
-		}
-		if err != nil {
-			return "", err
-		}
-		out, err := os.OpenFile(filepath.Join(dir, filepath.Base(p)), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
-		if err != nil {
-			_ = in.Close()
-			return "", err
-		}
-		_, err = io.Copy(out, in)
-		if err = errors.Join(err, in.Close(), out.Close()); err != nil {
-			return "", err
-		}
-	}
-	return dir, nil
 }
 
 // cmdImport brings data in. Before anything changes it saves a backup, because an import cannot be
@@ -118,6 +79,9 @@ func cmdImport(ctx context.Context, a *app, args []string) error {
 		if text, err = readFile(path); err != nil {
 			return err
 		}
+		if err := core.CheckLinkedIn(string(text)); err != nil { // a wrong file is turned away before a backup is made
+			return err
+		}
 	case "photos":
 		if text, err = readFile(path); err != nil {
 			return err
@@ -132,28 +96,23 @@ func cmdImport(ctx context.Context, a *app, args []string) error {
 		return err
 	}
 	defer o.close()
-	saved, err := backup.Create(ctx, o.db, o.found.Photos(), o.found.Backups(), a.now())
-	if err != nil {
-		return fmt.Errorf("a backup could not be saved, so nothing was imported: %w", err)
-	}
-	a.out("Saved a backup first: %s\n", saved.Path)
-
-	var sum core.ImportSummary
-	switch kind {
-	case "page":
-		sum, err = o.core.ImportPage(ctx, exp, *marks)
-	case "linkedin":
-		sum, err = o.core.ImportLinkedIn(ctx, filepath.Base(path), string(text))
-	case "photos":
-		sum, err = o.core.ImportPhotos(ctx, filepath.Base(path), photos)
+	res, err := intake.Run(ctx, o.db, intake.Folders{Photos: o.found.Photos(), Backups: o.found.Backups(), Imports: o.found.Imports()}, a.now(), kind,
+		func() (core.ImportSummary, error) {
+			switch kind {
+			case "page":
+				return o.core.ImportPage(ctx, exp, *marks)
+			case "linkedin":
+				return o.core.ImportLinkedIn(ctx, filepath.Base(path), string(text))
+			}
+			return o.core.ImportPhotos(ctx, filepath.Base(path), photos)
+		}, intake.Files(copies...))
+	if res.Backup != "" {
+		a.out("Saved a backup first: %s\n", res.Backup)
 	}
 	if err != nil {
 		return err
 	}
-	kept, err := keepCopies(o.found.Imports(), a.now().Format("20060102-150405"), kind, copies...)
-	if err != nil {
-		return fmt.Errorf("the import worked, but a copy of what was read could not be kept: %w", err)
-	}
+	sum, kept := res.Summary, res.Kept
 	m, err := o.core.Meta(ctx)
 	if err != nil {
 		return err
@@ -237,14 +196,23 @@ func more(total, listed int) string {
 	return ""
 }
 
-// cmdFind looks people up by keyword.
+// cmdFind looks people up by keyword, and by the same filters and sort orders the list in the browser
+// has.
 func cmdFind(ctx context.Context, a *app, args []string) error {
 	fs := a.flags("find")
-	var opt core.FindOptions
+	var (
+		opt core.FindOptions
+		q   core.ListQuery
+	)
 	fs.BoolVar(&opt.IncludeStaff, "staff", false, "")
 	fs.BoolVar(&opt.IncludeHidden, "hidden", false, "")
 	fs.IntVar(&opt.Limit, "limit", 25, "")
 	fs.IntVar(&opt.Offset, "offset", 0, "")
+	fs.StringVar(&q.View, "view", "", "")
+	fs.StringVar(&q.Details, "details", "", "")
+	fs.StringVar(&q.Sort, "sort", "", "")
+	fs.BoolVar(&q.Reverse, "reverse", false, "")
+	fs.Func("source", "", func(v string) error { q.Sources = append(q.Sources, v); return nil })
 	asJSON := fs.Bool("json", false, "")
 	words, err := parse(fs, args)
 	if err != nil {
@@ -256,26 +224,52 @@ func cmdFind(ctx context.Context, a *app, args []string) error {
 	if opt.Offset < 0 {
 		return usagef("--offset cannot be less than 0")
 	}
+	filtered := q.View != "" || q.Details != "" || q.Sort != "" || q.Reverse || len(q.Sources) > 0
+	if filtered && opt.IncludeHidden {
+		return usagef("--hidden cannot be used with --view, --details, --source or --sort. To see hidden people that way, use --view hidden")
+	}
 	o, err := a.open(ctx)
 	if err != nil {
 		return err
 	}
 	defer o.close()
-	people, total, err := o.core.Find(ctx, strings.Join(words, " "), opt)
+	m, err := o.core.Meta(ctx)
 	if err != nil {
+		return err
+	}
+	var (
+		people []*core.Contact
+		total  int
+		list   *core.ListResult
+	)
+	if filtered {
+		// A source may be named by its key, its label or its short label.
+		for i, name := range q.Sources {
+			for _, src := range m.Vocab(meta.VocabSource).Options {
+				if name == src.Label || name == src.Short {
+					q.Sources[i] = src.Key
+				}
+			}
+		}
+		q.Search, q.IncludeStaff, q.Limit, q.Offset = strings.Join(words, " "), opt.IncludeStaff, opt.Limit, opt.Offset
+		if list, err = o.core.List(ctx, q); err != nil {
+			return err
+		}
+		people, total = list.Contacts, list.Total
+	} else if people, total, err = o.core.Find(ctx, strings.Join(words, " "), opt); err != nil {
 		return err
 	}
 	if *asJSON {
 		if people == nil {
 			people = []*core.Contact{}
 		}
+		out := map[string]any{"total": total, "people": people}
+		if list != nil {
+			out["rows"], out["stats"] = list.Rows, list.Stats
+		}
 		enc := json.NewEncoder(a.stdout)
 		enc.SetIndent("", "  ")
-		return enc.Encode(map[string]any{"total": total, "people": people})
-	}
-	m, err := o.core.Meta(ctx)
-	if err != nil {
-		return err
+		return enc.Encode(out)
 	}
 	for _, p := range people {
 		var where []string
@@ -406,6 +400,7 @@ func cmdMetaSource(ctx context.Context, a *app, args []string) error {
 	fs := a.flags("meta source")
 	short := fs.String("short", "", "")
 	coreFlag := fs.String("core", "", "")
+	position := fs.Int("position", 0, "")
 	words, err := parse(fs, args)
 	if err != nil {
 		return err
@@ -414,9 +409,13 @@ func cmdMetaSource(ctx context.Context, a *app, args []string) error {
 		return usagef("meta source takes one source: its name in quotes, or its key from `rolly meta show`")
 	}
 	var ch core.OptionChange
+	move := false
 	fs.Visit(func(f *flag.Flag) {
-		if f.Name == "short" {
+		switch f.Name {
+		case "short":
 			ch.Short = short
+		case "position":
+			move = true
 		}
 	})
 	switch *coreFlag {
@@ -428,14 +427,20 @@ func cmdMetaSource(ctx context.Context, a *app, args []string) error {
 	default:
 		return usagef("--core must be yes or no")
 	}
-	if ch.Short == nil && ch.Flags == nil {
-		return usagef("say what to change: --short <label>, --core yes or --core no")
+	if ch.Short == nil && ch.Flags == nil && !move {
+		return usagef("say what to change: --short <label>, --core yes, --core no or --position <place in the list>")
 	}
 	o, err := a.open(ctx)
 	if err != nil {
 		return err
 	}
 	defer o.close()
+	if move {
+		if err := o.core.MoveOption(ctx, core.Owner, meta.VocabSource, words[0], *position); err != nil {
+			return err
+		}
+	}
+	// With nothing else to change this only reads the source back.
 	opt, err := o.core.SetOption(ctx, core.Owner, meta.VocabSource, words[0], ch)
 	if err != nil {
 		return err
@@ -445,6 +450,17 @@ func cmdMetaSource(ctx context.Context, a *app, args []string) error {
 		is = "is"
 	}
 	a.out("%s is now shown as %q and %s a core source.\n", opt.Label, opt.ShortLabel(), is)
+	if move {
+		m, err := o.core.Meta(ctx)
+		if err != nil {
+			return err
+		}
+		var labels []string
+		for _, src := range m.Vocab(meta.VocabSource).Options {
+			labels = append(labels, src.ShortLabel())
+		}
+		a.out("The sources are now in this order: %s.\n", strings.Join(labels, ", "))
+	}
 	return nil
 }
 

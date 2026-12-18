@@ -150,3 +150,48 @@ func TestSnapshotIsACompleteCopy(t *testing.T) {
 		t.Fatalf("copy holds %q", got)
 	}
 }
+
+func TestDataVersionMovesOnEveryCommit(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), FileName)
+	d, err := Create(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = d.Close() }()
+	first, err := d.DataVersion(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := d.DataVersion(ctx); again != first {
+		t.Fatalf("the number moved with no change: %d then %d", first, again)
+	}
+	if err := d.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, `INSERT INTO setting (key, value) VALUES ('x', 'y')`)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	after, err := d.DataVersion(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after == first {
+		t.Fatal("the number did not move after this rolly's own change")
+	}
+	// A second rolly with the same file open must move it too.
+	other, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = other.Close() }()
+	if err := other.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, `UPDATE setting SET value = 'z' WHERE key = 'x'`)
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if final, _ := d.DataVersion(ctx); final == after {
+		t.Fatal("the number did not move after another rolly's change")
+	}
+}

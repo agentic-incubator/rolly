@@ -61,6 +61,13 @@ func (s *Service) SetOption(ctx context.Context, actor Actor, vocab, choice stri
 				delete(after.Meaning, name)
 			}
 		}
+		if before.Meaning == nil {
+			before.Meaning = map[string]any{}
+		}
+		if sameJSON(before, after) {
+			out = opt // nothing to change, so nothing is written
+			return nil
+		}
 		if err := w.m.SetOptionMeaning(ctx, w.tx, vocab, opt.Key, after.Short, after.Meaning); err != nil {
 			return err
 		}
@@ -72,6 +79,44 @@ func (s *Service) SetOption(ctx context.Context, actor Actor, vocab, choice stri
 		return err
 	})
 	return out, err
+}
+
+// MoveOption moves one choice to a new place in its list (1 is the top). The order of the source list
+// is the order the source chips and tags are shown in. Only the owner may. choice is the choice's key
+// or its label.
+func (s *Service) MoveOption(ctx context.Context, actor Actor, vocab, choice string, position int) error {
+	return s.write(ctx, actor, func(w *writer) error {
+		if err := w.ownerOnly("change a list"); err != nil {
+			return err
+		}
+		v := w.m.Vocabs[vocab]
+		if v == nil {
+			return fmt.Errorf("%w: there is no list called %q", ErrNotFound, vocab)
+		}
+		opt, ok := w.m.Option(vocab, choice)
+		if !ok {
+			if opt, ok = w.m.OptionByLabel(vocab, choice); !ok {
+				return fmt.Errorf("%w: the list %q has no choice %q", ErrNotFound, vocab, choice)
+			}
+		}
+		order := func() []string {
+			keys := make([]string, len(v.Options))
+			for i, o := range v.Options {
+				keys[i] = o.Key
+			}
+			return keys
+		}
+		before := order()
+		if err := w.m.MoveOption(ctx, w.tx, vocab, opt.Key, position); err != nil {
+			return fmt.Errorf("%w: %v", ErrInvalid, err)
+		}
+		after := order()
+		if sameJSON(before, after) {
+			return nil
+		}
+		_, err := w.journal("", actMetaOption, changeDetail{Field: vocab, Before: rawJSON(before), After: rawJSON(after)})
+		return err
+	})
 }
 
 // SetSetting changes one of rolly's settings, such as the owner's name. Only the owner may. The

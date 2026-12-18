@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	_ "modernc.org/sqlite" // the pure-Go SQLite driver
 )
@@ -40,6 +41,9 @@ type DB struct {
 	path string
 	rw   *sql.DB
 	ro   *sql.DB
+
+	watchMu sync.Mutex
+	watch   *sql.Conn // one read-only connection kept for DataVersion
 }
 
 // How long, in milliseconds, a statement waits for a lock another rolly holds before it fails.
@@ -114,6 +118,12 @@ func (d *DB) Reader() *sql.DB { return d.ro }
 // Close closes both handles.
 func (d *DB) Close() error {
 	var first error
+	d.watchMu.Lock()
+	if d.watch != nil {
+		first = d.watch.Close()
+		d.watch = nil
+	}
+	d.watchMu.Unlock()
 	for _, h := range []*sql.DB{d.ro, d.rw} {
 		if h == nil {
 			continue
@@ -137,6 +147,33 @@ func (d *DB) Write(ctx context.Context, fn func(tx *sql.Tx) error) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+// DataVersion returns a number that changes whenever anything commits a change to the database: this
+// rolly, or another one that has the same file open (the web app and an agent's server share it). The
+// number means nothing on its own; compare it with the last one you saw.
+//
+// It is SQLite's PRAGMA data_version, which is counted per connection, so one connection is kept for
+// it.
+func (d *DB) DataVersion(ctx context.Context) (int64, error) {
+	d.watchMu.Lock()
+	defer d.watchMu.Unlock()
+	if d.watch == nil {
+		c, err := d.ro.Conn(ctx)
+		if err != nil {
+			return 0, err
+		}
+		d.watch = c
+	}
+	var v int64
+	if err := d.watch.QueryRowContext(ctx, "PRAGMA data_version").Scan(&v); err != nil {
+		// Drop the connection so the next call starts afresh. Its numbers will differ, which
+		// callers read as "something changed": the safe answer.
+		_ = d.watch.Close()
+		d.watch = nil
+		return 0, err
+	}
+	return v, nil
 }
 
 // Version returns the schema version stored in the file.

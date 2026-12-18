@@ -448,19 +448,34 @@ func (w *writer) finishImport(sum *ImportSummary) error {
 	return err
 }
 
+func readLinkedIn(text string) (*pagerules.Parsed, error) {
+	parsed, ok := pagerules.Parse(text)
+	if !ok {
+		return parsed, fmt.Errorf("%w: that does not look like LinkedIn's Connections.csv (no \"First Name\" and \"URL\" header row found). Nothing changed", ErrInvalid)
+	}
+	if len(parsed.Rows) == 0 {
+		return parsed, fmt.Errorf("%w: the file has a header but no connections. Nothing changed", ErrInvalid)
+	}
+	return parsed, nil
+}
+
+// CheckLinkedIn says whether text is a connections file ImportLinkedIn would take. Callers use it to
+// turn a wrong file away before they save a backup for it.
+func CheckLinkedIn(text string) error {
+	_, err := readLinkedIn(text)
+	return err
+}
+
 // ImportLinkedIn reads a LinkedIn connections file (Connections.csv from a LinkedIn data download)
 // and lays it over the connections already held. Connections are never dropped.
 func (s *Service) ImportLinkedIn(ctx context.Context, source, text string) (ImportSummary, error) {
 	sum := ImportSummary{Kind: "linkedin", Source: source}
-	parsed, ok := pagerules.Parse(text)
-	if !ok {
-		return sum, fmt.Errorf("%w: that does not look like LinkedIn's Connections.csv (no \"First Name\" and \"URL\" header row found). Nothing changed", ErrInvalid)
-	}
-	if len(parsed.Rows) == 0 {
-		return sum, fmt.Errorf("%w: the file has a header but no connections. Nothing changed", ErrInvalid)
+	parsed, err := readLinkedIn(text)
+	if err != nil {
+		return sum, err
 	}
 	sum.LinkedInInFile, sum.LinkedInRedacted = len(parsed.Rows), parsed.Redacted
-	err := s.write(ctx, Actor{Kind: KindImport, Name: source}, func(w *writer) error {
+	err = s.write(ctx, Actor{Kind: KindImport, Name: source}, func(w *writer) error {
 		held, _, err := w.linkedInStored()
 		if err != nil {
 			return err

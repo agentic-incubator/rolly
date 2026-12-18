@@ -482,6 +482,44 @@ func (m *Meta) SetOptionMeaning(ctx context.Context, tx *sql.Tx, vocab, key, sho
 	return fmt.Errorf("the %s list has no choice %q", vocab, key)
 }
 
+// MoveOption moves one choice to a new place in its list (1 is the top). The other choices keep their
+// order. The list's rank numbers stay the same set, handed out afresh in the new order, so a list
+// whose ranks carry meaning keeps the same scale.
+func (m *Meta) MoveOption(ctx context.Context, tx *sql.Tx, vocab, key string, position int) error {
+	v := m.Vocabs[vocab]
+	if v == nil {
+		return fmt.Errorf("there is no list called %q", vocab)
+	}
+	at := -1
+	for i, o := range v.Options {
+		if o.Key == key {
+			at = i
+		}
+	}
+	if at < 0 {
+		return fmt.Errorf("the %s list has no choice %q", vocab, key)
+	}
+	if position < 1 || position > len(v.Options) {
+		return fmt.Errorf("the place must be between 1 and %d, the number of choices in the list", len(v.Options))
+	}
+	ranks := make([]int, len(v.Options))
+	for i, o := range v.Options {
+		ranks[i] = o.Rank
+	}
+	sort.Ints(ranks)
+	moved := v.Options[at]
+	rest := append(append([]Option{}, v.Options[:at]...), v.Options[at+1:]...)
+	next := append(append(append([]Option{}, rest[:position-1]...), moved), rest[position-1:]...)
+	for i := range next {
+		next[i].Rank = ranks[i]
+		if _, err := tx.ExecContext(ctx, `UPDATE vocab_option SET rank = ? WHERE vocab_key = ? AND key = ?`, next[i].Rank, vocab, next[i].Key); err != nil {
+			return err
+		}
+	}
+	v.Options = next
+	return nil
+}
+
 // SetSetting stores one setting.
 func (m *Meta) SetSetting(ctx context.Context, tx *sql.Tx, key, value string) error {
 	if _, err := tx.ExecContext(ctx, `INSERT INTO setting (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value`, key, value); err != nil {

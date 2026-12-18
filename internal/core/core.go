@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pacphi/rolly/internal/meta"
@@ -68,6 +69,9 @@ type Service struct {
 	Now func() time.Time
 	// Zone is the owner's time zone, used for "today".
 	Zone *time.Location
+
+	snapMu sync.Mutex
+	snap   *snapshot // everyone, as of the last change the list saw
 }
 
 // New returns the rulebook for a database and its photos folder.

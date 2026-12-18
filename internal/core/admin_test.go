@@ -86,3 +86,60 @@ func TestChangingAFlagWorksEveryoneOutAgain(t *testing.T) {
 }
 
 func second[T any](_ T, err error) error { return err }
+
+func TestMovingASourceChangesTheOrderOfChipsAndTags(t *testing.T) {
+	s, ctx := imported(t)
+	for _, name := range []string{"Course One", "Course Two"} {
+		if _, err := s.SetOption(ctx, Owner, meta.VocabSource, name, OptionChange{Flags: map[string]bool{meta.FlagCore: true}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	order := func() []string {
+		m, err := s.Meta(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var labels []string
+		for _, o := range m.Vocab(meta.VocabSource).Options {
+			labels = append(labels, o.Label)
+		}
+		return labels
+	}
+	before := order()
+	if before[0] != "LinkedIn connections" {
+		t.Fatalf("the fixture's sources start with %q", before[0])
+	}
+	if err := s.MoveOption(ctx, Owner, meta.VocabSource, "LinkedIn connections", len(before)); err != nil {
+		t.Fatal(err)
+	}
+	after := order()
+	if after[len(after)-1] != "LinkedIn connections" || after[0] != before[1] {
+		t.Fatalf("after the move the order is %q", after)
+	}
+	// Ada is in Course One and on LinkedIn: her tags follow the list's order.
+	res, err := s.List(ctx, ListQuery{Search: "ada"})
+	if err != nil || len(res.Rows) != 1 {
+		t.Fatalf("List: %v, %d rows", err, len(res.Rows))
+	}
+	var sources []string
+	for _, tag := range res.Rows[0].Tags {
+		if tag.Kind == "source" {
+			sources = append(sources, tag.Label)
+		}
+	}
+	same(t, "source tags", sources, []string{"Course One", "Course Two", "LinkedIn"})
+
+	last, _ := s.LastChangeID(ctx)
+	if err := s.MoveOption(ctx, Owner, meta.VocabSource, "LinkedIn connections", len(before)); err != nil {
+		t.Fatal(err)
+	}
+	if now, _ := s.LastChangeID(ctx); now != last {
+		t.Error("a move to the same place wrote to the journal")
+	}
+	if err := s.MoveOption(ctx, Owner, meta.VocabSource, "LinkedIn connections", 99); !errors.Is(err, ErrInvalid) {
+		t.Errorf("a place past the end: got %v, want ErrInvalid", err)
+	}
+	if err := s.MoveOption(ctx, Agent("bot", "t1", false), meta.VocabSource, "LinkedIn connections", 1); !errors.Is(err, ErrNotAllowed) {
+		t.Errorf("an agent moving a choice: got %v, want ErrNotAllowed", err)
+	}
+}

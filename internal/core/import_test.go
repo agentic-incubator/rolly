@@ -293,4 +293,16 @@ func TestImportPhotosFile(t *testing.T) {
 	if _, err := s.ImportPhotos(ctx, "empty.json", photos[2:]); !errors.Is(err, ErrInvalid) {
 		t.Errorf("a file with no usable photos should be refused, got %v", err)
 	}
+	// A later file replaces the photos it names and leaves the others alone.
+	before := mustGet(t, s, ctx, "c1").Photo.File
+	later := []pagedata.Photo{{Key: "c2", URL: photoURL("image/png", pngBytes(t, 99))}}
+	if sum, err := s.ImportPhotos(ctx, "photos-thumbs.json", later); err != nil || sum.PhotosStored != 1 {
+		t.Fatalf("second file: %+v %v", sum, err)
+	}
+	if bo := mustGet(t, s, ctx, "c2"); bo.Photo == nil || bo.Photo.Mime != "image/png" {
+		t.Errorf("the newer photo should replace the older one: %+v", bo.Photo)
+	}
+	if ada := mustGet(t, s, ctx, "c1"); ada.Photo == nil || ada.Photo.File != before {
+		t.Errorf("a photo the later file does not name should stay: %+v", ada.Photo)
+	}
 }
