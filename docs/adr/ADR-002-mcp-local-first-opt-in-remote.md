@@ -12,17 +12,27 @@ These agents connect in two different ways. We checked each one's own documentat
 
 | Agent | How it connects | Works with a server on this computer only? |
 |---|---|---|
-| Claude desktop app, Claude Code | Starts a local program (stdio) | Yes |
+| Claude desktop app | Starts a local program (stdio) | Yes |
+| Claude Code | Local program (stdio), or an HTTP address with a token header | Yes |
 | Codex | Local program, or an address such as `http://localhost:…` | Yes |
 | OpenCode, Antigravity, Hermes | Starts a local program (stdio) | Yes |
 | Claude on the web or phone | From Anthropic's servers, to a public address on port 443 | No |
 | ChatGPT | A public HTTPS address, or OpenAI's own tunnel | No |
-| Grok (developer API) | A web address only | No |
+| Grok (developer API) | A web address only; no local program | Probably not (see below) |
+
+What the docs did **not** say, so nobody reads more into the table than is there:
+
+- **HTTP on `localhost`.** Only Codex shows a `localhost` address as an example. For the others the
+  stdio door is the confirmed one. Step 6 tests the local HTTP door with each agent before its set-up
+  notes claim it works.
+- **Grok.** Its docs say only web transports are supported and to use HTTPS. They do not say in so
+  many words that the address must be public. "Probably not" is our reading, not their statement.
 
 Sign-in differs too. Claude's connectors accept a fixed token, OAuth, or no sign-in. ChatGPT accepts
 OAuth or no sign-in, and cannot send a fixed key.
 
 Sources: [Claude local servers](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop),
+[Claude Code](https://code.claude.com/docs/en/mcp),
 [Claude custom connectors](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp),
 [Claude connector sign-in](https://claude.com/docs/connectors/building/authentication.md),
 [Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli),
@@ -41,8 +51,9 @@ on.
 
 1. **stdio.** `rolly mcp` speaks MCP on standard input and output, for agents that start rolly
    themselves.
-2. **Local HTTP.** `rolly serve` offers MCP at an address on `127.0.0.1` only. It needs a token, and it
-   checks the `Host` and `Origin` of every request, as the MCP specification requires.
+2. **Local HTTP.** `rolly serve` offers MCP at an address on `127.0.0.1` only, and it needs a token.
+   It checks the `Origin` of every request, which the MCP specification requires, and the `Host` as
+   well, which is our own extra guard.
 3. **Remote door, opt-in.** A mode the owner switches on for hosted chat apps. It needs a sign-in
    (OAuth with PKCE, which both Claude and ChatGPT accept), and remote access starts read-only. rolly
    does not open a public address itself: the owner runs the tunnel, so nothing is exposed by accident.

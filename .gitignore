@@ -1,5 +1,6 @@
 # rolly's data folder: contacts, photos, imports and backups. Never commit it.
-# A test and a pre-commit check fail if anything in here is tracked (ADR-004).
+# Build step 2 adds a test and a pre-commit check that fail if anything in here
+# is tracked (ADR-004).
 /.rolly/
 
 # Databases, wherever they turn up.

@@ -23,6 +23,11 @@ Agents get reading plus a short list of everyday writes. The heavy tools stay wi
 | Add a contact; edit a contact's details | Export the whole list |
 | Undo their own change | Change fields, lists, views, settings and tokens |
 
+Three items in the left column go a little past what the owner was asked: an agent **correcting or
+removing** an interaction, setting **channels**, and **undoing its own change**. They follow from
+"log an interaction" and "every change can be undone", but they are proposals until the owner confirms
+them, and any of them can be struck.
+
 Rules that go with it:
 
 - **Every access token has a scope:** read-only, or read and write. Tokens made for the remote door

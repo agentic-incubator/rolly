@@ -106,18 +106,13 @@ fresh import never wipes your edits.
 
 ### The tables
 
+Three small pictures, so each stays readable. First, how one person is stored.
+
 ```mermaid
 erDiagram
   CONTACT ||--o{ RECORD : "has layers"
   CONTACT ||--|| CONTACT_RESOLVED : "is shown as"
-  CONTACT ||--o{ INTERACTION : "has"
-  CONTACT ||--o{ PHOTO : "has"
-  CONTACT ||--o{ MERGE : "absorbed"
-  CONTACT ||--o{ CHANGE : "was changed by"
-  CONTACT ||--o{ EMBEDDING : "is indexed as"
-  VOCAB ||--o{ VOCAB_OPTION : "offers"
-  FIELD_DEF }o--o| VOCAB : "may use"
-  TOKEN ||--o{ CHANGE : "made"
+  CONTACT ||--o{ MEMBERSHIP : "belongs to"
 
   CONTACT {
     text id PK
@@ -137,6 +132,30 @@ erDiagram
     json data
     text sort_name
     text search_text
+  }
+  MEMBERSHIP {
+    text contact_id FK
+    text source_key
+    text detail "cohort"
+    json seen_in
+    int posts
+    date last_seen
+  }
+```
+
+`CONTACT_RESOLVED` and `MEMBERSHIP` are worked out from the layers. They can be deleted and rebuilt at
+any time.
+
+Next, what collects around a person over time.
+
+```mermaid
+erDiagram
+  CONTACT ||--o{ INTERACTION : "has"
+  CONTACT ||--o{ PHOTO : "has"
+  CONTACT ||--o{ MERGE : "absorbed"
+
+  CONTACT {
+    text id PK
   }
   INTERACTION {
     text id PK
@@ -159,6 +178,16 @@ erDiagram
     text secondary_id FK
     json receipt
   }
+```
+
+Last, the tables that hold the metadata you manage, the access tokens and the history of changes.
+
+```mermaid
+erDiagram
+  VOCAB ||--o{ VOCAB_OPTION : "offers"
+  FIELD_DEF }o--o| VOCAB : "may use"
+  TOKEN ||--o{ CHANGE : "made"
+
   CHANGE {
     int id PK
     text at
@@ -194,15 +223,16 @@ erDiagram
     text scope
     int remote
   }
-  EMBEDDING {
-    text contact_id FK
-    text model
-    blob vector
+  VIEW_DEF {
+    text key PK
+    text label
+    json filter
+    text sort
   }
 ```
 
-Also planned, and left out of the picture to keep it readable: `VIEW_DEF` (saved filters), `SETTING`,
-`IMPORT_RUN` (a log of imports), and a keyword-search index.
+Also planned, and left out of the pictures to keep them readable: `SETTING`, `IMPORT_RUN` (a log of
+imports), `EMBEDDING` (the built-in vector index), and a keyword-search index.
 
 ## Metadata: the part you manage
 

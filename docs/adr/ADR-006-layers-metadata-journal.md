@@ -37,7 +37,24 @@ A person is stored as a stack of layers, never one flat row.
 - **Merge** links one contact into another and stores a receipt of what moved. **Unmerge** plays the
   receipt backwards. Nothing is deleted.
 - **Re-importing** a source replaces only that source's layer. Edits and notes are untouched.
-- Contact IDs from the page are kept, so existing notes and logs still line up.
+- Contact IDs from the page are kept, so existing notes and logs still line up. Interaction IDs are
+  kept too, because merge receipts point at them.
+
+### Sources and memberships
+
+A **membership** says a person belongs to a source: which source, which cohort or detail, where they
+were seen, how many posts, and when they were last seen. Memberships drive the source chips, the
+"in 2+ core sources" filter, the source sort, the Sources sheet of the export and the "shared ground"
+report.
+
+- Memberships are part of the layered record, so an edit can add or remove one and "restore
+  original" brings the old set back.
+- They are also worked out into their own table, beside the cached contact, so filters and reports
+  can use them quickly. Like the cache, that table can always be rebuilt.
+- **The page's own data is already blended.** It was built from several communities before it reached
+  the page, and it does not say which fact came from which. It is imported as **one** source record
+  that carries several memberships. The importer must not try to split it per community. A LinkedIn
+  import is a second, separate source record.
 
 ### Managed metadata
 

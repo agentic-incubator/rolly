@@ -70,6 +70,8 @@ the same with the starter set.
 - [ ] **Where you've talked:** one chip per channel, each a toggle
 - [ ] **Outreach:** a status menu
 - [ ] **Other notes:** a text box that saves itself shortly after you stop typing
+- [ ] A "Merged from" note listing tidy-ups made before import (a name that was tidied, two source
+      rows that were joined)
 - [ ] A line that says when the record was last saved
 
 ### Editing
@@ -78,7 +80,8 @@ the same with the starter set.
       links (one per line), sources (one per line as `Source | cohort`)
 - [ ] Save, Cancel, and "Restore original" (shown only when an imported record has edits)
 - [ ] Editing sources keeps the "seen in", post count and last-seen of sources that were already there
-- [ ] "+ Add contact" makes a new record and opens it in edit mode
+- [ ] Emails are saved in lower case
+- [ ] "+ Add contact" makes a new record, marks it "Added by you", and opens it in edit mode
 - [ ] "Hide from list" and "Unhide"; hidden people appear only in the "Hidden by me" view
 
 ### Photos
@@ -108,8 +111,11 @@ the same with the starter set.
 
 ## Merging
 
-- [ ] "Merge two…" turns on tick boxes in the list; at most two can be ticked
-- [ ] A compare screen shows both records and suggests which to keep as the main one
+- [ ] "Merge two…" turns on tick boxes in the list; at most two can be ticked, and ticking a third
+      drops the earliest
+- [ ] A bar shows who is ticked, with "Compare and merge…" and "Clear"
+- [ ] A compare screen shows both records and suggests which to keep as the main one (the one with
+      more history, notes and contact details), with "Merge" and "Cancel"
 - [ ] Merging combines: emails, links (the same LinkedIn profile is not repeated), sources, evidence,
       the interaction log, notes (marked with where they came from), channels and photo
 - [ ] Empty fields on the main record are filled from the other; the closer rating wins; a set status
@@ -132,6 +138,8 @@ the same with the starter set.
 ### LinkedIn connections file
 
 - [ ] Reads `Connections.csv`, including the notes LinkedIn puts above the header row
+- [ ] Accepts both header styles: LinkedIn's own (`URL`, `Email Address`) and the other one in use
+      (`Profile URL`, `Email`)
 - [ ] Reads quoted fields, commas inside quotes, and both kinds of line ending
 - [ ] Tidies names: strips emoji and bracketed text, drops trailing credentials, keeps Jr and Sr
 - [ ] Reads dates written as `12 Jan 2026` or `2026-01-12`
@@ -139,6 +147,8 @@ the same with the starter set.
 - [ ] Matches a row to an existing person by email or by LinkedIn profile; fills only empty fields
 - [ ] Rows with no match become new people with stable IDs, so notes on them survive a re-import
 - [ ] Importing again updates rows already there instead of doubling them
+- [ ] When LinkedIn's own export is imported over rows that came from the other style of file, the
+      earlier names are kept, and an earlier role that differs is kept as the headline
 - [ ] A status line reports loaded, matched and new counts
 - [ ] Rejects a file that is not a connections file and changes nothing
 
@@ -153,7 +163,10 @@ the same with the starter set.
 - [ ] Brings over the contact list with its IDs unchanged
 - [ ] Brings over marks: closeness, status, channels, notes, interaction logs, hidden, edits
 - [ ] Brings over merges with their receipts, so they can still be unmerged
-- [ ] Brings over the LinkedIn rows and the photos
+- [ ] Brings over the LinkedIn rows, with their headline, "about" text and location where the page's
+      store has them
+- [ ] Brings over the photos, both the imported set and the ones added on a card
+- [ ] Treats the page's contact list as one blended source and does not split it per community
 
 ## Exporting
 
