@@ -128,6 +128,15 @@ func TestSnapshotIsACompleteCopy(t *testing.T) {
 	if err := db.SnapshotTo(ctx, copyPath); err == nil {
 		t.Fatal("SnapshotTo overwrote an existing file")
 	}
+	if runtime.GOOS != "windows" {
+		info, err := os.Stat(copyPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if perm := info.Mode().Perm(); perm != 0o600 {
+			t.Fatalf("copy file mode = %o, want 600", perm)
+		}
+	}
 	other, err := Open(ctx, copyPath)
 	if err != nil {
 		t.Fatal(err)

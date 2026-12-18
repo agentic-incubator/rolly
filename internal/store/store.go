@@ -153,13 +153,22 @@ func (d *DB) JournalMode(ctx context.Context) (string, error) {
 	return m, err
 }
 
-// SnapshotTo writes a complete, consistent copy of the database to path, which must not exist.
+// SnapshotTo writes a complete, consistent copy of the database to path, which must not exist. The
+// copy is made readable by the owner only before any data is written to it.
 func (d *DB) SnapshotTo(ctx context.Context, path string) error {
-	if _, err := os.Stat(path); err == nil {
-		return fmt.Errorf("%s already exists", path)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
 	}
-	_, err := d.rw.ExecContext(ctx, "VACUUM INTO ?", path)
-	return err
+	if err := f.Close(); err != nil {
+		return err
+	}
+	// VACUUM INTO accepts a file that exists and is empty.
+	if _, err := d.rw.ExecContext(ctx, "VACUUM INTO ?", path); err != nil {
+		_ = os.Remove(path)
+		return err
+	}
+	return os.Chmod(path, 0o600)
 }
 
 func dsn(path string, readOnly bool) string {

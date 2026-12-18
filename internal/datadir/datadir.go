@@ -205,24 +205,31 @@ const (
 
 // GitCheck reports how git sees dir. rolly's data must never enter a repository's history, so
 // `rolly init` and `rolly doctor` both ask.
+//
+// The folder may sit in a repository someone else wrote, so git is run with the settings that could
+// start another program switched off (a file-watcher hook, a hooks folder). A git failure that is
+// not plainly "this is not a repository" is returned as an error, never as the safe answer.
 func GitCheck(dir string) (GitState, error) {
 	if _, lookErr := exec.LookPath("git"); lookErr != nil {
 		return GitNotARepo, nil //nolint:nilerr // no git on this computer means no repository to leak into
 	}
-	parent := filepath.Dir(dir)
-	top, topErr := exec.Command("git", "-C", parent, "rev-parse", "--show-toplevel").Output()
-	if topErr != nil {
-		return GitNotARepo, nil //nolint:nilerr // git says the folder is not inside a work tree
+	top, err := runGit(filepath.Dir(dir), "rev-parse", "--show-toplevel")
+	if err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && strings.Contains(string(exit.Stderr), "not a git repository") {
+			return GitNotARepo, nil
+		}
+		return GitNotARepo, fmt.Errorf("ask git whether %s is in a repository: %w", dir, gitErr(err))
 	}
 	root := strings.TrimSpace(string(top))
-	tracked, err := exec.Command("git", "-C", root, "ls-files", "--", dir).Output()
+	tracked, err := runGit(root, "ls-files", "--", dir)
 	if err != nil {
-		return GitNotARepo, fmt.Errorf("ask git which files it tracks under %s: %w", dir, err)
+		return GitNotARepo, fmt.Errorf("ask git which files it tracks under %s: %w", dir, gitErr(err))
 	}
 	if len(bytes.TrimSpace(tracked)) > 0 {
 		return GitTracked, nil
 	}
-	err = exec.Command("git", "-C", root, "check-ignore", "-q", filepath.Join(dir, store.FileName)).Run()
+	_, err = runGit(root, "check-ignore", "-q", filepath.Join(dir, store.FileName))
 	if err == nil {
 		return GitIgnored, nil
 	}
@@ -230,5 +237,21 @@ func GitCheck(dir string) (GitState, error) {
 	if errors.As(err, &exit) && exit.ExitCode() == 1 {
 		return GitNotIgnored, nil
 	}
-	return GitNotARepo, fmt.Errorf("ask git whether %s is ignored: %w", dir, err)
+	return GitNotARepo, fmt.Errorf("ask git whether %s is ignored: %w", dir, gitErr(err))
+}
+
+func runGit(dir string, args ...string) ([]byte, error) {
+	full := append([]string{"-C", dir, "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + os.DevNull}, args...)
+	cmd := exec.Command("git", full...)
+	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_OPTIONAL_LOCKS=0", "LC_ALL=C")
+	return cmd.Output()
+}
+
+// gitErr adds what git printed to the error.
+func gitErr(err error) error {
+	var exit *exec.ExitError
+	if errors.As(err, &exit) && len(bytes.TrimSpace(exit.Stderr)) > 0 {
+		return fmt.Errorf("%w: %s", err, bytes.TrimSpace(exit.Stderr))
+	}
+	return err
 }
