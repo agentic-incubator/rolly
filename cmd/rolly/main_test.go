@@ -142,7 +142,36 @@ func TestFromAnEmptyFolderToABackup(t *testing.T) {
 		t.Errorf("find --json: %+v", found)
 	}
 	wantAll(t, w.ok("find", "nobody-by-this-name"), "No one matches.")
-	wantAll(t, w.ok("meta", "show"), "How close you are (closeness)", "not_rated", "[default, unrated]", "course_one", "Possible duplicates", "agents: write")
+	card := w.ok("show", "c1")
+	wantAll(t, card, "Ada Example  (c1)", "ada@example.com", "How close you are:     Warm", "Source:                Course One · Spring · seen in forum · 2 posts · last seen 2026-01-10",
+		"Source:                LinkedIn connections · connected 2025-03-04", "History", "2026-03-01  Call           Caught up")
+	var shown struct {
+		Person  struct{ ID string } `json:"person"`
+		History []struct {
+			Text string `json:"text"`
+		} `json:"history"`
+	}
+	if err := json.Unmarshal([]byte(w.ok("show", "--json", "c1")), &shown); err != nil || shown.Person.ID != "c1" || len(shown.History) != 1 || shown.History[0].Text != "Caught up" {
+		t.Errorf("show --json: %+v %v", shown, err)
+	}
+	if _, errOut, code := w.rolly("show", "zz9"); code != exitFailure || !strings.Contains(errOut, "there is no contact") {
+		t.Errorf("show for an unknown id: exit %d %s", code, errOut)
+	}
+	page2 := w.ok("find", "--limit", "2", "--offset", "2")
+	wantAll(t, page2, "Bo Sample", "Showing 1 of 3, starting after the first 2")
+
+	// The owner names a source's short label, marks it core, and fills in a setting.
+	wantAll(t, w.ok("meta", "source", "Course One", "--short", "C1", "--core", "yes"), `Course One is now shown as "C1" and is a core source.`)
+	wantAll(t, w.ok("meta", "source", "course_two", "--core", "no"), `Course Two is now shown as "Course Two" and is not a core source.`)
+	wantAll(t, w.ok("find", "example"), "Example Co · C1 + LinkedIn")
+	wantAll(t, w.ok("meta", "set", "owner_name", "Pat Placeholder"), `The setting owner_name is now "Pat Placeholder".`)
+	if _, errOut, code := w.rolly("meta", "set", "favourite_colour", "green"); code != exitFailure || !strings.Contains(errOut, "The settings are: ") || !strings.Contains(errOut, "owner_name") {
+		t.Errorf("an unknown setting should list the real ones: exit %d %s", code, errOut)
+	}
+	if _, errOut, code := w.rolly("meta", "source", "Course Ninety", "--core", "yes"); code != exitFailure || errOut == "" {
+		t.Errorf("an unknown source should fail: exit %d %s", code, errOut)
+	}
+	wantAll(t, w.ok("meta", "show"), "How close you are (closeness)", "not_rated", "[default, unrated]", "course_one", "[core]", "Possible duplicates", "agents: write")
 	wantAll(t, w.ok("doctor"), "3 people in the list", "1 history entry, 1 photo, 2 LinkedIn connections", "Last import: page")
 
 	elsewhere := t.TempDir()
@@ -346,12 +375,13 @@ func TestDoctorSpeaksUp(t *testing.T) {
 
 func TestCommandLine(t *testing.T) {
 	w := newWorld(t)
-	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find")
+	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find", "show")
 	wantAll(t, w.ok("help", "import"), "rolly import page <folder>", "rolly import linkedin")
 	wantAll(t, w.ok("find", "--help"), "rolly find")
 	wantAll(t, w.ok("--version"), "rolly dev (database version 1)")
 	for _, args := range [][]string{{}, {"fly"}, {"--nope"}, {"init", "extra"}, {"import"}, {"import", "fax", "x"}, {"import", "page"}, {"import", "page", "x", "--marks", "sometimes"},
-		{"find", "--limit", "0"}, {"find", "--limit", "9999"}, {"find", "--wat"}, {"meta"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}} {
+		{"find", "--limit", "0"}, {"find", "--limit", "9999"}, {"find", "--wat"}, {"find", "--offset", "-1"}, {"show"}, {"show", "a", "b"}, {"meta"}, {"meta", "paint"}, {"meta", "source"}, {"meta", "source", "x"},
+		{"meta", "source", "x", "--core", "maybe"}, {"meta", "set", "owner_name"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}} {
 		if _, errOut, code := w.rolly(args...); code != exitUsage || errOut == "" {
 			t.Errorf("rolly %v: want a usage error, got exit %d %q", args, code, errOut)
 		}

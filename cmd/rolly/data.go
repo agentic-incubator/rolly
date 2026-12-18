@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -243,6 +244,7 @@ func cmdFind(ctx context.Context, a *app, args []string) error {
 	fs.BoolVar(&opt.IncludeStaff, "staff", false, "")
 	fs.BoolVar(&opt.IncludeHidden, "hidden", false, "")
 	fs.IntVar(&opt.Limit, "limit", 25, "")
+	fs.IntVar(&opt.Offset, "offset", 0, "")
 	asJSON := fs.Bool("json", false, "")
 	words, err := parse(fs, args)
 	if err != nil {
@@ -250,6 +252,9 @@ func cmdFind(ctx context.Context, a *app, args []string) error {
 	}
 	if opt.Limit < 1 || opt.Limit > core.MaxFind {
 		return usagef("--limit must be between 1 and %d", core.MaxFind)
+	}
+	if opt.Offset < 0 {
+		return usagef("--offset cannot be less than 0")
 	}
 	o, err := a.open(ctx)
 	if err != nil {
@@ -291,7 +296,7 @@ func cmdFind(ctx context.Context, a *app, args []string) error {
 	case total == 0:
 		a.out("No one matches.\n")
 	case total > len(people):
-		a.out("\nShowing %d of %d. Add words to narrow it, or raise --limit (up to %d).\n", len(people), total, core.MaxFind)
+		a.out("\nShowing %d of %d, starting after the first %d. Add words to narrow it, raise --limit (up to %d), or move on with --offset.\n", len(people), total, opt.Offset, core.MaxFind)
 	default:
 		a.out("\n%s.\n", plural(total, "match", "matches"))
 	}
@@ -316,8 +321,17 @@ func contains(items []string, want string) bool {
 
 // cmdMeta shows the lists, fields and views that drive the screens and the agent tools.
 func cmdMeta(ctx context.Context, a *app, args []string) error {
-	if len(args) == 0 || args[0] != "show" {
-		return usagef("the only meta command so far is: meta show")
+	if len(args) == 0 {
+		return usagef("say which: meta show, meta source or meta set")
+	}
+	switch args[0] {
+	case "show":
+	case "source":
+		return cmdMetaSource(ctx, a, args[1:])
+	case "set":
+		return cmdMetaSet(ctx, a, args[1:])
+	default:
+		return usagef("there is no meta command %q. The meta commands are show, source and set", args[0])
 	}
 	fs := a.flags("meta show")
 	asJSON := fs.Bool("json", false, "")
@@ -383,5 +397,86 @@ func cmdMeta(ctx context.Context, a *app, args []string) error {
 	for _, v := range m.Views {
 		a.out("  %-22s %s\n", v.Key, v.Label)
 	}
+	return nil
+}
+
+// cmdMetaSource sets how one source is shown and whether it counts as a core source. What is typed
+// here goes into the database, never into rolly's code.
+func cmdMetaSource(ctx context.Context, a *app, args []string) error {
+	fs := a.flags("meta source")
+	short := fs.String("short", "", "")
+	coreFlag := fs.String("core", "", "")
+	words, err := parse(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(words) != 1 {
+		return usagef("meta source takes one source: its name in quotes, or its key from `rolly meta show`")
+	}
+	var ch core.OptionChange
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "short" {
+			ch.Short = short
+		}
+	})
+	switch *coreFlag {
+	case "":
+	case "yes":
+		ch.Flags = map[string]bool{meta.FlagCore: true}
+	case "no":
+		ch.Flags = map[string]bool{meta.FlagCore: false}
+	default:
+		return usagef("--core must be yes or no")
+	}
+	if ch.Short == nil && ch.Flags == nil {
+		return usagef("say what to change: --short <label>, --core yes or --core no")
+	}
+	o, err := a.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer o.close()
+	opt, err := o.core.SetOption(ctx, core.Owner, meta.VocabSource, words[0], ch)
+	if err != nil {
+		return err
+	}
+	is := "is not"
+	if opt.Flag(meta.FlagCore) {
+		is = "is"
+	}
+	a.out("%s is now shown as %q and %s a core source.\n", opt.Label, opt.ShortLabel(), is)
+	return nil
+}
+
+// cmdMetaSet changes one setting, such as the owner's name.
+func cmdMetaSet(ctx context.Context, a *app, args []string) error {
+	words, err := parse(a.flags("meta set"), args)
+	if err != nil {
+		return err
+	}
+	if len(words) != 2 {
+		return usagef("meta set takes a setting and its new value, in quotes if it has spaces")
+	}
+	o, err := a.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer o.close()
+	if err := o.core.SetSetting(ctx, core.Owner, words[0], words[1]); err != nil {
+		if errors.Is(err, core.ErrNotFound) {
+			m, metaErr := o.core.Meta(ctx)
+			if metaErr != nil {
+				return err
+			}
+			keys := make([]string, 0, len(m.Settings))
+			for k := range m.Settings {
+				keys = append(keys, k)
+			}
+			sort.Strings(keys)
+			return fmt.Errorf("%w. The settings are: %s", err, strings.Join(keys, ", "))
+		}
+		return err
+	}
+	a.out("The setting %s is now %q.\n", words[0], words[1])
 	return nil
 }

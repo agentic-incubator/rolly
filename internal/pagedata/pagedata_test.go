@@ -111,7 +111,8 @@ func TestMarksKeepTheDifferenceBetweenClearedAndUntouched(t *testing.T) {
 func TestLinkedInChunksAndPhotos(t *testing.T) {
 	linkedin := `[{"n":1,"rows":[{"n":"Second Chunk","u":"https://www.linkedin.com/in/two/"},{"n":"Ada Newer","u":"https://www.linkedin.com/in/ada/"}]},
 	 {"n":0,"rows":[{"n":"Ada Older","u":"https://www.linkedin.com/in/ada/","d":"2025-01-01"}]},
-	 {"n":"Loose Row","e":"loose@example.com"}]`
+	 {"n":"Loose Row","e":"loose@example.com","file":"ignored.csv"},
+	 {"importedAt":1770000000000,"file":"Connections.csv","count":3,"redacted":0,"export":true}]`
 	photos := `[{"n":0,"items":[{"s":"ada","u":"data:image/png;base64,AAAA"}]},["Bo-Slug","data:image/jpeg;base64,BBBB"],["only one part"],7]`
 	e, err := Load(folder(t, map[string]string{ContactsFile: twoContacts, LinkedInFile: linkedin, PhotosFile: photos}))
 	if err != nil {
@@ -122,9 +123,12 @@ func TestLinkedInChunksAndPhotos(t *testing.T) {
 		names = append(names, r["n"])
 	}
 	// A loose row first, then the chunks in number order; a later row with the same key replaces the
-	// earlier one and keeps its place.
+	// earlier one and keeps its place. The page's note of its last import is not a connection.
 	if got := strings.Join(names, "|"); got != "Loose Row|Ada Newer|Second Chunk" {
 		t.Errorf("rows: %s", got)
+	}
+	if _, extra := e.LinkedIn[0]["file"]; extra || len(e.LinkedIn) != 3 {
+		t.Errorf("only the parts of a connection should be kept: %v", e.LinkedIn)
 	}
 	want := []Photo{{Key: "Bo-Slug", URL: "data:image/jpeg;base64,BBBB"}, {Key: "ada", URL: "data:image/png;base64,AAAA"}}
 	if !reflect.DeepEqual(e.Photos, want) {

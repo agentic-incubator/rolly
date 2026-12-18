@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 
 	"github.com/pacphi/rolly/internal/pagerules"
 )
@@ -355,11 +356,16 @@ func linkedInRows(raw []byte) ([]pagerules.Row, error) {
 }
 
 // toRow keeps the text fields of a row and drops anything else.
+// rowLetters are the page's short names for the parts of a LinkedIn connection.
+const rowLetters = "nfuecrdlahq"
+
+// toRow reads one connection. Anything that is not a part of a connection is left out, so an object
+// that is something else (the page kept a note of its last import beside the rows) reads as empty.
 func toRow(obj map[string]json.RawMessage) pagerules.Row {
 	row := pagerules.Row{}
 	for k, v := range obj {
 		var s string
-		if json.Unmarshal(v, &s) == nil && s != "" {
+		if len(k) == 1 && strings.Contains(rowLetters, k) && json.Unmarshal(v, &s) == nil && s != "" {
 			row[k] = s
 		}
 	}

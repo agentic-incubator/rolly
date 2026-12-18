@@ -81,8 +81,10 @@ func init() {
 		{"import", "Bring data in: the rolodex page's data, a LinkedIn file, or photos",
 			"import page <folder> [--marks first|skip|replace]\n  rolly import linkedin <Connections.csv>\n  rolly import photos <photos-thumbs.json>", cmdImport},
 		{"backup", "Save everything into one file", "backup [--to <folder>]", cmdBackup},
-		{"find", "Look people up by name, email, company, role or place", "find [--staff] [--hidden] [--limit <n>] [--json] <words>", cmdFind},
-		{"meta", "Show the lists, fields and views", "meta show [--json]", cmdMeta},
+		{"find", "Look people up by name, email, company, role or place", "find [--staff] [--hidden] [--limit <n>] [--offset <n>] [--json] <words>", cmdFind},
+		{"show", "Show everything about one person", "show [--json] <id>", cmdShow},
+		{"meta", "Show the lists, fields and views, and set a source's label or a setting",
+			"meta show [--json]\n  rolly meta source <name or key> [--short <label>] [--core yes|no]\n  rolly meta set <setting> <value>", cmdMeta},
 		{"version", "Say which rolly this is", "version", cmdVersion},
 	}
 }
