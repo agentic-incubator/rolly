@@ -4,7 +4,8 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 4 of 9 is done and waiting for the owner's read. The database,
+**Where things stand:** build step 4 of 9 is built and waiting for the owner's read, with three
+checklist lines still open (see `docs/plans/build-plan.md`). The database,
 the metadata, the rulebook, the importers, backups, a small command line and the rolodex screens
 (`rolly serve`) are built, and the owner's real data lives in `.rolly/` on their computer (never in
 git). No admin screens and no MCP server yet.

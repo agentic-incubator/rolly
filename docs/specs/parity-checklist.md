@@ -18,19 +18,20 @@ Three lines are still open:
 
 - **The two Copy buttons.** Each button and its fallback ("Select it") were seen, but the browser used
   for checking does not let a page write to the clipboard. One click in the owner's browser settles it.
+  Both of those lines carry letters for the parts that were checked.
 - **The typefaces.** They are not built in yet, so rolly uses the computer's own. Building them in
   means adding font files to the repo, which is the owner's call.
 
 ## Header
 
-- [x] Page title and one-line description, both from settings (B, P)
+- [x] Page title and one-line description, both from settings (B)
 - [x] Five counters: selected, people, with email, in 2+ core sources, known to you (B, P)
 - [x] Staff and merged-away records are left out of the counters (B, P)
 
 ## Filter bar
 
 - [x] Search box: matches name, emails, company, role, location and chat handle; every word must match (B, P)
-- [x] Search also finds a person by the names of records merged into them (B, P)
+- [x] Search also finds a person by the names of records merged into them (B, T)
 - [x] One chip per core source; picking several means "in any of these" (B, P)
 - [x] Relationship menu: (B, P)
   - [x] Everyone (B, P)
@@ -91,7 +92,7 @@ Three lines are still open:
 ### Editing
 
 - [x] "Edit details" opens a form: name, emails (one per line), role, company, location, chat handle,
-      links (one per line), sources (one per line as `Source | cohort`) (B, T)
+      links (one per line), sources (one per line as `Source | cohort`) (B)
 - [x] Save, Cancel, and "Restore original" (shown only when an imported record has edits) (B, T)
 - [x] Editing sources keeps the "seen in", post count and last-seen of sources that were already there (B, T)
 - [x] Emails are saved in lower case (B, T)
@@ -101,14 +102,14 @@ Three lines are still open:
 ### Photos
 
 - [x] Add, change or remove your own photo on a card; it is cropped square and shrunk (B, T)
-- [x] Your own photo wins over an imported one (B, T)
+- [x] Your own photo wins over an imported one (B)
 - [x] An imported photo is found by contact ID or by LinkedIn profile name (T, P)
 
 ### Relationship history
 
-- [x] A summary line: how many interactions, the latest date, the kinds used (B, T)
-- [x] Entries newest first, each with date, kind and text (B, T)
-- [x] Add form: date (today by default), kind, text; Enter saves, Shift+Enter makes a new line (B, T)
+- [x] A summary line: how many interactions, the latest date, the kinds used (B)
+- [x] Entries newest first, each with date, kind and text (B)
+- [x] Add form: date (today by default), kind, text; Enter saves, Shift+Enter makes a new line (B)
 - [x] Edit an entry in place; Cancel (B, T)
 - [x] Remove an entry, with Undo (B, T)
 - [x] Logging an interaction switches on the channel its kind implies (B, T)
@@ -116,9 +117,9 @@ Three lines are still open:
 ### Newsletter helper
 
 - [x] "Ready to invite" means: not staff, status does not block invites, and either rated warm or
-      closer or has at least one logged interaction (B, P)
+      closer or has at least one logged interaction (B, P, T)
 - [x] For a ready person: a draft invite built from a template (first name, their first source and
-      cohort, a hint from the latest interaction) (B, P)
+      cohort, a hint from the latest interaction) (B, P, T)
 - [ ] "Copy invite", and "I sent it", which logs an entry and sets the status to invited (B, P, all but the copy itself)
 - [x] For someone who opted in: a line saying they are subscribed (B)
 - [x] Nothing is ever sent from rolly (B)
@@ -126,14 +127,14 @@ Three lines are still open:
 ## Merging
 
 - [x] "Merge two…" turns on tick boxes in the list; at most two can be ticked, and ticking a third
-      drops the earliest (B, T)
-- [x] A bar shows who is ticked, with "Compare and merge…" and "Clear" (B, T)
+      drops the earliest (B)
+- [x] A bar shows who is ticked, with "Compare and merge…" and "Clear" (B)
 - [x] A compare screen shows both records and suggests which to keep as the main one (the one with
       more history, notes and contact details), with "Merge" and "Cancel" (B, T, P)
 - [x] Merging combines: emails, links (the same LinkedIn profile is not repeated), sources, evidence,
-      the interaction log, notes (marked with where they came from), channels and photo (B, T)
+      the interaction log, notes (marked with where they came from), channels and photo (T)
 - [x] Empty fields on the main record are filled from the other; the closer rating wins; a set status
-      beats "not contacted" (B, T)
+      beats "not contacted" (T)
 - [x] The merged-away record leaves the list; nothing is deleted (B, T)
 - [x] The main record lists what was merged into it, each with "Unmerge" (B, T)
 - [x] Unmerge brings the other record back and removes exactly what it added (B, T)
@@ -141,11 +142,11 @@ Three lines are still open:
 
 ## Possible duplicates
 
-- [x] Same first and last name, ignoring case, accents and punctuation (B, P)
-- [x] Same LinkedIn profile and the same first three letters of the first name (B, P)
-- [x] Same email (B, P)
-- [x] Hidden, merged-away and staff records are left out (B, P)
-- [x] Likely duplicates are shown next to each other (B, P)
+- [x] Same first and last name, ignoring case, accents and punctuation (B, T, P)
+- [x] Same LinkedIn profile and the same first three letters of the first name (T, P)
+- [x] Same email (B, T, P)
+- [x] Hidden, merged-away and staff records are left out (T, P)
+- [x] Likely duplicates are shown next to each other (B, T, P)
 
 ## Importing
 
@@ -163,7 +164,7 @@ Three lines are still open:
 - [x] Importing again updates rows already there instead of doubling them (B, T)
 - [x] When LinkedIn's own export is imported over rows that came from the other style of file, the
       earlier names are kept, and an earlier role that differs is kept as the headline (T)
-- [x] A status line reports loaded, matched and new counts (B, T)
+- [x] A status line reports loaded, matched and new counts (B)
 - [x] Rejects a file that is not a connections file and changes nothing (B, T)
 
 ### Photos file
@@ -186,7 +187,7 @@ Three lines are still open:
 
 - [x] One Excel file with four sheets: Contacts, Interactions, Sources, About (B, T)
 - [x] Contacts has 25 columns, in the page's order (T, P)
-- [x] Column filters are on and column widths are set (T, P)
+- [x] Column filters are on and column widths are set (T)
 - [x] The file name carries today's date (B, T)
 - [x] Merged-away records are left out; hidden and edited ones are flagged (T, P)
 - [x] Very long cells are cut to fit Excel's limit (T)

@@ -15,7 +15,7 @@ Standing rules for every step:
 | 1 | Repo and write-up | Done |
 | 2 | Storage, metadata and importers | Done |
 | 3 | Bring the owner's data over | Done |
-| 4 | Web app | Done, waiting for the owner's read |
+| 4 | Web app | Built, three checklist lines open, waiting for the owner's read |
 | 5 | Admin screens | Next |
 | 6 | Local MCP | Waiting |
 | 7 | Insights and vectors | Waiting |
@@ -118,6 +118,8 @@ are still open, and they are named below.
   file, imports from the browser, and `rolly demo`, which makes a practice rolodex of made-up
   people. The list rules (views, filters, sorting, the duplicate finder, counters) moved into the
   core, so `rolly find` lists people exactly as the screen does.
+- **The duplicate finder has a test for each of its three rules,** and the list comparison was run
+  again on the final build.
 - **Checked three ways,** and the [parity checklist](../specs/parity-checklist.md) says which check
   covers each line: in a real browser on made-up people; by automated tests; and against the page's
   own code on a practice copy of the owner's data. That last check compared every view, every sort
