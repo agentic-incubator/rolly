@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>rolly</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div class="wrap" id="gate" hidden>
+  <header><div><h1>rolly</h1><p class="sub">Your rolodex is running on this computer, but this browser is not signed in yet.</p></div></header>
+  <form class="gate" id="gateForm">
+    <p>Go to the window where you started <code>rolly serve</code> and open the link it printed. Or copy the part of that link after <code>#key=</code> and paste it here.</p>
+    <label for="gateCode">Sign-in code</label>
+    <input type="password" id="gateCode" autocomplete="off" spellcheck="false" required>
+    <div class="formbtns"><button type="submit" class="primary">Sign in</button></div>
+    <p class="warn" id="gateState" aria-live="polite"></p>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div>
+      <h1 id="title">rolly</h1>
+      <p class="sub" id="description"></p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="filters" role="search">
+    <input type="search" id="q" placeholder="Search name, email, company, role" aria-label="Search">
+    <span id="sourceChips"></span>
+    <select id="view" aria-label="Relationship"></select>
+    <select id="details" aria-label="Contact details">
+      <option value="">Any details</option>
+      <option value="email">Has email</option>
+      <option value="no_email">No email yet</option>
+      <option value="multi_core">In 2+ core sources</option>
+    </select>
+    <button type="button" class="chip" id="hideStaff" aria-pressed="true">Hide community staff</button>
+    <button type="button" class="chip" id="addContact">+ Add contact</button>
+    <button type="button" class="chip" id="importLi">Import LinkedIn connections</button><input type="file" id="liFile" accept=".csv,text/csv" hidden>
+    <button type="button" class="chip" id="importPh">Import photos</button><input type="file" id="photoJson" accept=".json,application/json" hidden>
+    <button type="button" class="chip" id="exportXlsx">Export to Excel (.xlsx)</button>
+    <button type="button" class="chip" id="mergeMode" aria-pressed="false">Merge two…</button>
+    <select id="sortBy" aria-label="Sort by"></select>
+    <button type="button" class="chip" id="sortDir" aria-label="Sort direction">A→Z</button>
+  </div>
+
+  <div class="legend">
+    <span><i class="lg-marked"></i>Marked by you</span>
+    <span><i class="lg-known"></i>Interaction found (thread with you)</span>
+    <span><i class="lg-active"></i>Posted in the community</span>
+    <span><i class="lg-plain"></i>On the roster or LinkedIn export</span>
+  </div>
+
+  <div class="note" id="liState" aria-live="polite">LinkedIn: loading…</div>
+  <div class="note" id="jobState" aria-live="polite" hidden></div>
+
+  <div class="main">
+    <section class="list" aria-label="People">
+      <div class="listhead"><span id="count"></span><span id="dbState">Loading your marks…</span></div>
+      <div class="mergeBar" id="mergeBar" hidden><span id="mergeInfo">Tick two people in the list to merge them.</span><button type="button" class="primary" id="mergeGo" disabled>Compare and merge…</button><button type="button" id="mergeClear">Clear</button></div>
+      <div id="rows"></div>
+      <div class="more" id="moreWrap" hidden><button type="button" id="more">Show more</button></div>
+    </section>
+    <aside class="card" id="card" aria-live="polite">
+      <div class="empty">Pick a person to see how you know them and to mark where you've talked.</div>
+    </aside>
+  </div>
+
+  <footer class="note foot"><span>rolly is running on this computer only. Nothing here sends anything.</span> <button type="button" id="signOut">Sign out of this browser</button></footer>
+</div>
+<noscript><p class="wrap">rolly's screens need JavaScript. It is switched off in this browser.</p></noscript>
+</body>
+</html>
