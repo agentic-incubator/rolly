@@ -1,0 +1,26 @@
+#!/bin/sh
+# Stops a commit that would put personal data into this repository.
+#
+# rolly's data folder (.rolly/) sits beside the code, so one careless `git add` could commit other
+# people's details. This hook reads the names of the staged files and refuses the commit if any looks
+# like data. It never opens the files.
+#
+# Turn it on once per clone:
+#   git config core.hooksPath .githooks
+#
+# The same rules run as a Go test (internal/repocheck), so CI catches what a clone without the hook
+# lets through.
+set -eu
+
+bad=$(git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' | grep -E -i \
+  -e '(^|/)\.rolly(/|$)' \
+  -e '\.(db|db-wal|db-shm|sqlite|xlsx)$' \
+  -e '(^|/)rolly-backup-' \
+  -e '(^|/)(connections\.csv|photos-thumbs\.json)$' || true)
+
+if [ -n "$bad" ]; then
+  echo "rolly: this commit would add files that look like personal data:" >&2
+  echo "$bad" | sed 's/^/  /' >&2
+  echo "Take them out with: git restore --staged <file>" >&2
+  exit 1
+fi
