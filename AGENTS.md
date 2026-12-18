@@ -4,8 +4,8 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 4 of 9 is built and waiting for the owner's read, with two
-checklist lines still open (see `docs/plans/build-plan.md`). The database,
+**Where things stand:** build step 4 of 10 is built and waiting for the owner's read, with one
+checklist line still open (see `docs/plans/build-plan.md`). The database,
 the metadata, the rulebook, the importers, backups, a small command line and the rolodex screens
 (`rolly serve`) are built, and the owner's real data lives in `.rolly/` on their computer (never in
 git). No admin screens and no MCP server yet.
@@ -79,7 +79,7 @@ before changing anything.
 | `mise.toml` | The Go and linter versions this repo is built with |
 | `docs/adr/` | Decision records |
 | `docs/architecture.md` | How rolly is put together |
-| `docs/plans/build-plan.md` | The nine build steps and the open questions |
+| `docs/plans/build-plan.md` | The ten build steps and the open questions |
 | `docs/specs/parity-checklist.md` | Everything the rolodex page does, to be matched |
 
 This table grows as code lands. The planned packages are listed in `docs/architecture.md`.

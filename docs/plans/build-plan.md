@@ -1,6 +1,6 @@
 # Build plan
 
-Nine steps. Each one ends with a local commit and a stop for the owner's yes before the next begins.
+Ten steps. Each one ends with a local commit and a stop for the owner's yes before the next begins.
 An approval covers the step it was given for, not the one after.
 
 Standing rules for every step:
@@ -15,12 +15,13 @@ Standing rules for every step:
 | 1 | Repo and write-up | Done |
 | 2 | Storage, metadata and importers | Done |
 | 3 | Bring the owner's data over | Done |
-| 4 | Web app | Built, two checklist lines open, waiting for the owner's read |
+| 4 | Web app | Built, one checklist line open, waiting for the owner's read |
 | 5 | Admin screens | Next |
 | 6 | Local MCP | Waiting |
 | 7 | Insights and vectors | Waiting |
 | 8 | Remote door | Waiting |
-| 9 | Explainer and docs | Waiting |
+| 9 | Packaging and releases | Waiting |
+| 10 | Explainer and docs | Waiting |
 
 ## Step 1: Repo and write-up
 
@@ -111,8 +112,8 @@ unmerge, and re-import without losing edits.
 **Done means:** every parity line is ticked in a real browser, with screenshots taken on made-up
 data.
 
-**How it went:** the rolodex opens in a browser and does what the page does. Two checklist lines
-are still open, and they are named below.
+**How it went:** the rolodex opens in a browser and does what the page does. One checklist line is
+still open, and it is named below.
 
 - **What was built.** `rolly serve` (the two-pane rolodex, a sign-in link, live updates), the Excel
   file, imports from the browser, and `rolly demo`, which makes a practice rolodex of made-up
@@ -135,9 +136,10 @@ are still open, and they are named below.
   licence, and [FONTS.md](../../internal/web/FONTS.md) records where every file came from. In a
   browser the page read its fonts from rolly alone, and fetched another alphabet's file only when
   text in that alphabet appeared.
-- **Still open, two lines: the two Copy buttons.** The buttons and their fallback were seen, but the
-  browser used for checking does not let a page write to the clipboard. One click in the owner's
-  own browser settles it.
+- **Still open, one line: "Copy invite".** The browser used for checking does not let a page write
+  to the clipboard, so neither Copy button could be proven there. The owner then clicked Copy on a
+  card in their own browser and saw "Copied", which settles the card's button. The invite's button
+  runs the same code and waits for the same one click.
 - **Checked less than fully, said plainly:**
   - The Excel file was read back by a test, by a second reader and by the Mac's file preview. It has
     not been opened in Excel or Numbers.
@@ -208,10 +210,47 @@ someone up and logged an interaction on made-up data.
 whether to try it with a tunnel they run.
 **Asks first:** yes, before anything listens beyond this computer.
 
-## Step 9: Explainer and docs
+## Step 9: Packaging and releases
+
+Added on 2026-12-18 at the owner's ask: people should be able to run rolly without installing Go,
+releases are made with release-please, and each release offers ready-made downloads for each
+system. Homebrew is not needed. The owner placed this step before the explainer, so the install
+guide is written once installing works.
+
+- The GitHub repo. A release needs one, so the licence and the public-or-private question (see the
+  open questions) are settled first.
+- release-please, which reads the commit messages and works out the version number, the changelog
+  and the tag.
+- Ready-made downloads for Mac, Linux and Windows, each for Intel and ARM chips, with a checksum
+  and a signed record of how it was built. willy and sully already release this way (release-please
+  and GoReleaser), and rolly copies their set-up.
+- A one-line installer that picks the right download, checks it against the checksum and puts it in
+  place, and a check that installs rolly the way a person would on all three systems.
+- Windows, run and tested for the first time. Today it only builds.
+- The install guide.
+
+To settle with the owner inside this step:
+
+- **Where the data goes for someone who installed a download.** Today the default is `.rolly/` in
+  the folder you are in, which suits a developer more than a person who double-clicked a download.
+- **"Unknown developer" warnings.** Mac and Windows warn about downloads that are not signed.
+  Signing costs money; a short documented fix, as sully uses, costs nothing.
+- **Notices for what rolly carries.** Two Go libraries, three typefaces, and a sorting table worked
+  out from a JavaScript engine's Unicode data. Their licences should travel with each download.
+
+What a user needs once this is done: a browser. Nothing else is required to run rolly. git is
+optional (rolly only asks it whether the data folder is safe from commits), and the optional extras
+of later steps (RuVector, a local model, an agent app) are never installed silently.
+
+**Done means:** a person on Mac, Linux or Windows installs rolly from a release with one command and
+no Go, and the install check proves it on all three.
+**Asks first:** yes. Creating the repo, the first push and the first release all reach beyond this
+computer.
+
+## Step 10: Explainer and docs
 
 - The explainer page in willy's style.
-- The README, install and privacy guides, and agent skills.
+- The README, the privacy guide and agent skills.
 - An honesty pass: every claim in the docs checked against what the code does.
 
 **Done means:** a new reader can install rolly and connect an agent from the docs alone.
@@ -221,10 +260,10 @@ whether to try it with a tunnel they run.
 Not decided yet. Each will be put to the owner when its step needs it.
 
 - **Licence.** willy and sully are MIT.
-- **Public or private repo,** and when to create it on GitHub under `pacphi`.
-- **Release tooling** (tagged releases, Homebrew). Left out until there is a repo to release from.
+- **Public or private repo,** and when to create it on GitHub under `pacphi`. Step 9 needs both this and
+  the licence.
 - **Links between contacts** ("introduced by", "works with"). Useful for learning from the network.
-  Not in the page today, so not in the first nine steps.
+  Not in the page today, so not in the first ten steps.
 
 Two choices were made in the design and accepted with it, and are easy to change if the owner
 prefers otherwise:

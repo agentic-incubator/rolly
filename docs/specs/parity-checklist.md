@@ -13,12 +13,12 @@ the same with the starter set.
 | **B** | Seen working in a real browser, on made-up people (`rolly demo`) |
 | **P** | Same answer as the page's own code, run on a practice copy of the owner's data |
 | **T** | An automated test, run on every commit |
+| **O** | Seen by the owner in their own browser, on their own data |
 
-Two lines are still open:
-
-- **The two Copy buttons.** Each button and its fallback ("Select it") were seen, but the browser used
-  for checking does not let a page write to the clipboard. One click in the owner's browser settles it.
-  Both of those lines carry letters for the parts that were checked.
+One line is still open: **"Copy invite".** The browser used for checking does not let a page write to
+the clipboard, so that button showed only its fallback ("Select it"). The card's Copy button had the
+same limit until the owner clicked it in their own browser and saw "Copied". The invite's button
+waits for the same one click.
 
 ## Header
 
@@ -77,8 +77,8 @@ Two lines are still open:
 - [x] LinkedIn headline and LinkedIn "about" text, when imported (B)
 - [x] **How you know them:** each source with its cohort, where they were seen, post count and last
       seen date; then the evidence lines (B)
-- [ ] **Contact:** each email with a Copy button; other emails seen in their posts; chat handle with
-      Copy; links that open in a new tab (B, all but the copy itself)
+- [x] **Contact:** each email with a Copy button; other emails seen in their posts; chat handle with
+      Copy; links that open in a new tab (B, O)
 - [x] **How close you are:** one chip per closeness level, saved on click (B)
 - [x] **Where you've talked:** one chip per channel, each a toggle (B)
 - [x] **Outreach:** a status menu (B)

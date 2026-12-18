@@ -13,5 +13,6 @@ changes an earlier one gets a new record that says so.
 | [005](ADR-005-ruvector-optional-engine.md) | SQLite is the source of truth; vectors are optional and RuVector is tried first | Accepted, trial results to come |
 | [006](ADR-006-layers-metadata-journal.md) | Layers of facts, managed metadata, and one change journal | Accepted |
 
-Still open, and not yet decided by the owner: the licence, whether the repo will be public, and
-release tooling. They are listed in the [build plan](../plans/build-plan.md#open-questions).
+Still open, and not yet decided by the owner: the licence and whether the repo will be public. They
+are listed in the [build plan](../plans/build-plan.md#open-questions). Releases are planned as
+[step 9](../plans/build-plan.md#step-9-packaging-and-releases).
