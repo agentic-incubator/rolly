@@ -1,8 +1,8 @@
 # How rolly is put together
 
-> **This is the design, not a description of working software.** Nothing here is built yet. The
-> [build plan](plans/build-plan.md) says what gets built in which order, and this page is updated as
-> each step lands. The reasons behind each choice are in the [decision records](adr/README.md).
+> **This is the design, and part of it is built.** The [build plan](plans/build-plan.md) says what
+> gets built in which order, and "Built so far" below says what works today. The reasons behind each
+> choice are in the [decision records](adr/README.md).
 
 rolly is a private rolodex that runs on your own computer. It shows your contacts in a browser, keeps
 everything in one folder you choose, and lets AI agents look people up and log what happened, through
@@ -55,16 +55,65 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/pagerules` | The rolodex page's text rules, carried over exactly: name sorting, LinkedIn keys and ids, reading a connections file |
 | `internal/pagedata` | Reads a folder holding a copy of the page's data, and says which parts are missing |
 | `internal/backup` | Saves the database and every photo into one file |
+| `internal/intake` | Runs an import safely: a backup first, then the import, then a kept copy of the file |
 | `internal/export` | Writes the Excel file |
 | `internal/web` | The browser screens (built into the program) and the small API they call |
+| `internal/demo` | A practice rolodex of made-up people, for trying rolly and for tests |
 | `internal/mcp` | The MCP server and its tools |
 | `internal/auth` | Access tokens, their scopes, and the browser session |
 | `internal/insight` | The pattern reports, in SQL |
 | `internal/vector` | Meaning-based search behind one interface, with a built-in engine and a RuVector engine |
 | `internal/remote` | The opt-in remote door and its sign-in flow |
 
-Built so far (build step 2): `datadir`, `store`, `meta`, `core`, `pagerules`, `pagedata`, `backup`, and the
-commands `init`, `doctor`, `import`, `backup`, `find`, `show` and `meta`. The rest are planned.
+Built so far (build step 4): `datadir`, `store`, `meta`, `core`, `pagerules`, `pagedata`, `backup`,
+`intake`, `export`, `web`, `demo`, the browser-session half of `auth`, and the commands `init`,
+`doctor`, `import`, `backup`, `find`, `show`, `meta`, `serve` and `demo`. The rest are planned.
+
+## The browser door
+
+`rolly serve` shows the rolodex at an address on your own computer. Three things had to be true for
+that to be safe, because any web page open in your browser can try to call an address on your
+computer.
+
+```mermaid
+flowchart LR
+  ask["A request arrives"]
+  a{"Sent to this<br/>computer's address?"}
+  b{"Sent by rolly's<br/>own page?"}
+  c{"Signed-in<br/>browser?"}
+  ok["Answered"]
+  no["Refused"]
+
+  ask --> a
+  a -- yes --> b
+  a -- no --> no
+  b -- yes --> c
+  b -- no --> no
+  c -- yes --> ok
+  c -- no --> no
+```
+
+- **This computer's address.** rolly listens on `127.0.0.1` only, and refuses a request that names
+  any other host. That stops a trick where an outside web address is pointed at your computer.
+- **rolly's own page.** A request that another site caused is refused. A change must also say it
+  came from rolly's own address.
+- **A signed-in browser.** `rolly serve` prints a link that holds a sign-in code, new each time rolly
+  starts. Opening it signs that browser in and takes the code out of the address bar. The session lives in memory:
+  it ends when you sign out, after twelve idle hours, or when rolly stops. Scripts cannot read the
+  session cookie, and other sites cannot send it.
+
+The page itself is built to be boring: no code or styles written into the page, nothing loaded from
+anywhere else, and contact text is always placed as text, never as page markup. So a note that
+contains code is shown, not run.
+
+**How the page keeps up.** Every two seconds the page asks rolly for one number that moves whenever
+the database changes, whoever changed it. When it moves, the list and the open card are read again.
+If you are typing in the card, the redraw waits until you are done.
+
+**Lists are worked out in the core.** The browser sends the search words, the filters and the sort,
+and gets back the rows to show, 200 at a time. The same code serves `rolly find`, and will serve the
+agents' tools, so a list means the same thing through every door. Names are sorted in the order a
+browser sorts them, using a table built into the program.
 
 ## Where data lives
 
@@ -345,10 +394,11 @@ Not offered to agents at all: merge, hide, import, full export, and anything in 
   as untrusted, so an instruction hidden in a headline is not followed.
 - **Several programs, one file.** The browser server and each agent's `rolly mcp` share the database.
   SQLite's write-ahead mode and a wait-and-retry rule keep them from tripping over each other, and
-  the open browser page picks up an agent's change by watching the journal.
+  the open browser page picks up an agent's change by asking whether the database has changed.
 - **Remote is off** until you turn it on, needs a sign-in, and starts read-only.
-- **Nothing is fetched from the internet to run rolly.** Fonts are built in, and the Excel file is
-  written by rolly itself.
+- **Nothing is fetched from the internet to run rolly.** The Excel file is written by rolly itself,
+  and the page uses the typefaces already on your computer. Building the page's own three typefaces
+  into rolly is an open question in the build plan.
 
 One limit that no design removes: when a cloud AI looks someone up, that person's details go to that
 AI's company as part of the chat. Only a model on your own computer keeps a lookup fully private.

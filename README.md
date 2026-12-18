@@ -10,9 +10,9 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 [sully](https://github.com/agentic-incubator/sully) sorts mail, and rolly remembers people.
 
 > [!NOTE]
-> **Early days.** The foundation works: the data folder, the database, bringing data in, backups and
-> looking people up from a terminal. The browser screens and the door for agents are not built yet.
-> The [build plan](docs/plans/build-plan.md) says what comes next.
+> **Early days.** The rolodex now opens in your browser: the list, the card, filters, merging, imports
+> and the Excel file. The admin screens and the door for agents are not built yet. The
+> [build plan](docs/plans/build-plan.md) says what comes next.
 
 ## What it will do
 
@@ -40,17 +40,32 @@ go build -o rolly ./cmd/rolly
 
 | Command | What it does |
 |---|---|
+| `rolly serve` | Opens your rolodex in a browser, on this computer only. It prints a link that signs you in. Add `--port <number>` to use another port. |
+| `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
 | `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
 | `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
 | `rolly import page <folder>` | Brings in a copy of the rolodex page's data: contacts, your marks, LinkedIn connections and photos. |
 | `rolly import linkedin <Connections.csv>` | Brings in a LinkedIn connections file. |
 | `rolly import photos <photos-thumbs.json>` | Brings in a photos file. |
 | `rolly backup` | Saves the database and every photo into one file. Add `--to <folder>` to put it somewhere else. |
-| `rolly find <words>` | Looks people up by name, email, company, role or place. |
+| `rolly find <words>` | Looks people up by name, email, company, role or place. With `--view`, `--source`, `--details`, `--sort` and `--reverse` it lists people the way the screen does. |
 | `rolly show <id>` | Shows everything about one person. The id is the code at the start of each line `find` prints. |
 | `rolly meta show` | Shows the lists, fields and views. |
-| `rolly meta source <name>` | Sets a source's short label (`--short`) and whether it is a core source (`--core yes` or `no`). |
+| `rolly meta source <name>` | Sets a source's short label (`--short`), whether it is a core source (`--core yes` or `no`) and its place in the list (`--position`). |
 | `rolly meta set <setting> <value>` | Fills in a setting, such as `owner_name` or `newsletter_name`. |
+
+To try it without your own data:
+
+```bash
+./rolly demo ~/rolly-practice
+```
+
+```bash
+./rolly serve --data-dir ~/rolly-practice
+```
+
+Open the link `rolly serve` prints. It signs that browser in and stops working when rolly stops. To
+stop rolly, press Ctrl+C in the terminal.
 
 Every import saves a backup first, and can be run again without losing your notes or edits. To put a
 backup back, unzip it into an empty folder and run `rolly init --data-dir <that folder>`. To keep

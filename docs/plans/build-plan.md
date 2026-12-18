@@ -14,9 +14,9 @@ Standing rules for every step:
 |---|---|---|
 | 1 | Repo and write-up | Done |
 | 2 | Storage, metadata and importers | Done |
-| 3 | Bring the owner's data over | Done, waiting for the owner's read |
-| 4 | Web app | Next |
-| 5 | Admin screens | Waiting |
+| 3 | Bring the owner's data over | Done |
+| 4 | Web app | Done, waiting for the owner's read |
+| 5 | Admin screens | Next |
 | 6 | Local MCP | Waiting |
 | 7 | Insights and vectors | Waiting |
 | 8 | Remote door | Waiting |
@@ -111,6 +111,57 @@ unmerge, and re-import without losing edits.
 **Done means:** every parity line is ticked in a real browser, with screenshots taken on made-up
 data.
 
+**How it went:** the rolodex opens in a browser and does what the page does. Three checklist lines
+are still open, and they are named below.
+
+- **What was built.** `rolly serve` (the two-pane rolodex, a sign-in link, live updates), the Excel
+  file, imports from the browser, and `rolly demo`, which makes a practice rolodex of made-up
+  people. The list rules (views, filters, sorting, the duplicate finder, counters) moved into the
+  core, so `rolly find` lists people exactly as the screen does.
+- **Checked three ways,** and the [parity checklist](../specs/parity-checklist.md) says which check
+  covers each line: in a real browser on made-up people; by automated tests; and against the page's
+  own code on a practice copy of the owner's data. That last check compared every view, every sort
+  in both directions, the source chips, a sample of searches, every row and counter, every record's
+  score, the suggested main record for a merge, who is ready for an invite and the invite text, and
+  every cell of the Contacts, Interactions and Sources sheets. All of it matched, apart from the
+  wording differences listed below.
+- **Sorting like a browser, with no new dependency.** The page sorts names the way a browser does.
+  rolly now does the same with a table built into the program. `internal/pagerules/gen/tables.mjs`
+  remakes that table; it needs Node, but building rolly does not.
+- **Still open, three lines:**
+  - *The typefaces.* Not built in. rolly uses the computer's own until the owner decides whether
+    font files go into the repo (see the open questions).
+  - *The two Copy buttons.* The buttons and their fallback were seen, but the browser used for
+    checking does not let a page write to the clipboard. One click in the owner's own browser
+    settles it.
+- **Checked less than fully, said plainly:**
+  - The Excel file was read back by a test, by a second reader and by the Mac's file preview. It has
+    not been opened in Excel or Numbers.
+  - Reduced motion: the rule is in the stylesheet, but the computer's setting was not switched on to
+    watch it.
+  - The web app has not been pointed at the owner's real folder. The comparison used a practice
+    copy, so the real folder was not touched in this step.
+- **Different from the page on purpose:**
+  - A sign-in screen and a "Sign out" link are new. Signing out also clears every person off the
+    page.
+  - The chat-handle label comes from the field's own label, on the card and as an export column
+    name, where the page has one chat app's name fixed in.
+  - Until a sign-up link is set, the invite says "[your sign-up link]" and names no mailing service.
+  - The screens say "sources" where the page says "programs".
+  - Initials use whole characters, so a name that starts with an emoji or an accented letter gets a
+    clean badge.
+  - The line about tidy-ups made before import no longer tells the reader to ask an assistant.
+  - Import and export results have a line of their own, and the photo import reports this file's
+    counts without a running total.
+  - A file that is not a connections file is turned away before any backup is made.
+- **One thing left in the owner's own data.** The page lists LinkedIn last among the sources; the
+  owner's database still lists it first, which changes the order of chips and tags. One command
+  moves it (`rolly meta source linkedin --position <last place>`). It changes real data, so it waits
+  for the owner's yes.
+- **The checking scripts are still not in the repo.** They load the owner's private page.
+- **No screenshots are in the repo.** They were taken on made-up people and handed to the owner
+  directly. `rolly demo` makes the same screens for anyone.
+
 ## Step 5: Admin screens
 
 - Fields, lists, views and settings, with guard rails (a choice in use can be switched off, not
@@ -169,6 +220,8 @@ Not decided yet. Each will be put to the owner when its step needs it.
 - **Release tooling** (tagged releases, Homebrew). Left out until there is a repo to release from.
 - **Links between contacts** ("introduced by", "works with"). Useful for learning from the network.
   Not in the page today, so not in the first nine steps.
+- **The page's three typefaces.** Building them in means adding font files and their licence files
+  to the repo. Until then rolly uses the typefaces already on the computer.
 
 Two choices were made in the design and accepted with it, and are easy to change if the owner
 prefers otherwise:
