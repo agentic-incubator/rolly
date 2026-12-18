@@ -12,9 +12,9 @@ Standing rules for every step:
 
 | # | Step | Status |
 |---|---|---|
-| 1 | Repo and write-up | Committed, waiting for the owner's read |
-| 2 | Storage, metadata and importers | Next |
-| 3 | Bring the owner's data over | Waiting |
+| 1 | Repo and write-up | Done |
+| 2 | Storage, metadata and importers | Built and committed locally, waiting for the owner's read |
+| 3 | Bring the owner's data over | Next (asks first) |
 | 4 | Web app | Waiting |
 | 5 | Admin screens | Waiting |
 | 6 | Local MCP | Waiting |
@@ -45,10 +45,30 @@ The foundation, with no screens yet.
 **Done means:** the tests pass on made-up data, including import, edit and restore, merge and
 unmerge, and re-import without losing edits.
 
+**How it went:** built as planned, on made-up data only. Left for later steps, on purpose:
+
+- **CI has never run.** `.github/workflows/ci.yml` is written, but there is no GitHub repo to run it
+  in yet. The same checks pass on this computer.
+- **Keyword search is a plain scan** of each person's search text. It is fast enough for a few
+  thousand people; a search index can be added if it is ever needed.
+- **Views are stored and checked but not yet worked out.** Filters, sorting and the duplicate finder
+  come with the web app (step 4).
+- **Putting a backup back is done by hand** (unzip it into an empty data folder). A `rolly restore`
+  command can come with the admin screens (step 5).
+- **Removed photos stay on disk** so a removal can be undone. Clearing out photo files nothing points
+  at comes with the admin screens (step 5).
+- **macOS and Linux only so far.** Windows has not been built or tested.
+- **The pre-commit check is not switched on.** `.githooks/pre-commit` refuses a commit that would add
+  data files. Turning it on changes this clone's git settings (`git config core.hooksPath .githooks`),
+  so it is left for the owner to run. The same rules run as a test either way.
+
 ## Step 3: Bring the owner's data over
 
-- Pull the page's contact list and its saved store (marks, LinkedIn rows, photos) into
-  `.rolly/imports/`.
+- Pull the page's contact list and its saved store (marks, LinkedIn rows, photos) into a folder as
+  `contacts.json` (or the saved page as `page.html`), `marks.json`, `linkedin.json` and `photos.json`.
+- `rolly init`, then `rolly import page <folder>`.
+- Give the owner's sources their short labels and "core" flags, and fill in the settings (owner name,
+  newsletter name, sign-up link). These are data, so they go into the database, never into the repo.
 - Run the importers and compare counts with the page: people, marks, interactions, merges, photos.
 
 **Done means:** the counts match and a spot check of a few people looks right.

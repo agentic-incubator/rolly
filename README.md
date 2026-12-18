@@ -10,8 +10,9 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 [sully](https://github.com/agentic-incubator/sully) sorts mail, and rolly remembers people.
 
 > [!NOTE]
-> **Design stage.** Nothing runs yet. This repo holds the decisions, the design and the build plan.
-> The plan says what comes next.
+> **Early days.** The foundation works: the data folder, the database, bringing data in, backups and
+> looking people up from a terminal. The browser screens and the door for agents are not built yet.
+> The [build plan](docs/plans/build-plan.md) says what comes next.
 
 ## What it will do
 
@@ -29,6 +30,28 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 - **Learning from your contacts.** Who is going cold, where you really talk to people, who is like
   whom.
 
+## What works today
+
+Build it with Go 1.26 or newer, then run it from a terminal:
+
+```bash
+go build -o rolly ./cmd/rolly
+```
+
+| Command | What it does |
+|---|---|
+| `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
+| `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
+| `rolly import page <folder>` | Brings in a copy of the rolodex page's data: contacts, your marks, LinkedIn connections and photos. |
+| `rolly import linkedin <Connections.csv>` | Brings in a LinkedIn connections file. |
+| `rolly import photos <photos-thumbs.json>` | Brings in a photos file. |
+| `rolly backup` | Saves the database and every photo into one file. Add `--to <folder>` to put it somewhere else. |
+| `rolly find <words>` | Looks people up by name, email, company, role or place. |
+| `rolly meta show` | Shows the lists, fields and views. |
+
+Every import saves a backup first, and can be run again without losing your notes or edits. To keep
+your data somewhere else, say where when you set up: `rolly init --data-dir ~/rolodex`.
+
 ## Read more
 
 - [How rolly is put together](docs/architecture.md)
@@ -39,6 +62,13 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 ## A word on privacy
 
 rolly holds other people's details. They stay in a folder on your computer and never enter this
-repo's history. One limit is worth knowing: when a cloud AI looks someone up, that person's details go
+repo's history. A test fails, and a commit check can refuse, if a data file is ever added to git. A
+backup file holds the same details, so keep it as private as the folder itself. One limit is worth knowing: when a cloud AI looks someone up, that person's details go
 to that AI's company as part of the chat. Only a model running on your own computer keeps a lookup
 fully private.
+
+## Thanks
+
+rolly borrows its shape from [willy](https://github.com/agentic-incubator/willy) and
+[sully](https://github.com/agentic-incubator/sully) (both MIT): one Go program, a settings file in
+TOML, a `doctor` command, and commands laid out one per file.

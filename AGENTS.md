@@ -4,8 +4,10 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** design only. No code yet. `docs/plans/build-plan.md` says what is built in
-which order, and `docs/adr/` says why. Read both before changing anything.
+**Where things stand:** build step 2 of 9 is done: the database, the metadata, the rulebook, the
+importers, backups and a small command line. No web screens and no MCP server yet.
+`docs/plans/build-plan.md` says what is built in which order, and `docs/adr/` says why. Read both
+before changing anything.
 
 ## Never
 
@@ -50,9 +52,24 @@ which order, and `docs/adr/` says why. Read both before changing anything.
 
 | Path | What |
 |---|---|
+| `cmd/rolly/` | The commands. `main.go` starts one; each command has a file of its own |
+| `internal/datadir/` | Finds the data folder, the settings file, and what git thinks of the folder |
+| `internal/store/` | The SQLite database and its numbered upgrades (`migrations/`) |
+| `internal/meta/` | Lists, fields, views and settings, and the starter set |
+| `internal/core/` | The rulebook: layers, changes, the journal, undo, merge, search, imports |
+| `internal/pagerules/` | The rolodex page's text rules, carried over exactly and checked against `testdata/page_golden.json` |
+| `internal/pagedata/` | Reads a folder holding a copy of the page's data |
+| `internal/backup/` | Saves the database and photos into one file |
+| `internal/repocheck/` | One test: git tracks no personal data |
+| `.githooks/pre-commit` | Refuses a commit that adds data files. Each clone turns it on: `git config core.hooksPath .githooks` |
+| `.github/workflows/ci.yml` | The checks CI runs: tidy, vet, lint, tests, builds |
+| `mise.toml` | The Go and linter versions this repo is built with |
 | `docs/adr/` | Decision records |
-| `docs/architecture.md` | How rolly is put together (the design) |
+| `docs/architecture.md` | How rolly is put together |
 | `docs/plans/build-plan.md` | The nine build steps and the open questions |
 | `docs/specs/parity-checklist.md` | Everything the rolodex page does, to be matched |
 
 This table grows as code lands. The planned packages are listed in `docs/architecture.md`.
+
+`internal/pagerules/testdata/page_golden.json` was made by running the page's own functions on
+made-up input. If a page rule changes, make the file again the same way; do not edit it by hand.

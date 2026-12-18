@@ -48,10 +48,13 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | Part | Job |
 |---|---|
 | `cmd/rolly` | The commands: `init`, `serve`, `mcp`, `import`, `export`, `backup`, `token`, `meta`, `insights`, `embed`, `doctor` |
-| `internal/store` | The SQLite database: tables, upgrades between versions, keyword search |
+| `internal/datadir` | Finds the data folder, reads and writes the settings file, and asks git whether the folder is safe from commits |
+| `internal/store` | The SQLite database: tables and upgrades between versions. It opens a database but never makes one by accident |
 | `internal/meta` | The definitions of fields, lists, views and settings, and the starter set |
-| `internal/core` | The rulebook. Works out what a contact looks like from its layers, applies changes, writes the journal, handles merge and undo |
-| `internal/importer` | Brings data in: the rolodex page's data, a LinkedIn connections file, a photos file |
+| `internal/core` | The rulebook. Works out what a contact looks like from its layers, applies changes, writes the journal, handles merge and undo, searches, and runs the imports |
+| `internal/pagerules` | The rolodex page's text rules, carried over exactly: name sorting, LinkedIn keys and ids, reading a connections file |
+| `internal/pagedata` | Reads a folder holding a copy of the page's data, and says which parts are missing |
+| `internal/backup` | Saves the database and every photo into one file |
 | `internal/export` | Writes the Excel file |
 | `internal/web` | The browser screens (built into the program) and the small API they call |
 | `internal/mcp` | The MCP server and its tools |
@@ -59,6 +62,9 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/insight` | The pattern reports, in SQL |
 | `internal/vector` | Meaning-based search behind one interface, with a built-in engine and a RuVector engine |
 | `internal/remote` | The opt-in remote door and its sign-in flow |
+
+Built so far (build step 2): `datadir`, `store`, `meta`, `core`, `pagerules`, `pagedata`, `backup`, and the
+commands `init`, `doctor`, `import`, `backup`, `find` and `meta show`. The rest are planned.
 
 ## Where data lives
 
@@ -104,6 +110,45 @@ flowchart LR
 Because nothing is overwritten, "restore original", "unmerge" and "unhide" are always possible, and a
 fresh import never wipes your edits.
 
+### How a person is worked out
+
+The order matters, and it is the page's order:
+
+1. Start from the page's own record of the person (or their LinkedIn row, if LinkedIn is all there is).
+2. LinkedIn fills gaps. It adds an email, a link and a source, and fills an empty company, role or
+   location. It never replaces what was there.
+3. Your edit replaces whole fields.
+4. Your marks are added: closeness, status, channels, note.
+5. Anyone merged into this person is folded in: emails, links, sources and evidence are combined, and
+   empty fields are filled. The fold is worked out each time and never stored, which is why an
+   unmerge gives both people back exactly as they were.
+
+### Taking a change back
+
+- **Undo** puts a value back only if it is still what the change left. If something has changed it
+  since, the undo is refused and nothing moves, so an old undo can never wipe out newer work.
+- **Unmerge** follows the same rule for what the merge added to your marks. A closeness or status you
+  changed after the merge stays as you set it.
+- **An import is not undone from the journal.** `rolly import` saves a backup first, and that backup
+  is the way back.
+
+### Bringing data in
+
+- **The page's data** is read from a folder: the contact list (`contacts.json`, or the saved page as
+  `page.html`), and where present `marks.json`, `linkedin.json` and `photos.json`. A missing part is
+  reported, never guessed.
+- **Importing again is safe.** Contacts and connections are updated in place. Your marks are brought
+  in only for people rolly holds nothing of yours about yet (`--marks first`, the default). The other
+  choices are `skip` and `replace`.
+- **Labels become list keys.** A label the lists have never seen is added as a new choice and
+  reported, so nothing is dropped and nothing fails.
+- **A LinkedIn connection finds its person again** when the contact list changes: by email first,
+  then by profile link, as the page did. One exception: if you have written notes on a
+  LinkedIn-only person who now also appears in the contact list, the two are left as separate people
+  for you to merge, so your notes are never stranded.
+- **Marks with no home are reported.** If the marks name an id that no contact has, they are counted
+  and listed, not imported.
+
 ### The tables
 
 Three small pictures, so each stays readable. First, how one person is stored.
@@ -116,25 +161,30 @@ erDiagram
 
   CONTACT {
     text id PK
+    int seq "order of arrival"
     text merged_into FK
     int hidden
     text created_by
   }
   RECORD {
-    text id PK
+    int id PK
     text contact_id FK
     text layer "source, edit or mine"
+    text source_kind "page or linkedin"
     text source_key
     json data
   }
   CONTACT_RESOLVED {
     text contact_id PK
     json data
-    text sort_name
+    text sort_first
+    text sort_last
     text search_text
+    text root_id "who they were merged into"
   }
   MEMBERSHIP {
     text contact_id FK
+    int position
     text source_key
     text detail "cohort"
     json seen_in
@@ -151,34 +201,45 @@ Next, what collects around a person over time.
 ```mermaid
 erDiagram
   CONTACT ||--o{ INTERACTION : "has"
-  CONTACT ||--o{ PHOTO : "has"
+  CONTACT }o..o{ PHOTO : "is matched to"
   CONTACT ||--o{ MERGE : "absorbed"
 
   CONTACT {
     text id PK
   }
   INTERACTION {
-    text id PK
-    text contact_id FK
+    text contact_id PK
+    text id PK "unique for that person"
     date happened_on
     text type_key
     text body
-    text removed_at
+    int logged_at
+    text from_contact "set by a merge"
+    int removed_at
   }
   PHOTO {
-    text id PK
-    text contact_id FK
-    text match_key
-    text file_path
+    int id PK
     text origin "import or mine"
+    text match_key "contact id or LinkedIn name"
+    text file
+    text mime
   }
   MERGE {
-    text id PK
-    text primary_id FK
-    text secondary_id FK
+    text primary_id PK
+    text secondary_id PK
+    int merged_at
     json receipt
   }
 ```
+
+Two details that differ from what you might expect:
+
+- **A history entry is known by the person and its own id together.** The page's ids are kept, and a
+  merge copies an entry onto the main record under the same id, so the id alone is not unique.
+- **A photo is filed under a key, not tied to one person.** Your own photo of someone is filed under
+  their contact id and always wins. An imported photo is filed under a contact id or a LinkedIn
+  profile name, and reaches whoever has that id or that profile link, even if they arrive later.
+  Photo files are named after their contents, so the same picture is stored once.
 
 Last, the tables that hold the metadata you manage, the access tokens and the history of changes.
 

@@ -38,7 +38,8 @@ A person is stored as a stack of layers, never one flat row.
   receipt backwards. Nothing is deleted.
 - **Re-importing** a source replaces only that source's layer. Edits and notes are untouched.
 - Contact IDs from the page are kept, so existing notes and logs still line up. Interaction IDs are
-  kept too, because merge receipts point at them.
+  kept too, because merge receipts point at them. An interaction is identified by the person and its
+  ID together, since a merge copies an entry onto the main record under the same ID.
 
 ### Sources and memberships
 
