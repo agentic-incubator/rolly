@@ -1,0 +1,5 @@
+# The tools this repo is built and checked with. CI uses the same versions
+# (.github/workflows/ci.yml). Raise them here, in the project, never in the global mise settings.
+[tools]
+go = "1.27.5"
+golangci-lint = "2.16.0"
