@@ -143,8 +143,8 @@ are still open, and they are named below.
     not been opened in Excel or Numbers.
   - Reduced motion: the rule is in the stylesheet, but the computer's setting was not switched on to
     watch it.
-  - The web app has not been pointed at the owner's real folder. The comparison used a practice
-    copy, so the real folder was not touched in this step.
+  - The web app has not been opened on the owner's real folder by anyone but the owner. The
+    browser checks used made-up people, and the comparisons read the data from the command line.
 - **Different from the page on purpose:**
   - A sign-in screen and a "Sign out" link are new. Signing out also clears every person off the
     page.
@@ -158,10 +158,11 @@ are still open, and they are named below.
   - Import and export results have a line of their own, and the photo import reports this file's
     counts without a running total.
   - A file that is not a connections file is turned away before any backup is made.
-- **One thing left in the owner's own data.** The page lists LinkedIn last among the sources; the
-  owner's database still lists it first, which changes the order of chips and tags. One command
-  moves it (`rolly meta source linkedin --position <last place>`). It changes real data, so it waits
-  for the owner's yes.
+- **The owner's own source list now matches the page.** The page lists LinkedIn last among the
+  sources; the owner's database had it first, which changed the order of chips and tags. With the
+  owner's yes, a backup was saved and one command moved it (`rolly meta source linkedin --position
+  <last place>`). After that, the same list comparison was run on the owner's real folder, reading
+  only, and everything matched the page.
 - **The checking scripts are still not in the repo.** They load the owner's private page.
 - **No screenshots are in the repo.** They were taken on made-up people and handed to the owner
   directly. `rolly demo` makes the same screens for anyone.
