@@ -1,0 +1,279 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"image"
+	"image/png"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/pacphi/rolly/internal/datadir"
+	"github.com/pacphi/rolly/internal/store"
+)
+
+// Everyone in these tests is made up, and nothing here touches the real home folder: the settings
+// file, the data folder and the folder rolly is "run from" are all temporary.
+
+type world struct {
+	t    *testing.T
+	env  datadir.Env
+	home string
+	cwd  string
+}
+
+func newWorld(t *testing.T) *world {
+	t.Helper()
+	home, cwd := t.TempDir(), t.TempDir()
+	vars := map[string]string{"ROLLY_CONFIG": filepath.Join(home, "config", "rolly.toml")}
+	return &world{t: t, home: home, cwd: cwd, env: datadir.Env{Getenv: func(k string) string { return vars[k] }, Home: home, Cwd: cwd}}
+}
+
+// rolly runs one command and returns what it printed and its exit code.
+func (w *world) rolly(args ...string) (stdout, stderr string, code int) {
+	w.t.Helper()
+	var out, errOut bytes.Buffer
+	code = run(context.Background(), args, &out, &errOut, w.env)
+	return out.String(), errOut.String(), code
+}
+
+// ok runs a command that must succeed.
+func (w *world) ok(args ...string) string {
+	w.t.Helper()
+	out, errOut, code := w.rolly(args...)
+	if code != exitOK {
+		w.t.Fatalf("rolly %s: exit %d\n%s%s", strings.Join(args, " "), code, out, errOut)
+	}
+	return out
+}
+
+func (w *world) write(rel, body string) string {
+	w.t.Helper()
+	path := filepath.Join(w.cwd, rel)
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		w.t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		w.t.Fatal(err)
+	}
+	return path
+}
+
+func wantAll(t *testing.T, text string, parts ...string) {
+	t.Helper()
+	for _, p := range parts {
+		if !strings.Contains(text, p) {
+			t.Errorf("missing %q in:\n%s", p, text)
+		}
+	}
+}
+
+func tinyPhoto(t *testing.T) string {
+	t.Helper()
+	var b bytes.Buffer
+	if err := png.Encode(&b, image.NewGray(image.Rect(0, 0, 3, 3))); err != nil {
+		t.Fatal(err)
+	}
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(b.Bytes())
+}
+
+const pageContacts = `[
+ {"id":"c1","n":"Ada Example","e":["ada@example.com"],"c":"Example Co","k":["https://www.linkedin.com/in/ada-example/"],"w":1,"p":[["Course One","Spring",["forum"],2,"2026-01-10"]]},
+ {"id":"c2","n":"Bo Sample","e":[],"r":"Engineer","w":3,"p":[["Course Two",null,["roster"],0,null]]}
+]`
+
+const pageMarks = `{"c1":{"close":"Warm","note":"Likes tea","log":[{"id":"l1","date":"2026-03-01","type":"Call","text":"Caught up","at":1770000000000}]},
+ "zz9":{"note":"about nobody"}}`
+
+const connectionsCSV = "First Name,Last Name,URL,Email Address,Company,Position,Connected On\n" +
+	"Ada,Example,https://www.linkedin.com/in/ada-example,,LinkedIn Co,Chief Example,04 Mar 2025\n" +
+	"Dee,Onlylinked,https://www.linkedin.com/in/dee-onlylinked,,Solo LLC,Owner,02 Nov 2024\n"
+
+func TestFromAnEmptyFolderToABackup(t *testing.T) {
+	w := newWorld(t)
+	data := filepath.Join(w.cwd, ".rolly")
+
+	out := w.ok("init")
+	wantAll(t, out, "Made an empty rolodex in "+data, "Wrote the folder's full path", "not inside a git repository")
+	if c, had, err := datadir.ReadConfig(w.env.ConfigPath()); err != nil || !had || c.DataDir != data {
+		t.Fatalf("the settings file should hold the full path: %+v %v %v", c, had, err)
+	}
+	wantAll(t, w.ok("init"), "already a rolodex", "left as it is")
+	wantAll(t, w.ok("doctor"), "Data folder: "+data, "version 1", "wal mode", "are consistent", "0 people in the list", "All good.")
+
+	w.write("page/contacts.json", pageContacts)
+	w.write("page/marks.json", pageMarks)
+	out = w.ok("import", "page", "page")
+	wantAll(t, out, "Saved a backup first", "Contacts: 2 in the file. 2 new", "brought in for 1 person (1 history entry",
+		"could not be placed, because no contact has that id: zz9", `New in the list "Sources": Course One, Course Two`,
+		"The folder has no linkedin.json", "A copy of what was read is in "+filepath.Join(data, "imports"))
+
+	out = w.ok("import", "linkedin", w.write("Connections.csv", connectionsCSV))
+	wantAll(t, out, "2 connections in all (2 new, 0 already here). 1 are people in your contact list; 1 are known only from LinkedIn")
+	photos, _ := json.Marshal([][]string{{"dee-onlylinked", tinyPhoto(t)}, {"c2", "not a picture"}})
+	wantAll(t, w.ok("import", "photos", w.write("photos-thumbs.json", string(photos))), "Photos: 1 stored, 1 skipped")
+
+	// Importing the page's data again keeps the marks that are already here.
+	wantAll(t, w.ok("import", "page", "page", "--marks", "first"), "0 new, 2 already here", "1 person already had your marks")
+
+	out = w.ok("find", "example")
+	wantAll(t, out, "c1", "Ada Example · ada@example.com · Chief Example · Example Co · Course One + LinkedIn", "1 match.")
+	if strings.Contains(out, "Bo Sample") {
+		t.Errorf("find should narrow to the words given:\n%s", out)
+	}
+	var found struct {
+		Total  int `json:"total"`
+		People []struct {
+			ID     string         `json:"id"`
+			Fields map[string]any `json:"fields"`
+		} `json:"people"`
+	}
+	if err := json.Unmarshal([]byte(w.ok("find", "--json", "--limit", "2")), &found); err != nil {
+		t.Fatal(err)
+	}
+	if found.Total != 3 || len(found.People) != 2 || found.People[0].Fields["closeness"] != "warm" {
+		t.Errorf("find --json: %+v", found)
+	}
+	wantAll(t, w.ok("find", "nobody-by-this-name"), "No one matches.")
+	wantAll(t, w.ok("meta", "show"), "How close you are (closeness)", "not_rated", "[default, unrated]", "course_one", "Possible duplicates", "agents: write")
+	wantAll(t, w.ok("doctor"), "3 people in the list", "1 history entry, 1 photo, 2 LinkedIn connections", "Last import: page")
+
+	elsewhere := t.TempDir()
+	wantAll(t, w.ok("backup", "--to", elsewhere), "Saved a backup to "+elsewhere, "the database and 1 photo", "Keep it private")
+	zips, _ := filepath.Glob(filepath.Join(elsewhere, "rolly-backup-*.zip"))
+	if len(zips) != 1 {
+		t.Fatalf("want one backup file, got %v", zips)
+	}
+	if info, _ := os.Stat(zips[0]); info.Mode().Perm() != 0o600 {
+		t.Errorf("a backup should be private, got mode %o", info.Mode().Perm())
+	}
+	zr, err := zip.OpenReader(zips[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer zr.Close()
+	var names []string
+	for _, f := range zr.File {
+		names = append(names, f.Name)
+	}
+	if len(names) != 2 || names[0] != store.FileName || !strings.HasPrefix(names[1], "photos/") {
+		t.Errorf("the backup should hold the database and the photo: %v", names)
+	}
+	if left, _ := filepath.Glob(filepath.Join(elsewhere, ".snapshot-*")); len(left) != 0 {
+		t.Errorf("the working copy of the database should be cleared away: %v", left)
+	}
+	// Four imports, four backups made first.
+	if made, _ := filepath.Glob(filepath.Join(data, "backups", "rolly-backup-*.zip")); len(made) != 4 {
+		t.Errorf("each import should save a backup first, got %d", len(made))
+	}
+	// The data folder can be used from anywhere, by its full path or by the settings file.
+	w.env.Cwd = t.TempDir()
+	wantAll(t, w.ok("find", "ada"), "Ada Example")
+	wantAll(t, w.ok("--data-dir", data, "find", "ada"), "Ada Example")
+	wantAll(t, w.ok("find", "ada", "--data-dir", data), "Ada Example")
+
+	// A second rolodex somewhere else, chosen at init. The settings file follows it, and says so.
+	other := filepath.Join(t.TempDir(), "deep", "rolodex")
+	wantAll(t, w.ok("init", "--data-dir", other), "Made an empty rolodex in "+other, "pointed at "+data, "now points at "+other)
+	wantAll(t, w.ok("find", "ada"), "No one matches.")
+	wantAll(t, w.ok("--data-dir", data, "doctor"), "from the --data-dir flag", "3 people in the list")
+}
+
+// rolly never makes a data folder or a database by mistake, and never quietly opens an empty one.
+func TestNothingIsMadeByMistake(t *testing.T) {
+	w := newWorld(t)
+	for _, args := range [][]string{{"find", "ada"}, {"doctor"}, {"backup"}, {"meta", "show"}, {"import", "linkedin", w.write("c.csv", connectionsCSV)}} {
+		out, errOut, code := w.rolly(args...)
+		if code != exitFailure {
+			t.Errorf("rolly %v with no data folder: exit %d", args, code)
+		}
+		wantAll(t, out+errOut, "rolly init")
+	}
+	empty := t.TempDir()
+	_, errOut, code := w.rolly("--data-dir", empty, "find", "ada")
+	if code != exitFailure || !strings.Contains(errOut, "has no database in it") {
+		t.Errorf("an empty data folder: exit %d, %s", code, errOut)
+	}
+	_, errOut, code = w.rolly("--data-dir", filepath.Join(empty, "nope"), "find", "ada")
+	if code != exitFailure || !strings.Contains(errOut, "does not exist") {
+		t.Errorf("a missing data folder: exit %d, %s", code, errOut)
+	}
+	if entries, _ := os.ReadDir(empty); len(entries) != 0 {
+		t.Errorf("nothing should have been made in %s: %v", empty, entries)
+	}
+	if _, err := os.Stat(filepath.Join(w.cwd, ".rolly")); !os.IsNotExist(err) {
+		t.Error("only `rolly init` may make the data folder")
+	}
+
+	// A bad import changes nothing, and says why.
+	w.ok("init")
+	for _, bad := range [][]string{
+		{"import", "page", w.cwd},
+		{"import", "linkedin", w.write("notes.csv", "name,email\nAda,ada@example.com\n")},
+		{"import", "photos", w.write("p.json", `[["ada","nope"]]`)},
+		{"import", "page", filepath.Dir(w.write("page/contacts.json", pageContacts)), "--marks", "sometimes"},
+	} {
+		if _, errOut, code := w.rolly(bad...); code != exitFailure || errOut == "" {
+			t.Errorf("rolly %v: exit %d, %q", bad, code, errOut)
+		}
+	}
+	wantAll(t, w.ok("doctor"), "0 people in the list")
+}
+
+func TestInitRefusesAFolderGitWouldCommit(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	w := newWorld(t)
+	if out, err := exec.Command("git", "-C", w.cwd, "init", "-q").CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v %s", err, out)
+	}
+	_, errOut, code := w.rolly("init")
+	if code != exitFailure {
+		t.Fatalf("init in a repository that does not ignore .rolly should fail, got exit %d", code)
+	}
+	wantAll(t, errOut, "does not ignore it", ".gitignore", "Nothing was set up")
+	if _, err := os.Stat(filepath.Join(w.cwd, ".rolly")); !os.IsNotExist(err) {
+		t.Error("nothing may be left behind in a folder git would commit")
+	}
+	if _, had, _ := datadir.ReadConfig(w.env.ConfigPath()); had {
+		t.Error("the settings file must not point at a refused folder")
+	}
+	w.write(".gitignore", "/.rolly/\n")
+	wantAll(t, w.ok("init"), "Made an empty rolodex", "git ignores it")
+	wantAll(t, w.ok("doctor"), "Git: the data folder is inside a git repository, and git ignores it", "All good.")
+}
+
+func TestDoctorSpeaksUp(t *testing.T) {
+	w := newWorld(t)
+	w.ok("init")
+	data := filepath.Join(w.cwd, ".rolly")
+	if err := os.Chmod(data, 0o755); err != nil { //nolint:gosec // the test makes the folder too open on purpose
+		t.Fatal(err)
+	}
+	out, _, code := w.rolly("doctor")
+	if code != exitFailure {
+		t.Errorf("doctor should fail when others can open the data folder, got exit %d", code)
+	}
+	wantAll(t, out, "FAIL", "Other people on this computer can open", "chmod 700", "Nothing was changed")
+}
+
+func TestCommandLine(t *testing.T) {
+	w := newWorld(t)
+	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find")
+	wantAll(t, w.ok("help", "import"), "rolly import page <folder>", "rolly import linkedin")
+	wantAll(t, w.ok("find", "--help"), "rolly find")
+	wantAll(t, w.ok("--version"), "rolly dev (database version 1)")
+	for _, args := range [][]string{{}, {"fly"}, {"--nope"}, {"init", "extra"}, {"import"}, {"import", "fax", "x"}, {"import", "page"},
+		{"find", "--limit", "0"}, {"find", "--limit", "9999"}, {"find", "--wat"}, {"meta"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}} {
+		if _, errOut, code := w.rolly(args...); code != exitUsage || errOut == "" {
+			t.Errorf("rolly %v: want a usage error, got exit %d %q", args, code, errOut)
+		}
+	}
+}

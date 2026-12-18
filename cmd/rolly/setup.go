@@ -1,0 +1,249 @@
+package main
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/pacphi/rolly/internal/backup"
+	"github.com/pacphi/rolly/internal/core"
+	"github.com/pacphi/rolly/internal/datadir"
+	"github.com/pacphi/rolly/internal/meta"
+	"github.com/pacphi/rolly/internal/store"
+)
+
+// gitProblem turns how git sees the data folder into what to say about it. ok is false when the
+// folder could end up in a repository's history.
+func gitProblem(dir string) (line string, ok bool, err error) {
+	state, err := datadir.GitCheck(dir)
+	if err != nil {
+		return "", false, fmt.Errorf("could not ask git about %s: %w", dir, err)
+	}
+	switch state {
+	case datadir.GitNotARepo:
+		return "the data folder is not inside a git repository", true, nil
+	case datadir.GitIgnored:
+		return "the data folder is inside a git repository, and git ignores it", true, nil
+	case datadir.GitNotIgnored:
+		return "the data folder is inside a git repository that does not ignore it, so a commit could pick up your contacts. " +
+			"Add a line with the folder's name to that repository's .gitignore (for the default folder: /.rolly/)", false, nil
+	}
+	return "files from the data folder are already tracked by git, so your contacts may be in that repository's history. " +
+		"Do not push. Take them out of git (git rm -r --cached <folder>) and ignore the folder", false, nil
+}
+
+// cmdInit makes the data folder and an empty rolodex, and remembers where the folder is.
+func cmdInit(ctx context.Context, a *app, args []string) error {
+	if err := a.noWords("init", args); err != nil {
+		return err
+	}
+	dir := filepath.Join(a.env.Cwd, datadir.DefaultName)
+	if a.dataDir != "" {
+		dir = a.env.Abs(a.dataDir)
+	}
+	_, statErr := os.Stat(dir)
+	isNew := errors.Is(statErr, os.ErrNotExist)
+	found, err := datadir.MakeLayout(dir)
+	if err != nil {
+		return fmt.Errorf("make the data folder %s: %w", dir, err)
+	}
+	// Ask git before a single contact can land here.
+	line, ok, err := gitProblem(found.Dir)
+	if err == nil && !ok {
+		err = fmt.Errorf("%s. Nothing was set up", line)
+	}
+	if err != nil {
+		if isNew {
+			// Take away the empty folders just made. Remove only ever deletes an empty folder.
+			for _, d := range []string{found.Backups(), found.Imports(), found.Photos(), found.Dir} {
+				_ = os.Remove(d)
+			}
+		}
+		return err
+	}
+
+	db, err := store.Create(ctx, found.DB())
+	switch {
+	case errors.Is(err, store.ErrExists):
+		// Already set up. Open it to be sure it is a rolodex this rolly can read, and leave it alone.
+		if db, err = store.Open(ctx, found.DB()); err != nil {
+			return err
+		}
+		a.out("There is already a rolodex in %s. It was left as it is.\n", found.Dir)
+	case err != nil:
+		return err
+	default:
+		if err := db.Write(ctx, func(tx *sql.Tx) error { return meta.Seed(ctx, tx) }); err != nil {
+			_ = db.Close()
+			return fmt.Errorf("set up the lists and fields: %w", err)
+		}
+		a.out("Made an empty rolodex in %s.\n", found.Dir)
+	}
+	if err := db.Close(); err != nil {
+		return err
+	}
+
+	path := a.env.ConfigPath()
+	was, had, err := datadir.ReadConfig(path)
+	if err != nil {
+		return err
+	}
+	if !had || was.DataDir != found.Dir {
+		if err := datadir.WriteConfig(path, datadir.Config{DataDir: found.Dir}); err != nil {
+			return fmt.Errorf("remember the folder in %s: %w", path, err)
+		}
+		if had && was.DataDir != "" {
+			a.out("The settings file %s pointed at %s. It now points at %s.\n", path, was.DataDir, found.Dir)
+		} else {
+			a.out("Wrote the folder's full path to %s, so rolly finds it from anywhere.\n", path)
+		}
+	}
+	a.out("Git: %s.\nNext: `rolly doctor` to check it, then `rolly import` to bring your data in.\n", line)
+	return nil
+}
+
+// cmdDoctor checks the data folder and the database and says what it finds. It changes nothing.
+func cmdDoctor(ctx context.Context, a *app, args []string) error {
+	if err := a.noWords("doctor", args); err != nil {
+		return err
+	}
+	failed := false
+	say := func(ok bool, format string, v ...any) {
+		mark := "ok  "
+		if !ok {
+			mark, failed = "FAIL", true
+		}
+		a.out("  %s  %s\n", mark, fmt.Sprintf(format, v...))
+	}
+	done := func() error {
+		if failed {
+			a.out("\nSomething needs your attention. Nothing was changed.\n")
+			return errReported
+		}
+		a.out("\nAll good.\n")
+		return nil
+	}
+	a.out("rolly doctor\n")
+
+	path := a.env.ConfigPath()
+	switch c, had, err := datadir.ReadConfig(path); {
+	case err != nil:
+		say(false, "The settings file %s cannot be read: %v", path, err)
+	case !had:
+		a.out("  --    There is no settings file at %s.\n", path)
+	default:
+		a.out("  --    The settings file %s points at %s.\n", path, c.DataDir)
+	}
+
+	found, err := datadir.Resolve(a.env, a.dataDir)
+	if err != nil {
+		say(false, "%v", err)
+		return done()
+	}
+	say(true, "Data folder: %s (from %s)", found.Dir, found.From)
+	for _, dir := range []string{found.Dir, found.Photos(), found.Backups()} {
+		info, err := os.Stat(dir)
+		switch {
+		case err != nil:
+			say(false, "The folder %s is missing. `rolly init` puts it back without touching your data", dir)
+		case info.Mode().Perm()&0o077 != 0:
+			say(false, "Other people on this computer can open %s (mode %o). Fix it with: chmod 700 %s", dir, info.Mode().Perm(), dir)
+		}
+	}
+	line, ok, err := gitProblem(found.Dir)
+	if err != nil {
+		say(false, "%v", err)
+	} else {
+		say(ok, "Git: %s", line)
+	}
+
+	db, err := store.Open(ctx, found.DB())
+	if err != nil {
+		if errors.Is(err, store.ErrNoDatabase) {
+			say(false, "The data folder has no database in it. Run `rolly init`, or put a backup back")
+		} else {
+			say(false, "The database cannot be opened: %v", err)
+		}
+		return done()
+	}
+	defer db.Close()
+	v, err := db.Version(ctx)
+	mode, modeErr := db.JournalMode(ctx)
+	if err = errors.Join(err, modeErr); err != nil {
+		say(false, "The database cannot be read: %v", err)
+		return done()
+	}
+	say(v == store.SchemaVersion() && mode == "wal", "Database: version %d (this rolly uses %d), %s mode", v, store.SchemaVersion(), mode)
+	if info, err := os.Stat(found.DB()); err == nil && info.Mode().Perm()&0o077 != 0 {
+		say(false, "Other people on this computer can read the database (mode %o). Fix it with: chmod 600 %s", info.Mode().Perm(), found.DB())
+	}
+
+	svc := core.New(db, found.Photos())
+	m, err := svc.Meta(ctx)
+	if err == nil {
+		err = m.Validate()
+	}
+	say(err == nil, "Lists, fields and views%s", problem(err, " are consistent"))
+	whole, err := svc.CacheIsWhole(ctx)
+	switch {
+	case err != nil:
+		say(false, "The saved pictures of people cannot be checked: %v", err)
+	case !whole:
+		say(false, "Some people have no saved picture, which means a change was cut short. Any import will rebuild them")
+	default:
+		say(true, "Every person has a saved picture")
+	}
+	if c, err := svc.Counts(ctx); err != nil {
+		say(false, "The head count failed: %v", err)
+	} else {
+		a.out("  --    %s in the list (%d staff, %d hidden, %d merged into someone else), %s, %s, %s.\n",
+			plural(c.People, "person", "people"), c.Staff, c.Hidden, c.MergedAway,
+			plural(c.Interactions, "history entry", "history entries"), plural(c.Photos, "photo", "photos"), plural(c.LinkedInRows, "LinkedIn connection", "LinkedIn connections"))
+	}
+	if runs, err := svc.LastImports(ctx, 1); err == nil && len(runs) > 0 {
+		a.out("  --    Last import: %s from %s.\n", runs[0].Kind, runs[0].Source)
+	}
+	return done()
+}
+
+func problem(err error, good string) string {
+	if err != nil {
+		return ": " + err.Error()
+	}
+	return good
+}
+
+// cmdBackup saves the database and every photo into one zip file.
+func cmdBackup(ctx context.Context, a *app, args []string) error {
+	fs := a.flags("backup")
+	to := fs.String("to", "", "")
+	words, err := parse(fs, args)
+	if err != nil {
+		return err
+	}
+	if len(words) > 0 {
+		return usagef("backup takes no words after it, only --to <folder>")
+	}
+	o, err := a.open(ctx)
+	if err != nil {
+		return err
+	}
+	defer o.close()
+	dest := o.found.Backups()
+	if *to != "" {
+		dest = a.env.Abs(*to)
+	}
+	res, err := backup.Create(ctx, o.db, o.found.Photos(), dest, a.now())
+	if err != nil {
+		return err
+	}
+	a.out("Saved a backup to %s (the database and %s, %d KB).\n", res.Path, plural(res.Photos, "photo", "photos"), (res.Bytes+1023)/1024)
+	if *to == "" {
+		a.out("It sits inside the data folder. For a copy that survives losing that folder, use: rolly backup --to <a folder somewhere else>\n")
+	}
+	a.out("This file holds other people's personal details. Keep it private.\n")
+	return nil
+}

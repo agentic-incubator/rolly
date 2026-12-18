@@ -72,6 +72,10 @@ func (e Env) ConfigPath() string {
 	return filepath.Join(e.Home, ".config", "rolly", "config.toml")
 }
 
+// Abs turns a path the user typed into a full path: a relative path starts at the folder rolly was
+// run from.
+func (e Env) Abs(p string) string { return e.abs(p) }
+
 func (e Env) abs(p string) string {
 	if filepath.IsAbs(p) {
 		return filepath.Clean(p)
