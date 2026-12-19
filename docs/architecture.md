@@ -362,7 +362,7 @@ The lists and fields that were fixed in the old page become things you edit in a
 | **Views** | "Warm or closer", "No email yet", "Ready to invite" | The filter menu, the `run_view` agent tool |
 | **Settings** | Your name, the page title, the invite wording | Screen text and templates |
 
-You reach all of this from **Set-up…** on the rolodex. The browser draws the screens; the rules
+You reach all of this from the lock in the rolodex's top right corner. The browser draws the screens; the rules
 live in the program, which tells the browser what each list allows.
 
 ```mermaid
@@ -382,7 +382,7 @@ flowchart LR
 - **A view is one to eight conditions, all of which must hold.** Each compares a field (is, contains,
   before, after, at least, at most, has a value, is empty, by the kind of field) or uses one of
   rolly's ready-made tests, such as "ready for the newsletter invite".
-- **The set-up file** carries lists, fields, views and settings between rolodexes. It holds no
+- **The settings file** ("Export / import settings") carries settings, lists, fields and views between rolodexes. It holds no
   people and no tokens. Reading one only adds and updates, after a backup.
 - **Tokens** are stored only as a fingerprint (a SHA-256 hash). The secret is shown once, when the
   token is made. A revoked token is kept, marked, so the history still says who did what.

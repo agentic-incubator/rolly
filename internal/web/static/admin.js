@@ -1,4 +1,4 @@
-// rolly's set-up screens: fields, lists, views, settings, agents and the set-up file.
+// rolly's set-up screens: settings, fields, lists, views, agents, and exporting or importing them.
 //
 // Like the rolodex page, this never builds HTML out of text: every piece of the screen is made with
 // h() below, which puts text in as text. The rules (what may be deleted, which flags a list has,
@@ -50,9 +50,9 @@
 
   // ---- state ----
 
-  const TABS = ['fields', 'lists', 'views', 'settings', 'agents', 'file'];
+  const TABS = ['settings', 'fields', 'lists', 'views', 'agents', 'file'];   // the first is where the page opens
   let boot = null;         // everything rolly sent: metadata, usage, rules, tokens
-  let tab = 'fields';
+  let tab = TABS[0];
   let listKey = 'closeness';
   let viewDraft = null;    // the view being added or edited: {key, label, rows}
   let secret = null;       // a token's secret, held only until the owner has copied it
@@ -440,7 +440,7 @@
             : h('button', {type: 'button', class: 'danger', 'aria-label': 'Revoke the token for ' + t.name, on: {click: () => { if (confirm('Revoke the token for "' + t.name + '"? It stops working at once and cannot be switched back on.')) act(post('/api/admin/tokens/' + enc(t.id) + '/revoke'), 'Revoked. It no longer works.'); }}}, 'Revoke'))))))) : h('p', {class: 'empty'}, 'No tokens yet.'));
   }
 
-  // ---- the set-up file ----
+  // ---- exporting and importing the settings file ----
 
   function filePane() {
     const download = async () => {
@@ -450,34 +450,61 @@
         const url = URL.createObjectURL(await res.blob());
         const a = h('a', {href: url, download: name}); document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000);
-        flash('Saved as ' + name + '. It holds your source names and settings, so keep it private.');
+        flash('Exported as ' + name + '. It holds your source names and settings, so keep it private.');
       } catch (err) { if (!(err instanceof SignedOut)) flash(err.message, true); }
     };
     const upload = async file => {
       if (!file) return;
       fileResult = null;
-      await act(async () => { fileResult = await json('POST', '/api/admin/setup', file); }, 'The set-up file was read.');
+      await act(async () => { fileResult = await json('POST', '/api/admin/setup', file); }, 'The settings file was imported.');
     };
+    // One file, and one of rolly's own: checked here so a stray drop gets a plain answer at once.
+    const take = list => {
+      const files = [...(list || [])];
+      if (!files.length) return;
+      if (files.length > 1) { flash('Drop one file at a time.', true); return; }
+      if (!/\.json$/i.test(files[0].name)) { flash('That is not a settings file. The files rolly exports end in .json.', true); return; }
+      upload(files[0]);
+    };
+    const zone = h('div', {class: 'drop', id: 'dropZone', on: {
+      dragenter: e => { if (carriesFiles(e)) { e.preventDefault(); zone.classList.add('over'); } },
+      dragover: e => { if (carriesFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; zone.classList.add('over'); } },
+      dragleave: e => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('over'); },
+      drop: e => { e.preventDefault(); zone.classList.remove('over'); take(e.dataTransfer.files); },
+    }},
+      h('b', null, 'Drop a settings file here to import it'),
+      h('span', {class: 'note'}, 'or'),
+      h('button', {type: 'button', on: {click: () => $('setupFile').click()}}, 'Choose a file…'),
+      h('input', {type: 'file', id: 'setupFile', accept: '.json,application/json', hidden: true, 'aria-label': 'Choose a settings file to import',
+        on: {change: e => { const files = [...e.target.files]; e.target.value = ''; take(files); }}}),
+      h('span', {class: 'note'}, 'A .json file that rolly exported. A backup of the whole rolodex is saved first.'));
     const s = fileResult && fileResult.summary;
     const line = (n, one, more) => n ? num(n) + ' ' + many(n, one, more) : null;
     const did = s ? [line(s.lists_added, 'list added', 'lists added'), line(s.choices_added, 'choice added', 'choices added'), line(s.fields_added, 'field added', 'fields added'),
       line(s.views_added, 'view added', 'views added'), line(s.changed, 'thing updated', 'things updated'), line(s.settings, 'setting changed', 'settings changed')].filter(Boolean) : [];
-    return h('section', {class: 'panel'}, h('h2', null, 'Set-up file'),
-      h('p', {class: 'sub'}, 'The set-up file holds your lists, fields, views and settings: the shape of the rolodex, with no people in it. Save one as a copy, or carry your set-up to another rolodex.'),
+    return h('section', {class: 'panel'}, h('h2', null, 'Export or import settings, to or from a file'),
+      h('p', {class: 'sub'}, 'One file holds everything on these screens except the tokens: your settings, lists, fields and views. It is the shape of the rolodex, with no people in it. Export it to keep a copy, or import it into another rolodex.'),
+      h('h3', null, 'Export'),
       h('div', {class: 'line wrapline'},
-        h('button', {type: 'button', class: 'primary', on: {click: download}}, 'Save the set-up to a file'),
-        h('button', {type: 'button', on: {click: () => $('setupFile').click()}}, 'Read a set-up file…'),
-        h('input', {type: 'file', id: 'setupFile', accept: '.json,application/json', hidden: true, on: {change: e => { const f = e.target.files[0]; e.target.value = ''; upload(f); }}})),
+        h('button', {type: 'button', class: 'primary', on: {click: download}}, 'Export settings to a file')),
+      h('h3', null, 'Import'),
+      zone,
       h('ul', {class: 'ev'},
-        h('li', null, 'Reading a file only adds and updates. Anything of yours the file does not mention stays as it is, and nothing is deleted.'),
-        h('li', null, 'A backup of the whole rolodex is saved first.'),
+        h('li', null, 'Importing only adds and updates. Anything of yours the file does not mention stays as it is, and nothing is deleted.'),
         h('li', null, 'Tokens are never in the file.'),
         h('li', null, 'The file holds your source names and settings. Treat it as private.')),
-      s && h('div', {class: 'callout'},
+      s && h('div', {class: 'callout', role: 'status'},
         h('b', null, did.length ? did.join(', ') + '.' : 'Nothing needed changing: this rolodex already matches the file.'),
         (s.skipped || []).length > 0 && [h('p', null, 'Left out:'), h('ul', {class: 'ev'}, s.skipped.map(x => h('li', null, x)))],
         h('p', {class: 'note'}, 'The backup from just before is at ', h('code', null, fileResult.backup))));
   }
+
+  // A file dropped beside the box would otherwise make the browser leave this page to open it.
+  const carriesFiles = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  for (const ev of ['dragover', 'drop']) window.addEventListener(ev, e => {
+    if (!carriesFiles(e) || (e.target.closest && e.target.closest('#dropZone'))) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'none';
+  });
 
   // ---- drawing ----
 
@@ -494,7 +521,7 @@
     if (again && !again.disabled) again.focus();
   }
   function go(next) {
-    tab = TABS.includes(next) ? next : 'fields';
+    tab = TABS.includes(next) ? next : TABS[0];
     if (tab !== 'agents') secret = null;      // a secret is not kept behind another screen
     if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
     flash('');
@@ -504,6 +531,6 @@
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
   window.addEventListener('pagehide', () => { secret = null; });
-  tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'fields';
+  tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : TABS[0];
   load().catch(err => { if (!(err instanceof SignedOut)) { $('app').hidden = false; flash(err.message, true); } });
 })();

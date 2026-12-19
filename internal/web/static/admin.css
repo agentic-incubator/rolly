@@ -57,6 +57,9 @@ td.mid,th.mid{text-align:center}
 .flash.bad{background:var(--warm-soft);color:var(--bad);border-color:var(--bad)}
 .callout{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);display:grid;gap:6px}
 .callout p{margin:0}
+.drop{display:grid;gap:8px;justify-items:center;text-align:center;padding:28px 16px;border:2px dashed var(--line);border-radius:10px;background:var(--bg)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{font-size:15px}
 .secret{display:grid;gap:8px;padding:12px;border-radius:8px;border:2px solid var(--warm);background:var(--warm-soft)}
 .secret p{margin:0}
 .secret input{font-size:12.5px}

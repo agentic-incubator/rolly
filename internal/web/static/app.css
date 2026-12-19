@@ -136,8 +136,13 @@ code{font-family:var(--mono);font-size:12.5px}
 .stat b{line-height:1.2}
 
 /* The fields the owner added in the set-up screens. */
-a.chip{text-decoration:none;display:inline-block}
-a.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* The way into the set-up screens: a lock in the page's top right corner. */
+#app>header{position:relative}
+#app>header>div:first-child{padding-right:52px}
+.iconbtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--fg)}
+.iconbtn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.iconbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.iconbtn.corner{position:absolute;top:0;right:0}
 .kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;overflow-wrap:anywhere}

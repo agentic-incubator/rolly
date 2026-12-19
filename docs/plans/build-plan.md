@@ -182,8 +182,8 @@ filters and the export with no code change.
 
 **How it went:** built, and "done means" was met on made-up people. It waits for the owner's read.
 
-- **What was built.** A **Set-up…** link on the rolodex opens six sections: Fields, Lists, Views,
-  Settings, Agents (tokens) and Set-up file. The rules sit in the core (`internal/core/manage.go`),
+- **What was built.** A lock in the rolodex's top right corner opens six sections: Settings, Fields,
+  Lists, Views, Agents (tokens) and Export / import settings. The rules sit in the core (`internal/core/manage.go`),
   so the browser only draws what the program says is allowed.
 - **The "done means" check, in a real browser on made-up people.** A new list ("Tier") with two
   choices, a new field that picks from it, and a new date field ("Birthday") were added in the
@@ -228,6 +228,12 @@ filters and the export with no code change.
   - The token's Copy button was not proven in the checking browser, for the same reason as "Copy
     invite" in step 4. The box selects the secret so it can be copied by hand.
   - The set-up screens have not been opened on the owner's real folder by anyone.
+- **Changed after the owner's first look (2026-12-19).** Settings is now the first section and the
+  one the page opens on. "Set-up file" became "Export / import settings", with a box to drop a
+  file on. The way in moved from a "Set-up…" chip among the filters to a lock in the page's top
+  right corner. The drop box was checked in a browser with a scripted drop (a wrong kind of file
+  is refused, a settings file is imported, a file dropped beside the box does not make the browser
+  leave the page). Nobody has yet dragged a real file onto it from a folder window.
 - **Left out, on purpose:**
   - A view's own sort order is stored but not used yet; the list's sort menu decides.
   - Changes to the set-up are journalled but cannot be undone from the journal. Renames are undone

@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -61,6 +62,17 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 	page, _ := io.ReadAll(res.Body)
 	if res.StatusCode != 200 || !strings.Contains(string(page), "/static/admin.js") || strings.Contains(string(page), "example.com") {
 		t.Errorf("GET /admin: %d", res.StatusCode)
+	}
+	// It opens on Settings, the first of its sections.
+	if first := regexp.MustCompile(`data-tab="([a-z]+)"`).FindStringSubmatch(string(page)); first == nil || first[1] != "settings" {
+		t.Errorf("the first section is %v, want settings", first)
+	}
+	// The way in is the lock in the rolodex's corner. A picture alone says nothing to a screen
+	// reader, so the link carries its name.
+	res = s.send(s.out, "GET", "/", "", nil)
+	home, _ := io.ReadAll(res.Body)
+	if !regexp.MustCompile(`<a class="iconbtn corner" id="setup" href="/admin" aria-label="Set-up"`).Match(home) {
+		t.Error("the rolodex page has no named link to the set-up screens")
 	}
 }
 
