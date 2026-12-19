@@ -210,4 +210,7 @@ These are not parity items. They are listed so the whole surface is in one place
 - [x] A door that accepts a token, and a page showing what agents changed, with undo (step 6) (B, T)
 - [x] Two real agents have looked someone up and logged an interaction on made-up people: Claude
   Code and Codex, run once each on 2026-12-19 (step 6) (A)
-- [ ] Pattern reports and meaning-based search (step 7)
+- [x] Pattern reports on a screen, on the command line and for agents (step 7) (B, T)
+- [x] Finding people by meaning with a model on this computer, and saying what is missing when
+  there is none (step 7) (B, T)
+- [x] The RuVector trial on made-up people, with its report in ADR-005 (step 7)

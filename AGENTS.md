@@ -4,13 +4,15 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 6 of 10 (the local door for agents) was approved by the owner on
-2026-12-19, after a run with two real agents (Claude Code and Codex) on made-up people. Step 7
-(pattern reports and meaning-based search) is next. Step 4 is built and every line of its
+**Where things stand:** build step 7 of 10 (pattern reports, meaning-based search and the RuVector
+trial) is built and waits for the owner's yes. The owner has the trial report (ADR-005) and has not
+yet said how far to take RuVector: it is tried, not wired. Step 6 (the local door for agents) was
+approved on 2026-12-19. Step 4 is built and every line of its
 checklist is ticked: the owner tested the last one, "Copy invite", on 2026-12-19. The database, the
 metadata, the rulebook, the importers, backups, a small command line, the rolodex screens
-(`rolly serve`), the set-up screens (`/admin`) and the door for agents (`rolly mcp`, and `/mcp` on
-`rolly serve`) are built, and the owner's real data lives in `.rolly/` on their computer (never in
+(`rolly serve`), the set-up screens (`/admin`), the door for agents (`rolly mcp`, and `/mcp` on
+`rolly serve`), the pattern reports (`/patterns`, `rolly insights`) and meaning-based search
+(`rolly embed`, `rolly similar`) are built, and the owner's real data lives in `.rolly/` on their computer (never in
 git).
 `docs/plans/build-plan.md` says what is built in which order, and `docs/adr/` says why. Read both
 before changing anything.
@@ -58,6 +60,9 @@ before changing anything.
   folder, and `--data-dir` and `ROLLY_CONFIG` both pointing at scratch. An agent that starts
   `rolly mcp` with neither would open the owner's real data. Ask the owner before the first run with
   a real agent: it uses their accounts.
+- Meaning-based search is tested with a pretend model server (`httptest`). Never download a model
+  or install an engine on the owner's computer without their yes (`ollama pull` included), and
+  never point the built-in engine at an address that is not this computer.
 - To look at the screens, use made-up people: `rolly demo <new folder>`, then
   `rolly serve --data-dir <that folder>`. Never point a browser check at `.rolly/`.
 - The screens have no inline scripts or styles and build the page without `innerHTML`; a test
@@ -78,7 +83,8 @@ before changing anything.
 | `internal/datadir/` | Finds the data folder, the settings file, and what git thinks of the folder |
 | `internal/store/` | The SQLite database and its numbered upgrades (`migrations/`) |
 | `internal/meta/` | Lists, fields, views and settings, and the starter set. `rules.go` says what the owner may change in each list, the kinds of field, and how a view's conditions are written |
-| `internal/core/` | The rulebook: layers, changes, the journal, undo, merge, search, imports. `manage.go` changes the set-up, `tokens.go` holds access tokens, `metafile.go` reads and writes the set-up file |
+| `internal/core/` | The rulebook: layers, changes, the journal, undo, merge, search, imports. `manage.go` changes the set-up, `tokens.go` holds access tokens, `metafile.go` reads and writes the set-up file, `insights.go` counts the pattern reports, `meaning.go` builds the index and finds people by meaning |
+| `internal/vector/` | Turns text into vectors and compares them (adapted from sully). `local.go` is the built-in engine: it talks to a model server on this computer and refuses any other address. Tests use a pretend server, never a real one |
 | `internal/pagerules/` | The rolodex page's text rules, carried over exactly and checked against `testdata/page_golden.json` |
 | `internal/pagedata/` | Reads a folder holding a copy of the page's data |
 | `internal/backup/` | Saves the database and photos into one file |

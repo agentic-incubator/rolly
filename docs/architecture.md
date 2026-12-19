@@ -47,7 +47,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 
 | Part | Job |
 |---|---|
-| `cmd/rolly` | The commands: `init`, `serve`, `mcp`, `import`, `export`, `backup`, `token`, `meta`, `insights`, `embed`, `doctor` |
+| `cmd/rolly` | The commands: `init`, `serve`, `mcp`, `import`, `export`, `backup`, `token`, `meta`, `insights`, `embed`, `similar`, `doctor` |
 | `internal/datadir` | Finds the data folder, reads and writes the settings file, and asks git whether the folder is safe from commits |
 | `internal/store` | The SQLite database: tables and upgrades between versions. It opens a database but never makes one by accident |
 | `internal/meta` | The definitions of fields, lists, views and settings, and the starter set |
@@ -61,13 +61,12 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/demo` | A practice rolodex of made-up people, for trying rolly and for tests |
 | `internal/mcp` | The door for agents: the protocol, the tools, the wrapping of other people's text, and the two ways in |
 | `internal/auth` | The sign-in code and the browser session. (Access tokens and their scopes live in `internal/core`, so the rulebook decides what a token may do.) |
-| `internal/insight` | The pattern reports, in SQL |
-| `internal/vector` | Meaning-based search behind one interface, with a built-in engine and a RuVector engine |
+| `internal/vector` | Turns text into vectors and compares them, behind one small interface. Its built-in engine asks a model server on this computer and refuses any other address. (The pattern reports and the search itself are part of the rulebook: `insights.go` and `meaning.go` in `internal/core`.) |
 | `internal/remote` | The opt-in remote door and its sign-in flow |
 
-Built so far (build step 4): `datadir`, `store`, `meta`, `core`, `pagerules`, `pagedata`, `backup`,
-`intake`, `export`, `web`, `demo`, the browser-session half of `auth`, and the commands `init`,
-`doctor`, `import`, `backup`, `find`, `show`, `meta`, `serve` and `demo`. The rest are planned.
+Built so far (build step 7): every part above except `internal/remote`, and the commands `init`,
+`doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `embed`, `similar`, `meta`
+and `demo`. The rest are planned.
 
 ## The browser door
 
@@ -126,7 +125,6 @@ One folder holds everything ([ADR-004](adr/ADR-004-data-folder-configurable.md))
   photos/       image files
   imports/      files brought in, kept so an import can be re-run
   backups/      backup files: the database and photos, one zip file each
-  vectors/      the optional search index (can always be rebuilt)
 ```
 
 rolly saves the folder's full path in a small per-user settings file. That way an agent that starts
@@ -348,8 +346,9 @@ erDiagram
   }
 ```
 
-Also planned, and left out of the pictures to keep them readable: `SETTING`, `IMPORT_RUN` (a log of
-imports), `EMBEDDING` (the built-in vector index), and a keyword-search index.
+Also there, and left out of the pictures to keep them readable: `SETTING`, `IMPORT_RUN` (a log of
+imports) and `EMBEDDING` (one vector per person for meaning-based search: a copy that can be thrown
+away and made again). A keyword-search index is planned.
 
 ## Metadata: the part you manage
 
@@ -406,14 +405,17 @@ safe set of tools ([ADR-003](adr/ADR-003-agent-writes-tracked-and-reversible.md)
 | `list_views`, `run_view` | Lists the saved views and runs one | read |
 | `list_interactions` | Recent interactions, for one person or everyone | read |
 | `find_duplicates` | Possible duplicate records | read |
+| `insights` | A pattern report: going cold, out of rhythm, where you talk, give and take, shared ground | read |
+| `similar_contacts` | People found by meaning: like some words, or like one person. Only when the owner has set up a model and made the index | read |
 | `log_interaction`, `update_interaction`, `remove_interaction` | Keeps the history | write |
 | `set_relationship` | Closeness, status, channels | write |
 | `add_note` | Adds to the notes | write |
 | `add_contact`, `update_contact` | Adds or corrects a person | write |
 | `undo_change` | Reverses a change this token made | write |
 
-Two more are planned for step 7 and are not built: `insights` (pattern reports: going cold, channel
-mix, shared sources) and `similar_contacts` ("people like this", when a vector engine is on).
+Both of the last two follow the same sight rules as the rest. A report that would give away a field
+the owner holds back from agents is refused or loses that column. `similar_contacts` is refused
+while any field the index is built from is held back, because who comes up would give it away.
 
 Not offered to agents at all: merge, hide, import, full export, and anything in the admin screens.
 
@@ -427,7 +429,7 @@ flowchart LR
   a2["An agent that<br/>calls an address"] -->|"/mcp on rolly serve<br/>bearer token"| g["The address's gate"]
   g --> d
   d -->|"who is asking?"| t["Token check<br/>in the core"]
-  d --> tools["The 15 tools"]
+  d --> tools["The 17 tools"]
   tools --> core["The core:<br/>rules, journal, undo"]
 ```
 
@@ -477,23 +479,46 @@ AI's company as part of the chat. Only a model on your own computer keeps a look
 
 Two tiers ([ADR-005](adr/ADR-005-ruvector-optional-engine.md)).
 
-**Pattern reports** use plain SQL and always work:
+**Pattern reports** are counted from the database and always work, with nothing else installed. They
+are on the Patterns screen (`/patterns`), in `rolly insights` and in the `insights` tool for agents:
 
-- **Going cold:** people you rated warm or closer and have not logged anything with for a while.
-- **Channel mix:** where you actually talk to people, overall and per person.
-- **Best way to reach:** the channel that has worked most recently with someone.
-- **Shared ground:** people who share a source, a company or a place.
-- **Rhythm:** how often you are in touch with someone, and who is overdue by their own pattern.
-- **Give and take:** how often you helped them and they helped you.
+- **Going cold:** people you rated warm or closer with nothing logged for a while, and how they were
+  last reached. "A while" is a setting (90 days to start with).
+- **Out of rhythm:** people you are usually in touch with more often than this, by their own pattern.
+- **Where you talk:** how many history entries came through each channel, and with how many people.
+- **Give and take:** how often you helped someone and how often they helped you.
+- **Shared ground:** companies and places that two or more people have in common.
+
+Hidden people and staff are left out of every report.
 
 **Meaning-based search** needs an embedding model: "people who do bookkeeping for property firms",
-"who is like this person", and grouping people into themes. It works with either a local model server
-or RuVector, and says plainly what is missing when neither is set up.
+or "who is like this person". It is on the same screen ("Find by meaning"), in `rolly embed` and
+`rolly similar`, and in the `similar_contacts` tool.
+
+```mermaid
+flowchart LR
+  p["What is known about a person<br/>role, company, place, notes, history"] -->|"text"| m["A model on this computer<br/>(Ollama, LM Studio)"]
+  m -->|"a vector"| db[("rolly.db<br/>one small vector per person")]
+  q["Your words"] -->|"text"| m
+  m -->|"a vector"| c["Compare with every<br/>stored vector"]
+  db --> c
+  c --> a["The closest people,<br/>best first"]
+```
+
+- **It stays on this computer.** The built-in engine refuses any address that is not this computer,
+  when the setting is saved, when it connects and if the server tries to send it elsewhere. Only the
+  vectors are kept, never the text.
+- **Nothing is swapped in.** With no model named, the server not running or no index yet, rolly says
+  what is missing and what to do. It never answers with a keyword search instead.
+- **The index is a copy.** It is made on request (`rolly embed`, or the button on the screen), holds
+  nobody who is hidden, and can be thrown away and made again.
+- **Not built:** grouping people into themes. RuVector was tried and is not wired; the trial report
+  is in ADR-005.
 
 ## What rolly borrows
 
-- **sully** (MIT): the SQLite store pattern, the MCP server base, vector storage and search, the
-  untrusted-text wrapper, and the shape of this documentation.
+- **sully** (MIT): the SQLite store pattern, the MCP server base, vector storage and search
+  (`internal/vector`), the untrusted-text wrapper, and the shape of this documentation.
 - **willy** (MIT): the explainer page style.
 - **The rolodex page** it replaces: the screens, the layout, and the feature list in the
   [parity checklist](specs/parity-checklist.md).

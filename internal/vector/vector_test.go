@@ -277,3 +277,37 @@ func TestBestKeepsTheClosestFew(t *testing.T) {
 		t.Error("a limit of 0 keeps nothing")
 	}
 }
+
+// How long one search takes when every vector is compared, with no index structure at all. Run it
+// with: go test -bench Search -run xxx ./internal/vector/
+func BenchmarkSearchFiveThousandPeople(b *testing.B) {
+	const people, dims = 5000, 768
+	seed := uint32(1)
+	next := func() float32 { // a small fixed sequence, so every run compares the same numbers
+		seed = seed*1664525 + 1013904223
+		return float32(seed>>8)/float32(1<<24) - 0.5
+	}
+	make1 := func() ([]int8, float64) {
+		v := make([]float32, dims)
+		for i := range v {
+			v[i] = next()
+		}
+		return Quantize(v)
+	}
+	stored, norms := make([][]byte, people), make([]float64, people)
+	for i := range stored {
+		q, n := make1()
+		stored[i], norms[i] = Bytes(q), n
+	}
+	query, qnorm := make1()
+	b.ResetTimer()
+	for b.Loop() {
+		best := NewBest(10)
+		for i := range stored {
+			best.Add(Hit{ID: "p", Score: Score(query, qnorm, stored[i], norms[i])})
+		}
+		if len(best.Hits()) != 10 {
+			b.Fatal("the search lost its answers")
+		}
+	}
+}

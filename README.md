@@ -52,6 +52,9 @@ go build -o rolly ./cmd/rolly
 | `rolly backup` | Saves the database and every photo into one file. Add `--to <folder>` to put it somewhere else. |
 | `rolly find <words>` | Looks people up by name, email, company, role or place. With `--view`, `--source`, `--details`, `--sort` and `--reverse` it lists people the way the screen does. |
 | `rolly show <id>` | Shows everything about one person. The id is the code at the start of each line `find` prints. |
+| `rolly insights` | Lists the pattern reports. `rolly insights going_cold` prints one: who is going cold, who is out of rhythm, where you talk, give and take, shared ground. |
+| `rolly embed` | Makes the index that finds people by meaning. `rolly embed --status` says where it stands. See [Finding people by meaning](#finding-people-by-meaning). |
+| `rolly similar` | Finds people by meaning: `rolly similar <id>` for people like one person, `rolly similar --to "<words>"` for people who match a description. |
 | `rolly meta show` | Shows the lists, fields and views. |
 | `rolly meta source <name>` | Sets a source's short label (`--short`), whether it is a core source (`--core yes` or `no`) and its place in the list (`--position`). |
 | `rolly meta set <setting> <value>` | Fills in a setting, such as `owner_name` or `newsletter_name`. |
@@ -68,6 +71,37 @@ To try it without your own data:
 
 Open the link `rolly serve` prints. It signs that browser in and stops working when rolly stops. To
 stop rolly, press Ctrl+C in the terminal.
+
+### Patterns
+
+The chart icon in the top corner of the rolodex opens **Patterns**: who is going cold, who you are out
+of rhythm with, where you really talk to people, who helped whom, and what people have in common.
+These are counted on your computer from what you logged. No AI is involved and nothing else needs
+installing.
+
+### Finding people by meaning
+
+A keyword search finds the exact words you type. "Find by meaning" finds people by what is known
+about them, so "someone who could help me get a book published" can find the person whose note says
+"literary agent". It is optional, and it is off until you set it up:
+
+1. **Have a model server on this computer.** rolly was tried with [Ollama](https://ollama.com).
+   LM Studio answers the same kind of request and should work, but has not been tried. rolly only
+   ever talks to a server on this computer, so nobody's details leave it.
+2. **Get an embedding model.** With Ollama, for example:
+
+   ```bash
+   ollama pull nomic-embed-text
+   ```
+
+   That is a one-time download of about 270 MB.
+3. **Tell rolly its name.** In set-up (the lock), under **Settings**, fill in "Meaning search: model"
+   with `nomic-embed-text`.
+4. **Make the index.** Open **Patterns**, choose **Find by meaning** and press **Make the index**, or
+   run `rolly embed`. Do it again now and then: the screen says how many people have changed since.
+
+If the model server is not running, rolly says so. It never quietly gives you a keyword search in
+its place.
 
 ### Shaping it to fit you
 
@@ -240,6 +274,8 @@ rolly borrows its shape from [willy](https://github.com/agentic-incubator/willy)
 [sully](https://github.com/agentic-incubator/sully) (both MIT): one Go program, a settings file in
 TOML, a `doctor` command, and commands laid out one per file. The door for agents is adapted from
 sully's MCP server, and so is the way other people's text is wrapped before an agent reads it.
+Finding people by meaning follows sully's vector search: small packed vectors kept in SQLite, and
+a model that runs on your own computer.
 
 The screens are set in three open typefaces, built into the program so nothing is fetched from the
 internet: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage),

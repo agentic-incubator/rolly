@@ -18,7 +18,7 @@ Standing rules for every step:
 | 4 | Web app | Built, every checklist line ticked (the owner tested the last one on 2026-12-19) |
 | 5 | Admin screens | Done (approved 2026-12-19) |
 | 6 | Local MCP | Done (approved 2026-12-19) |
-| 7 | Insights and vectors | Next |
+| 7 | Insights and vectors | Built, waiting for the owner's yes. The owner has the trial report |
 | 8 | Remote door | Waiting |
 | 9 | Packaging and releases | Waiting |
 | 10 | Explainer and docs | Waiting |
@@ -311,6 +311,65 @@ be changed:
 
 **Done means:** the reports run with nothing extra installed, and the owner has the trial report.
 **Asks first:** yes, before RuVector downloads its model, and again on how far to take it.
+
+**How it went:** built on 2026-12-19, and both halves of "done means" are met on made-up people. It
+waits for the owner's yes, and for their word on how far to take RuVector.
+
+- **Pattern reports.** Five of them: going cold, out of rhythm, where you talk, give and take,
+  shared ground. They are on a new Patterns screen (`/patterns`, the chart icon beside the lock), in
+  `rolly insights`, and in the `insights` tool for agents. They are counted from the database and
+  need nothing else installed.
+- **Meaning-based search.** One small interface (`internal/vector`) and the built-in engine, which
+  asks a model server on this computer. `rolly embed` makes the index and `rolly similar` searches
+  it. The Patterns screen has a "Find by meaning" part, and agents get `similar_contacts`. That makes
+  17 tools. With no model, no server or no index, each of them says what is missing. None falls back
+  to a keyword search.
+- **The database is at version 4.** Version 3 marked two kinds of interaction as "you helped" and
+  "they helped" and added the "going cold after" setting. Version 4 added the table of vectors and
+  two settings. rolly copies the database before each upgrade, as before. The owner's own rolodex is
+  upgraded the first time this build opens it.
+- **Tested.** The reports, the index and the search have tests in the rulebook, at the agents' door,
+  behind the screens and on the command line, all with a pretend model and no network. A browser
+  check on made-up people showed all five reports, a search by words, "More like this", the "Make
+  the index" button and the two new settings, with no sideways scrolling at phone width. The built-in
+  engine was also run once for real, against Ollama on this computer with a model that was already
+  there.
+- **Two faults found by review and fixed.** Once a person was in the index, undoing their add and an
+  import that folds a LinkedIn-only record into its person were both refused by the database. Each
+  now has a test that failed before the fix.
+- **The RuVector trial.** It did not need the first ask: the model was already on the computer, so
+  nothing was downloaded, and nothing was installed. RuVector ran with the network blocked. On the
+  same model it gave the same answers as the built-in engine, more slowly, and it needs Node. A
+  larger model did better than either. The full report is in
+  [ADR-005](../adr/ADR-005-ruvector-optional-engine.md).
+- **Not tried.** LM Studio. The two other families of model the built-in engine knows how to label
+  (only the pretend server has seen those). Text in languages other than English. More than 56
+  people with a real model. RuVector's clustering, graph learning and its own vector store. The
+  `similar_contacts` tool with a real agent.
+- **Not built.** Grouping people into themes. A RuVector engine.
+
+Ten choices were made while building. They are the builder's, not the owner's, and any of them can
+be changed:
+
+1. **Reports leave out hidden people and staff,** for the owner and for agents alike.
+2. **"Going cold" starts at 90 days** and is a setting (7 days to 10 years).
+3. **"Out of rhythm" needs three logged days.** Someone is late when the gap is one and a half times
+   their usual one, and at least a week over.
+4. **Agents see reports under the same rules as everything else.** A report that would give away a
+   field the owner holds back is refused, or loses that column.
+5. **The vectors live in the main database,** not in a separate `vectors/` folder as first drawn. One
+   file to back up, and the index can still be thrown away and made again.
+6. **Meaning-based search is on when a model is named** in Settings. The address must be this
+   computer, and starts as Ollama's.
+7. **A person's text is** their role, company, place, LinkedIn headline and "about", how you know
+   them, your notes and their ten newest history entries, cut at 2,000 characters. The name is left
+   out. Hidden people are never sent to the model. Staff are: this is a search, not a report.
+8. **The index is made when you ask,** not after every change. The screen and `rolly embed --status`
+   say how many people have changed since.
+9. **Only the owner makes the index or sees how it is set up.** Agents may search it, and are
+   refused while any field it is built from is held back from them.
+10. **`rolly meta set` now checks a setting** the way the set-up screens do. Before, the command line
+    stored whatever it was given.
 
 ## Step 8: Remote door
 
