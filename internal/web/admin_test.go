@@ -67,8 +67,8 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 	if first := regexp.MustCompile(`data-tab="([a-z]+)"`).FindStringSubmatch(string(page)); first == nil || first[1] != "settings" {
 		t.Errorf("the first section is %v, want settings", first)
 	}
-	// The same lock, open, sits above the way back.
-	if !regexp.MustCompile(`<a class="iconbtn" id="unlocked" href="/" aria-label="Set-up is open\. Back to the rolodex"`).Match(page) {
+	// The same lock, open, is the way back.
+	if !regexp.MustCompile(`<a class="iconbtn corner" id="unlocked" href="/" aria-label="Set-up is open\. Back to the rolodex"`).Match(page) {
 		t.Error("the set-up page has no named open-lock link back to the rolodex")
 	}
 	// The way in is the lock in the rolodex's corner. A picture alone says nothing to a screen
