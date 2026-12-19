@@ -162,40 +162,53 @@ func (w *writer) field(key, layer string) (meta.Field, error) {
 func (s *Service) SetMine(ctx context.Context, actor Actor, contactID, field string, value any) (int64, error) {
 	var changeID int64
 	err := s.write(ctx, actor, func(w *writer) error {
-		if _, err := w.contact(contactID); err != nil {
-			return err
-		}
-		fd, err := w.field(field, meta.LayerMine)
-		if err != nil {
-			return err
-		}
-		mine, err := w.mine(contactID)
-		if err != nil {
-			return err
-		}
-		before := mine.Fields[field]
-		v, err := normalize(w.m, fd, value, before)
-		if err != nil {
-			return err
-		}
-		if empty(v) && fd.Type != meta.TypeNumber { // a number may be 0
-			v = nil
-		}
-		if sameJSON(before, v) {
-			return nil
-		}
-		if v == nil {
-			delete(mine.Fields, field)
-		} else {
-			mine.Fields[field] = v
-		}
-		if err := w.putLayer(contactID, layerMine, mine); err != nil {
-			return err
-		}
-		changeID, err = w.journal(contactID, actMineSet, changeDetail{Field: field, Before: rawJSON(before), After: rawJSON(v)})
+		var err error
+		changeID, err = w.setMine(contactID, field, value)
 		return err
 	})
 	return changeID, err
+}
+
+func (w *writer) setMine(contactID, field string, value any) (int64, error) {
+	if w.actor.Kind == KindAgent && field == meta.FieldNote {
+		return 0, fmt.Errorf("%w: an agent may add to the notes, but not replace them", ErrNotAllowed)
+	}
+	return w.putMine(contactID, field, value)
+}
+
+// putMine sets one of the owner's marks and writes the journal row.
+func (w *writer) putMine(contactID, field string, value any) (int64, error) {
+	if err := w.reachable(contactID); err != nil {
+		return 0, err
+	}
+	fd, err := w.field(field, meta.LayerMine)
+	if err != nil {
+		return 0, err
+	}
+	mine, err := w.mine(contactID)
+	if err != nil {
+		return 0, err
+	}
+	before := mine.Fields[field]
+	v, err := normalize(w.m, fd, value, before)
+	if err != nil {
+		return 0, err
+	}
+	if empty(v) && fd.Type != meta.TypeNumber { // a number may be 0
+		v = nil
+	}
+	if sameJSON(before, v) {
+		return 0, nil
+	}
+	if v == nil {
+		delete(mine.Fields, field)
+	} else {
+		mine.Fields[field] = v
+	}
+	if err := w.putLayer(contactID, layerMine, mine); err != nil {
+		return 0, err
+	}
+	return w.journal(contactID, actMineSet, changeDetail{Field: field, Before: rawJSON(before), After: rawJSON(v)})
 }
 
 // SourceEdit is one line of the "sources" box in the edit form: a source and a cohort or detail.
@@ -236,74 +249,82 @@ func (w *writer) basePicture(contactID string) (*picture, error) {
 func (s *Service) SaveEdit(ctx context.Context, actor Actor, contactID string, patch EditPatch) (int64, error) {
 	var changeID int64
 	err := s.write(ctx, actor, func(w *writer) error {
-		base, err := w.basePicture(contactID)
-		if err != nil {
-			return err
-		}
-		cur, err := w.layer(contactID, layerEdit)
-		if err != nil {
-			return err
-		}
-		next := &recordData{Fields: map[string]any{}}
-		if cur != nil {
-			next.IsNew, next.Memberships = cur.IsNew, cur.Memberships
-			for k, v := range cur.Fields {
-				next.Fields[k] = v
-			}
-		}
-		for key, value := range patch.Fields {
-			fd, err := w.field(key, meta.LayerRecord)
-			if err != nil {
-				return err
-			}
-			v, err := normalize(w.m, fd, value, base.fields[key])
-			if err != nil {
-				return err
-			}
-			if key == meta.FieldName && empty(v) { // a person always has a name
-				v = str(base.fields[meta.FieldName])
-				if v == "" {
-					v = textUnnamed
-				}
-			}
-			next.Fields[key] = v
-		}
-		if patch.Sources != nil {
-			if err := w.ownerOnly("change a person's sources"); err != nil {
-				return err
-			}
-			members := make([]Membership, 0, len(*patch.Sources))
-			for _, line := range *patch.Sources {
-				label := pagerules.Trim(line.Source)
-				if label == "" {
-					continue
-				}
-				key, _, err := w.m.EnsureOption(w.ctx, w.tx, meta.VocabSource, label, nil)
-				if err != nil {
-					return err
-				}
-				// A source the import already listed keeps where the person was seen there.
-				mem := Membership{Source: key, Detail: pagerules.Trim(line.Detail), SeenIn: []string{textAddedByYouLower}}
-				for _, prev := range base.members {
-					if prev.Source == key {
-						mem.SeenIn, mem.Posts, mem.LastSeen = prev.SeenIn, prev.Posts, prev.LastSeen
-						break
-					}
-				}
-				members = append(members, mem)
-			}
-			next.Memberships = &members
-		}
-		if sameJSON(cur, next) {
-			return nil
-		}
-		if err := w.putLayer(contactID, layerEdit, next); err != nil {
-			return err
-		}
-		changeID, err = w.journal(contactID, actEditSave, changeDetail{Before: rawJSON(cur), After: rawJSON(next)})
+		var err error
+		changeID, err = w.saveEdit(contactID, patch)
 		return err
 	})
 	return changeID, err
+}
+
+func (w *writer) saveEdit(contactID string, patch EditPatch) (int64, error) {
+	if err := w.reachable(contactID); err != nil {
+		return 0, err
+	}
+	base, err := w.basePicture(contactID)
+	if err != nil {
+		return 0, err
+	}
+	cur, err := w.layer(contactID, layerEdit)
+	if err != nil {
+		return 0, err
+	}
+	next := &recordData{Fields: map[string]any{}}
+	if cur != nil {
+		next.IsNew, next.Memberships = cur.IsNew, cur.Memberships
+		for k, v := range cur.Fields {
+			next.Fields[k] = v
+		}
+	}
+	for key, value := range patch.Fields {
+		fd, err := w.field(key, meta.LayerRecord)
+		if err != nil {
+			return 0, err
+		}
+		v, err := normalize(w.m, fd, value, base.fields[key])
+		if err != nil {
+			return 0, err
+		}
+		if key == meta.FieldName && empty(v) { // a person always has a name
+			v = str(base.fields[meta.FieldName])
+			if v == "" {
+				v = textUnnamed
+			}
+		}
+		next.Fields[key] = v
+	}
+	if patch.Sources != nil {
+		if err := w.ownerOnly("change a person's sources"); err != nil {
+			return 0, err
+		}
+		members := make([]Membership, 0, len(*patch.Sources))
+		for _, line := range *patch.Sources {
+			label := pagerules.Trim(line.Source)
+			if label == "" {
+				continue
+			}
+			key, _, err := w.m.EnsureOption(w.ctx, w.tx, meta.VocabSource, label, nil)
+			if err != nil {
+				return 0, err
+			}
+			// A source the import already listed keeps where the person was seen there.
+			mem := Membership{Source: key, Detail: pagerules.Trim(line.Detail), SeenIn: []string{textAddedByYouLower}}
+			for _, prev := range base.members {
+				if prev.Source == key {
+					mem.SeenIn, mem.Posts, mem.LastSeen = prev.SeenIn, prev.Posts, prev.LastSeen
+					break
+				}
+			}
+			members = append(members, mem)
+		}
+		next.Memberships = &members
+	}
+	if sameJSON(cur, next) {
+		return 0, nil
+	}
+	if err := w.putLayer(contactID, layerEdit, next); err != nil {
+		return 0, err
+	}
+	return w.journal(contactID, actEditSave, changeDetail{Before: rawJSON(cur), After: rawJSON(next)})
 }
 
 // RestoreOriginal throws away the owner's corrections to an imported person and shows the imported
@@ -339,27 +360,32 @@ func (s *Service) RestoreOriginal(ctx context.Context, actor Actor, contactID st
 // AddContact adds a person by hand and returns their id.
 func (s *Service) AddContact(ctx context.Context, actor Actor, name string) (id string, changeID int64, err error) {
 	err = s.write(ctx, actor, func(w *writer) error {
-		if w.actor.Kind == KindImport {
-			return fmt.Errorf("%w: an import adds people through its own records", ErrInvalid)
-		}
-		name = pagerules.Trim(name)
-		if name == "" {
-			name = textNewContact
-		}
-		id, err = w.freshID("u", w.contactExists)
-		if err != nil {
-			return err
-		}
-		if err := w.newContact(id, w.actor.Kind); err != nil {
-			return err
-		}
-		edit := &recordData{IsNew: true, Fields: map[string]any{meta.FieldName: name, meta.FieldEmails: []string{}}, Memberships: &[]Membership{}}
-		if err := w.putLayer(id, layerEdit, edit); err != nil {
-			return err
-		}
-		changeID, err = w.journal(id, actContactAdd, changeDetail{After: rawJSON(edit)})
+		id, changeID, err = w.addContact(name)
 		return err
 	})
+	return id, changeID, err
+}
+
+func (w *writer) addContact(name string) (id string, changeID int64, err error) {
+	if w.actor.Kind == KindImport {
+		return "", 0, fmt.Errorf("%w: an import adds people through its own records", ErrInvalid)
+	}
+	name = pagerules.Trim(name)
+	if name == "" {
+		name = textNewContact
+	}
+	id, err = w.freshID("u", w.contactExists)
+	if err != nil {
+		return "", 0, err
+	}
+	if err := w.newContact(id, w.actor.Kind); err != nil {
+		return "", 0, err
+	}
+	edit := &recordData{IsNew: true, Fields: map[string]any{meta.FieldName: name, meta.FieldEmails: []string{}}, Memberships: &[]Membership{}}
+	if err := w.putLayer(id, layerEdit, edit); err != nil {
+		return "", 0, err
+	}
+	changeID, err = w.journal(id, actContactAdd, changeDetail{After: rawJSON(edit)})
 	return id, changeID, err
 }
 

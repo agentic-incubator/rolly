@@ -544,9 +544,15 @@ func finish(m *meta.Meta, p *picture, root string, h historySummary, photos *pho
 // searchText is what the search box looks through: the searchable fields in the order the metadata
 // lists them, then the names of merged-in records, all in lower case.
 func searchText(m *meta.Meta, c *Contact) string {
+	return searchTextFor(m, c, func(string) bool { return true })
+}
+
+// searchTextFor is searchText with only the fields keep accepts. An agent's search uses it when the
+// owner has held a searchable field back from agents.
+func searchTextFor(m *meta.Meta, c *Contact, keep func(key string) bool) string {
 	var parts []string
 	for _, fd := range m.Fields {
-		if !fd.Searchable || !fd.Active {
+		if !fd.Searchable || !fd.Active || !keep(fd.Key) {
 			continue
 		}
 		if fd.IsList() {
@@ -556,7 +562,7 @@ func searchText(m *meta.Meta, c *Contact) string {
 		}
 	}
 	text := pagerules.Lower(strings.Join(parts, " "))
-	if len(c.Aliases) > 0 {
+	if len(c.Aliases) > 0 && keep(meta.FieldName) {
 		text += " " + pagerules.Lower(strings.Join(c.Aliases, " "))
 	}
 	return text

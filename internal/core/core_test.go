@@ -381,7 +381,7 @@ func TestWhatAgentsMayDo(t *testing.T) {
 	stranger := Agent("other helper", "tok-2", false)
 	reader := Agent("reader", "tok-3", true)
 
-	note, err := s.SetMine(ctx, agent, "c2", meta.FieldNote, "Asked about pricing")
+	note, err := s.AppendNote(ctx, agent, "c2", "Asked about pricing")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -416,7 +416,8 @@ func TestWhatAgentsMayDo(t *testing.T) {
 			return err
 		},
 		"sources":          func() error { _, err := s.SaveEdit(ctx, agent, "c2", EditPatch{Sources: &sources}); return err },
-		"read-only token":  func() error { _, err := s.SetMine(ctx, reader, "c2", meta.FieldNote, "x"); return err },
+		"read-only token":  func() error { _, err := s.AppendNote(ctx, reader, "c2", "x"); return err },
+		"replacing notes":  func() error { _, err := s.SetMine(ctx, agent, "c2", meta.FieldNote, "x"); return err },
 		"owner's change":   func() error { _, err := s.Undo(ctx, agent, owners); return err },
 		"another's change": func() error { _, err := s.Undo(ctx, stranger, note); return err },
 		"undo a merge":     func() error { return undoLastImportedMerge(ctx, s, agent) },

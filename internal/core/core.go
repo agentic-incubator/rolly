@@ -161,6 +161,23 @@ func (w *writer) contact(id string) (contactRow, error) {
 	return c, err
 }
 
+// reachable checks that the contact exists and that this actor may work on them. The owner may work
+// on anyone. An agent is never shown a hidden person, so it may not change one either, and it is sent
+// to the main record when it names one that was merged away.
+func (w *writer) reachable(id string) error {
+	c, err := w.contact(id)
+	if err != nil || w.actor.Kind != KindAgent {
+		return err
+	}
+	if c.hidden {
+		return fmt.Errorf("%w: there is no contact %q", ErrNotFound, id)
+	}
+	if c.mergedInto != "" {
+		return fmt.Errorf("%w: the contact %q was merged into %q. Use that id", ErrInvalid, id, c.mergedInto)
+	}
+	return nil
+}
+
 // newContact adds a row to the contact table.
 func (w *writer) newContact(id, createdBy string) error {
 	_, err := w.tx.ExecContext(w.ctx, `INSERT INTO contact (id, seq, created_by, created_at) VALUES (?, (SELECT coalesce(max(seq), 0) + 1 FROM contact), ?, ?)`, id, createdBy, w.now)

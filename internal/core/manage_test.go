@@ -550,13 +550,13 @@ func TestTokens(t *testing.T) {
 	if err != nil || a.Kind != KindAgent || a.Name != "Desk helper" || a.TokenID != reader.ID || !a.ReadOnly {
 		t.Fatalf("the reading token gives %+v %v", a, err)
 	}
-	_, err = s.SetMine(ctx, a, "c2", meta.FieldNote, "x")
+	_, err = s.AppendNote(ctx, a, "c2", "x")
 	mustErr(t, "a reading token writing", err, ErrNotAllowed, "only read")
 	b, err := s.TokenActor(ctx, secret2)
 	if err != nil || b.ReadOnly || b.TokenID != writer.ID {
 		t.Fatalf("the writing token gives %+v %v", b, err)
 	}
-	if _, err := s.SetMine(ctx, b, "c2", meta.FieldNote, "Asked about pricing"); err != nil {
+	if _, err := s.AppendNote(ctx, b, "c2", "Asked about pricing"); err != nil {
 		t.Errorf("a writing token could not add a note: %v", err)
 	}
 	list, err := s.Tokens(ctx)

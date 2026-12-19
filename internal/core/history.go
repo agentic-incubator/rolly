@@ -128,7 +128,7 @@ func (w *writer) insertEntry(it Interaction) error {
 // logEntry adds a history entry and writes the journal row.
 func (w *writer) logEntry(contactID string, in EntryInput) (Interaction, int64, error) {
 	var it Interaction
-	if _, err := w.contact(contactID); err != nil {
+	if err := w.reachable(contactID); err != nil {
 		return it, 0, err
 	}
 	in, err := w.entry(in, "")
@@ -167,6 +167,9 @@ func (s *Service) LogInteraction(ctx context.Context, actor Actor, contactID str
 func (s *Service) UpdateInteraction(ctx context.Context, actor Actor, contactID, id string, in EntryInput) (int64, error) {
 	var changeID int64
 	err := s.write(ctx, actor, func(w *writer) error {
+		if err := w.reachable(contactID); err != nil {
+			return err
+		}
 		old, err := w.interaction(contactID, id)
 		if err != nil {
 			return err
@@ -200,6 +203,9 @@ func (s *Service) UpdateInteraction(ctx context.Context, actor Actor, contactID,
 func (s *Service) RemoveInteraction(ctx context.Context, actor Actor, contactID, id string) (int64, error) {
 	var changeID int64
 	err := s.write(ctx, actor, func(w *writer) error {
+		if err := w.reachable(contactID); err != nil {
+			return err
+		}
 		old, err := w.interaction(contactID, id)
 		if err != nil {
 			return err
