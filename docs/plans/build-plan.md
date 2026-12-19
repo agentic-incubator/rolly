@@ -15,9 +15,9 @@ Standing rules for every step:
 | 1 | Repo and write-up | Done |
 | 2 | Storage, metadata and importers | Done |
 | 3 | Bring the owner's data over | Done |
-| 4 | Web app | Built, one checklist line open, waiting for the owner's read |
-| 5 | Admin screens | Next |
-| 6 | Local MCP | Waiting |
+| 4 | Web app | Built, every checklist line ticked (the owner tested the last one on 2026-12-19) |
+| 5 | Admin screens | Done (approved 2026-12-19) |
+| 6 | Local MCP | Next |
 | 7 | Insights and vectors | Waiting |
 | 8 | Remote door | Waiting |
 | 9 | Packaging and releases | Waiting |
@@ -113,8 +113,8 @@ unmerge, and re-import without losing edits.
 **Done means:** every parity line is ticked in a real browser, with screenshots taken on made-up
 data.
 
-**How it went:** the rolodex opens in a browser and does what the page does. One checklist line is
-still open, and it is named below.
+**How it went:** the rolodex opens in a browser and does what the page does. Every checklist line is
+ticked: the last one, "Copy invite", was settled by the owner on 2026-12-19.
 
 - **What was built.** `rolly serve` (the two-pane rolodex, a sign-in link, live updates), the Excel
   file, imports from the browser, and `rolly demo`, which makes a practice rolodex of made-up
@@ -137,10 +137,10 @@ still open, and it is named below.
   licence, and [FONTS.md](../../internal/web/FONTS.md) records where every file came from. In a
   browser the page read its fonts from rolly alone, and fetched another alphabet's file only when
   text in that alphabet appeared.
-- **Still open, one line: "Copy invite".** The browser used for checking does not let a page write
-  to the clipboard, so neither Copy button could be proven there. The owner then clicked Copy on a
-  card in their own browser and saw "Copied", which settles the card's button. The invite's button
-  runs the same code and waits for the same one click.
+- **The two Copy buttons were proven by the owner.** The browser used for checking does not let a
+  page write to the clipboard, so neither could be proven there. The owner clicked Copy on a card in
+  their own browser and saw "Copied" (2026-12-18), then tested "Copy invite" and reported that it
+  works as wanted (2026-12-19).
 - **Checked less than fully, said plainly:**
   - The Excel file was read back by a test, by a second reader and by the Mac's file preview. It has
     not been opened in Excel or Numbers.

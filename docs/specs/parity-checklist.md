@@ -15,10 +15,10 @@ the same with the starter set.
 | **T** | An automated test, run on every commit |
 | **O** | Seen by the owner in their own browser, on their own data |
 
-One line is still open: **"Copy invite".** The browser used for checking does not let a page write to
-the clipboard, so that button showed only its fallback ("Select it"). The card's Copy button had the
-same limit until the owner clicked it in their own browser and saw "Copied". The invite's button
-waits for the same one click.
+No line is open. The last one was **"Copy invite".** The browser used for checking does not let a page
+write to the clipboard, so both Copy buttons showed only their fallback ("Select it") there. The owner
+clicked each in their own browser: the card's on 2026-12-18 and the invite's on 2026-12-19, and both
+copied.
 
 ## Header
 
@@ -118,7 +118,7 @@ waits for the same one click.
       closer or has at least one logged interaction (B, P, T)
 - [x] For a ready person: a draft invite built from a template (first name, their first source and
       cohort, a hint from the latest interaction) (B, P, T)
-- [ ] "Copy invite", and "I sent it", which logs an entry and sets the status to invited (B, P, all but the copy itself)
+- [x] "Copy invite", and "I sent it", which logs an entry and sets the status to invited (B, P; the copy itself O)
 - [x] For someone who opted in: a line saying they are subscribed (B)
 - [x] Nothing is ever sent from rolly (B)
 

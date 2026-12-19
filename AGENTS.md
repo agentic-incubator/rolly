@@ -5,8 +5,8 @@ relationship history in one local folder, shows them in a browser, and lets AI a
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
 **Where things stand:** build step 5 of 10 was approved by the owner on 2026-12-19, and step 6 (the
-local door for agents) is next. Step 4 is built and still waits for the owner's read, with one
-checklist line open (see `docs/plans/build-plan.md`). The database, the metadata, the
+local door for agents) is next. Step 4 is built and every line of its checklist is ticked: the owner
+tested the last one, "Copy invite", on 2026-12-19. The database, the metadata, the
 rulebook, the importers, backups, a small command line, the rolodex screens (`rolly serve`) and the
 set-up screens (`/admin`) are built, and the owner's real data lives in `.rolly/` on their computer
 (never in git). No MCP server yet: the owner can make access tokens, and nothing accepts one.
