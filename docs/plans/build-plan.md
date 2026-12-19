@@ -17,8 +17,8 @@ Standing rules for every step:
 | 3 | Bring the owner's data over | Done |
 | 4 | Web app | Built, every checklist line ticked (the owner tested the last one on 2026-12-19) |
 | 5 | Admin screens | Done (approved 2026-12-19) |
-| 6 | Local MCP | Built, and run with two real agents on 2026-12-19. Waiting on the owner's yes |
-| 7 | Insights and vectors | Waiting |
+| 6 | Local MCP | Done (approved 2026-12-19) |
+| 7 | Insights and vectors | Next |
 | 8 | Remote door | Waiting |
 | 9 | Packaging and releases | Waiting |
 | 10 | Explainer and docs | Waiting |
@@ -255,8 +255,8 @@ filters and the export with no code change.
 **Done means:** a protocol test suite passes, and at least two different local agents have looked
 someone up and logged an interaction on made-up data.
 
-**How it went:** built, and both halves of "done means" were met on made-up people. The owner has
-not yet approved the step.
+**How it went:** built, and both halves of "done means" were met on made-up people. The owner
+approved the step on 2026-12-19.
 
 - **Built.** `rolly mcp`, the `/mcp` address on `rolly serve`, fifteen tools (seven that read, eight
   that change), the list of what agents changed with undo, and set-up lines for six agents in the
