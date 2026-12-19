@@ -15,6 +15,7 @@ import (
 	"github.com/pacphi/rolly/internal/datadir"
 	"github.com/pacphi/rolly/internal/demo"
 	"github.com/pacphi/rolly/internal/intake"
+	"github.com/pacphi/rolly/internal/mcp"
 	"github.com/pacphi/rolly/internal/meta"
 	"github.com/pacphi/rolly/internal/store"
 	"github.com/pacphi/rolly/internal/web"
@@ -47,7 +48,7 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 	defer o.close()
 
 	srv, err := web.New(web.Config{
-		Core: o.core, DB: o.db, Now: a.now, Log: a.stderr,
+		Core: o.core, DB: o.db, Now: a.now, Log: a.stderr, Version: version,
 		Folders: intake.Folders{Photos: o.found.Photos(), Backups: o.found.Backups(), Imports: o.found.Imports()},
 	})
 	if err != nil {
@@ -65,8 +66,10 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 		MaxHeaderBytes:    64 << 10,
 	}
 	a.out("rolly is running, for this computer only. Your data folder: %s\n\nOpen this link in your browser:\n\n  %s\n\n"+
-		"The link signs you in, so keep it to yourself. It stops working when rolly stops.\nTo stop rolly, press Ctrl+C in this window.\n",
-		o.found.Dir, web.SignInURL(actual, srv.Code()))
+		"The link signs you in, so keep it to yourself. It stops working when rolly stops.\n\n"+
+		"AI agents on this computer can connect at %s with a token. You make tokens in set-up (the lock), under Agents.\n\n"+
+		"To stop rolly, press Ctrl+C in this window.\n",
+		o.found.Dir, web.SignInURL(actual, srv.Code()), agentsURL(actual))
 
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(ln) }()
@@ -82,6 +85,11 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 	}
 	a.out("\nrolly has stopped.\n")
 	return nil
+}
+
+// agentsURL is where agents connect to a rolly that is serving on port.
+func agentsURL(port int) string {
+	return "http://127.0.0.1:" + strconv.Itoa(port) + mcp.Path
 }
 
 // cmdDemo makes a rolodex of made-up people in a new folder, for trying rolly out. It never touches

@@ -73,6 +73,13 @@ func TestServeAnswersOnThisComputerOnlyAndStopsCleanly(t *testing.T) {
 	}
 	wantAll(t, out.String(), "this computer only", dir, "Ctrl+C")
 	base := "http://127.0.0.1:" + m[1]
+	// It says where agents connect, and that address wants a token.
+	wantAll(t, out.String(), "AI agents on this computer can connect at "+base+"/mcp with a token")
+	if res, err := http.Post(base+"/mcp", "application/json", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`)); err != nil || res.StatusCode != http.StatusUnauthorized {
+		t.Errorf("the agents' door without a token: %v %v", res, err)
+	} else {
+		_ = res.Body.Close()
+	}
 
 	res, err := http.Get(base + "/")
 	if err != nil {

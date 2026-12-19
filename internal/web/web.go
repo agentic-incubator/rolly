@@ -35,6 +35,7 @@ import (
 	"github.com/pacphi/rolly/internal/core"
 	"github.com/pacphi/rolly/internal/export"
 	"github.com/pacphi/rolly/internal/intake"
+	"github.com/pacphi/rolly/internal/mcp"
 	"github.com/pacphi/rolly/internal/meta"
 	"github.com/pacphi/rolly/internal/pagedata"
 	"github.com/pacphi/rolly/internal/store"
@@ -57,6 +58,7 @@ type Config struct {
 	Folders intake.Folders
 	Now     func() time.Time
 	Log     io.Writer // failures are noted here; contact details never are
+	Version string    // this rolly's version, told to agents that connect
 }
 
 // Server is the web app.
@@ -146,7 +148,18 @@ func (s *Server) Handler(port int) http.Handler {
 	api("GET /api/export", h.export)
 	api("GET /photos/{file}", h.photo)
 	h.adminRoutes(mux, api)
-	return h.guard(mux)
+	// The door for agents has rules of its own (internal/mcp/http.go): a token instead of a
+	// signed-in browser, and no web page at all. Nothing else is reachable with a token, and the
+	// door is not reachable with a browser's session.
+	agents := mcp.HTTP{Server: mcp.New(s.cfg.Core, s.cfg.Version, s.cfg.Log), Hosts: h.hosts}
+	pages := h.guard(mux)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == mcp.Path {
+			agents.ServeHTTP(w, r)
+			return
+		}
+		pages.ServeHTTP(w, r)
+	})
 }
 
 // guard applies the rules that hold for every request.

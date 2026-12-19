@@ -167,6 +167,54 @@ func (s *Service) LogInteraction(ctx context.Context, actor Actor, contactID str
 func (s *Service) UpdateInteraction(ctx context.Context, actor Actor, contactID, id string, in EntryInput) (int64, error) {
 	var changeID int64
 	err := s.write(ctx, actor, func(w *writer) error {
+		var err error
+		changeID, err = w.updateEntry(contactID, id, in)
+		return err
+	})
+	return changeID, err
+}
+
+func (w *writer) updateEntry(contactID, id string, in EntryInput) (int64, error) {
+	if err := w.reachable(contactID); err != nil {
+		return 0, err
+	}
+	old, err := w.interaction(contactID, id)
+	if err != nil {
+		return 0, err
+	}
+	if old.RemovedAt != 0 {
+		return 0, fmt.Errorf("%w: this history entry was removed", ErrNotFound)
+	}
+	in, err = w.entry(in, old.Type)
+	if err != nil {
+		return 0, err
+	}
+	next := old
+	next.Date, next.Type, next.Text, next.At = in.Date, in.Type, in.Text, w.now
+	if _, err := w.tx.ExecContext(w.ctx, `UPDATE interaction SET happened_on = ?, type_key = ?, body = ?, logged_at = ? WHERE contact_id = ? AND id = ?`,
+		next.Date, next.Type, next.Text, next.At, contactID, id); err != nil {
+		return 0, err
+	}
+	w.touched[contactID] = true
+	before, after, err := w.addImpliedChannels(contactID)
+	if err != nil {
+		return 0, err
+	}
+	return w.journal(contactID, actHistoryUpdate, changeDetail{Before: rawJSON(old), After: rawJSON(next), ChannelsBefore: before, ChannelsAfter: after})
+}
+
+// EntryPatch is a correction to part of a history entry. A nil part keeps what the entry has.
+type EntryPatch struct {
+	Date, Type, Text *string
+}
+
+// PatchInteraction corrects the parts of a history entry that are given and keeps the rest.
+func (s *Service) PatchInteraction(ctx context.Context, actor Actor, contactID, id string, patch EntryPatch) (int64, error) {
+	if patch.Date == nil && patch.Type == nil && patch.Text == nil {
+		return 0, fmt.Errorf("%w: say what to correct: the date, the kind or the text", ErrInvalid)
+	}
+	var changeID int64
+	err := s.write(ctx, actor, func(w *writer) error {
 		if err := w.reachable(contactID); err != nil {
 			return err
 		}
@@ -174,25 +222,20 @@ func (s *Service) UpdateInteraction(ctx context.Context, actor Actor, contactID,
 		if err != nil {
 			return err
 		}
-		if old.RemovedAt != 0 {
-			return fmt.Errorf("%w: this history entry was removed", ErrNotFound)
+		in := EntryInput{Date: old.Date, Type: old.Type, Text: old.Text}
+		if patch.Date != nil {
+			in.Date = *patch.Date
 		}
-		in, err := w.entry(in, old.Type)
-		if err != nil {
-			return err
+		if patch.Type != nil {
+			in.Type = *patch.Type
 		}
-		next := old
-		next.Date, next.Type, next.Text, next.At = in.Date, in.Type, in.Text, w.now
-		if _, err := w.tx.ExecContext(ctx, `UPDATE interaction SET happened_on = ?, type_key = ?, body = ?, logged_at = ? WHERE contact_id = ? AND id = ?`,
-			next.Date, next.Type, next.Text, next.At, contactID, id); err != nil {
-			return err
+		if patch.Text != nil {
+			in.Text = *patch.Text
 		}
-		w.touched[contactID] = true
-		before, after, err := w.addImpliedChannels(contactID)
-		if err != nil {
-			return err
+		if in.Date == old.Date && in.Type == old.Type && pagerules.Trim(in.Text) == old.Text && old.RemovedAt == 0 {
+			return nil
 		}
-		changeID, err = w.journal(contactID, actHistoryUpdate, changeDetail{Before: rawJSON(old), After: rawJSON(next), ChannelsBefore: before, ChannelsAfter: after})
+		changeID, err = w.updateEntry(contactID, id, in)
 		return err
 	})
 	return changeID, err

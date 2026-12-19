@@ -25,6 +25,9 @@ import (
 	"github.com/pacphi/rolly/internal/store"
 )
 
+// stdin is where `rolly mcp` reads an agent's requests from. Tests swap it.
+var stdin io.Reader = os.Stdin
+
 // version is set at release time with -ldflags "-X main.version=...".
 var version = "dev"
 
@@ -89,6 +92,7 @@ func init() {
 			"import page <folder> [--marks first|skip|replace]\n  rolly import linkedin <Connections.csv>\n  rolly import photos <photos-thumbs.json>", cmdImport},
 		{"backup", "Save everything into one file", "backup [--to <folder>]", cmdBackup},
 		{"serve", "Open your rolodex in a browser, on this computer only", "serve [--port <number>]", cmdServe},
+		{"mcp", "Let an AI agent on this computer use your rolodex (the agent starts this itself)", "mcp", cmdMCP},
 		{"find", "Look people up, or list them the way the screen does",
 			"find [--staff] [--hidden] [--limit <n>] [--offset <n>] [--json] <words>\n  rolly find [--view <view>] [--details email|no_email|multi_core] [--source <source>]... [--sort <order>] [--reverse] [words]", cmdFind},
 		{"show", "Show everything about one person", "show [--json] <id>", cmdShow},
