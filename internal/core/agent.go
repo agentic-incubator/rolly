@@ -839,7 +839,7 @@ func describeChange(m *meta.Meta, c Change) string {
 	case actContactAdd:
 		return "Added this person"
 	case actHistoryAdd:
-		return "Logged a " + entry(d.After)
+		return "Logged: " + entry(d.After)
 	case actHistoryUpdate:
 		return "Corrected a history entry. It now reads: " + entry(d.After)
 	case actHistoryRemove:

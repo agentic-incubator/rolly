@@ -353,7 +353,7 @@ func TestWhatAgentsChangedInPlainWords(t *testing.T) {
 		"Changed Role / headline",
 		`Added to the notes: "Wants a demo"`,
 		`Corrected a history entry. It now reads: Call on 2026-05-05: "Talked about the relaunch"`,
-		`Logged a Call on 2026-05-05: "Talked about the launch"`,
+		`Logged: Call on 2026-05-05: "Talked about the launch"`,
 	}
 	same(t, "what agents changed, newest first", got, want)
 	if acts[0].Contact != "Gil Added" || acts[0].ContactID != id || !acts[0].CanUndo {
