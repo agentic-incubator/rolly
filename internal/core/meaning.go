@@ -369,6 +369,8 @@ func (s *Service) Similar(ctx context.Context, actor Actor, q SimilarQuery) (*Si
 	}
 	v := sightOf(sn.m, actor)
 	if v.agent {
+		// History also goes into the text, and needs no check here: an agent may read the history
+		// of anyone it can see (list_interactions), and the owner has no switch to hold it back.
 		var held []string
 		for _, key := range meaningFields {
 			if !v.reads(key) {

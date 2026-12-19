@@ -380,6 +380,7 @@ func (w *writer) undoAdd(id string, d changeDetail) error {
 		`DELETE FROM record WHERE contact_id = ?`,
 		`DELETE FROM membership WHERE contact_id = ?`,
 		`DELETE FROM contact_resolved WHERE contact_id = ?`,
+		`DELETE FROM embedding WHERE contact_id = ?`, // their place in the index for meaning-based search
 		`DELETE FROM contact WHERE id = ?`,
 	} {
 		if _, err := w.tx.ExecContext(w.ctx, stmt, id); err != nil {

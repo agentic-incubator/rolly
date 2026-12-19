@@ -12,6 +12,8 @@ import (
 	"testing"
 
 	"github.com/pacphi/rolly/internal/meta"
+	"github.com/pacphi/rolly/internal/pagedata"
+	"github.com/pacphi/rolly/internal/pagerules"
 	"github.com/pacphi/rolly/internal/vector"
 )
 
@@ -398,5 +400,69 @@ func TestTheSettingsChooseAModelOnThisComputer(t *testing.T) {
 	}
 	if m, _ := s.Meta(ctx); m.Setting(meta.SettingMeaningURL) != meta.DefaultMeaningURL {
 		t.Errorf("an emptied address: %q", m.Setting(meta.SettingMeaningURL))
+	}
+}
+
+// Undoing the adding of a person takes their record away. Their vector goes with it, or the
+// database would refuse to let the record go.
+func TestUndoingAnAddTakesTheVectorToo(t *testing.T) {
+	s, ctx, _, _ := described(t)
+	id, added, err := s.AddContactWith(ctx, Owner, "Gil Placeholder", map[string]any{meta.FieldRole: "Locksmith", meta.FieldCompany: "Placeholder Locks"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res, err := s.IndexMeaning(ctx, Owner, nil); err != nil || res.Made != 5 {
+		t.Fatalf("making the index: %+v %v", res, err)
+	}
+	count := func() (n int) {
+		t.Helper()
+		if err := s.db.Reader().QueryRowContext(ctx, `SELECT count(*) FROM embedding WHERE contact_id = ?`, id).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if count() != 1 {
+		t.Fatal("the new person is not in the index")
+	}
+	for i := len(added) - 1; i >= 0; i-- {
+		if _, err := s.Undo(ctx, Owner, added[i]); err != nil {
+			t.Fatalf("undoing the add: %v", err)
+		}
+	}
+	if _, err := s.Get(ctx, id); !errors.Is(err, ErrNotFound) {
+		t.Errorf("the person after the undo: %v", err)
+	}
+	if count() != 0 {
+		t.Error("their vector is still in the index")
+	}
+	if _, err := s.Similar(ctx, Owner, SimilarQuery{Text: "locksmith"}); err != nil {
+		t.Errorf("searching after the undo: %v", err)
+	}
+}
+
+// An import can fold a LinkedIn-only record into the person it belongs to, and remove the empty
+// record left behind. That works when the record was already in the index.
+func TestAnImportThatFoldsARecordAwayTakesItsVector(t *testing.T) {
+	s, ctx := newService(t)
+	s.Engine = func(*meta.Meta) (vector.Embedder, error) { return &wordsEngine{model: "one"}, nil }
+	if _, err := s.ImportLinkedIn(ctx, "Connections.csv", connections); err != nil {
+		t.Fatal(err)
+	}
+	alone := pagerules.ID(pagerules.Row{"u": "https://www.linkedin.com/in/ada-example/"})
+	if _, err := s.IndexMeaning(ctx, Owner, nil); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	if err := s.db.Reader().QueryRowContext(ctx, `SELECT count(*) FROM embedding WHERE contact_id = ?`, alone).Scan(&n); err != nil || n != 1 {
+		t.Fatalf("the LinkedIn-only record in the index: %d %v", n, err)
+	}
+	if _, err := s.ImportPage(ctx, writeExport(t, map[string]string{pagedata.ContactsFile: fixtureContacts}), MarksFirst); err != nil {
+		t.Fatalf("the import that folds the record away: %v", err)
+	}
+	if _, err := s.Get(ctx, alone); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("the LinkedIn-only record after the import: %v", err)
+	}
+	if err := s.db.Reader().QueryRowContext(ctx, `SELECT count(*) FROM embedding WHERE contact_id = ?`, alone).Scan(&n); err != nil || n != 0 {
+		t.Errorf("its vector after the import: %d %v", n, err)
 	}
 }

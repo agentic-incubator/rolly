@@ -396,7 +396,7 @@ func (w *writer) dropIfEmpty(contactID string) error {
 	if err != nil || records > 0 || owned || row.createdBy != KindImport {
 		return err
 	}
-	for _, stmt := range []string{`DELETE FROM membership WHERE contact_id = ?`, `DELETE FROM contact_resolved WHERE contact_id = ?`, `DELETE FROM contact WHERE id = ?`} {
+	for _, stmt := range []string{`DELETE FROM membership WHERE contact_id = ?`, `DELETE FROM contact_resolved WHERE contact_id = ?`, `DELETE FROM embedding WHERE contact_id = ?`, `DELETE FROM contact WHERE id = ?`} {
 		if _, err := w.tx.ExecContext(w.ctx, stmt, contactID); err != nil {
 			return err
 		}
