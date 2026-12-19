@@ -491,19 +491,33 @@ func (s *Service) AgentDuplicates(ctx context.Context, actor Actor, offset, limi
 	if !v.readsAll(duplicateFields...) {
 		return nil, fmt.Errorf("%w: the owner has not let agents read what duplicates are found by (name, emails and links)", ErrNotAllowed)
 	}
-	groups, err := s.DuplicateGroups(ctx)
+	all, err := s.DuplicateGroups(ctx)
 	if err != nil {
 		return nil, err
+	}
+	// The duplicate finder already leaves out hidden and merged-away records. This checks again, by
+	// the same rule every other answer to an agent uses, so that nobody an agent may not see can
+	// reach it here if the finder ever changes. A group needs two people left to be a group, and
+	// the count is taken afterwards, so it gives nothing away either.
+	var groups [][]*person
+	for _, ids := range all {
+		var group []*person
+		for _, id := range ids {
+			if p := sn.byID[id]; p != nil && p.c.MergedInto == "" && v.seen(p.c) {
+				group = append(group, p)
+			}
+		}
+		if len(group) >= 2 {
+			groups = append(groups, group)
+		}
 	}
 	out := &AgentGroups{Total: len(groups), Offset: max(offset, 0), Groups: [][]AgentPerson{}}
 	limit = pageSize(limit, AgentGroupPage, AgentPageSize)
 	i := out.Offset
 	for ; i < len(groups) && len(out.Groups) < limit; i++ {
-		group := []AgentPerson{}
-		for _, id := range groups[i] {
-			if p := sn.byID[id]; p != nil {
-				group = append(group, sn.agentPerson(v, p, false))
-			}
+		group := make([]AgentPerson, 0, len(groups[i]))
+		for _, p := range groups[i] {
+			group = append(group, sn.agentPerson(v, p, false))
 		}
 		out.Groups = append(out.Groups, group)
 	}

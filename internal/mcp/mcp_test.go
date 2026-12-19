@@ -556,6 +556,22 @@ func TestTheToolsDoTheirJobs(t *testing.T) {
 	if dups["total_groups"].(float64) < 1 {
 		t.Errorf("duplicates: %v", dups)
 	}
+	// Two records share an email, so they are a pair. Once the owner hides one, an agent is shown
+	// neither the hidden person nor a pair that is no longer one, and the count drops with it.
+	before, _ := d.call(w, "find_duplicates", map[string]any{})
+	if !strings.Contains(before, "Faye I.") || !strings.Contains(before, "Fay Imagined") {
+		t.Fatalf("the pair should be found before one is hidden: %s", before)
+	}
+	if _, err := d.svc.SetHidden(d.ctx, core.Owner, "d09", true); err != nil {
+		t.Fatal(err)
+	}
+	after, _ := d.call(w, "find_duplicates", map[string]any{})
+	if strings.Contains(after, "Faye I.") || strings.Contains(after, `"d09"`) || strings.Contains(after, "Fay Imagined") {
+		t.Errorf("a hidden person, or what is left of their pair, was shown: %s", after)
+	}
+	if got := data(t, after)["total_groups"].(float64); got != dups["total_groups"].(float64)-1 {
+		t.Errorf("the count should drop by one, got %v from %v", got, dups["total_groups"])
+	}
 	sc := d.ok(w, "describe_schema", map[string]any{})
 	if sc["today"] != "2026-12-19" || sc["may_write"] != true || len(sc["fields"].([]any)) < 10 {
 		t.Errorf("the schema: today %v, may_write %v", sc["today"], sc["may_write"])
