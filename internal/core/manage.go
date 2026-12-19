@@ -11,6 +11,7 @@ import (
 
 	"github.com/pacphi/rolly/internal/meta"
 	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/pacphi/rolly/internal/vector"
 )
 
 // This file is what the admin screens do: add and change lists, choices, fields and views. Only the
@@ -814,6 +815,8 @@ var SettingInfos = []SettingInfo{
 	{meta.SettingInviteTemplate, "Invite wording", "The text \"Copy invite\" copies. These are filled in for each person: {first_name}, {owner_name}, {where}, {hint}, {newsletter_name}, {signup_url}.", true},
 	{meta.SettingPageSize, "People per page", "How many people the list shows before \"Show more\". Between 20 and 1000.", false},
 	{meta.SettingColdDays, "Going cold after", "How many days with nothing logged before someone you rated warm or closer counts as going cold. Between 7 and 3650.", false},
+	{meta.SettingMeaningModel, "Meaning search: model", "The name of an embedding model on this computer, for example nomic-embed-text. Leave it empty to keep meaning-based search off. After changing it, make the index again.", false},
+	{meta.SettingMeaningURL, "Meaning search: address", "Where that model's server listens. It must be on this computer: Ollama is at http://127.0.0.1:11434/v1, LM Studio at http://127.0.0.1:1234/v1.", false},
 }
 
 // checkSetting checks one setting's new value and returns it tidied.
@@ -837,6 +840,21 @@ func checkSetting(key, value string) (string, error) {
 			return "", fmt.Errorf("%w: \"going cold after\" must be a whole number of days between %d and %d", ErrInvalid, meta.MinColdDays, meta.MaxColdDays)
 		}
 		return strconv.Itoa(n), nil
+	case meta.SettingMeaningModel:
+		value = strings.TrimSpace(value)
+		if len(value) > 200 || strings.ContainsAny(value, " \t\r\n|") {
+			return "", fmt.Errorf("%w: a model's name is one word, like nomic-embed-text", ErrInvalid)
+		}
+		return value, nil
+	case meta.SettingMeaningURL:
+		value = strings.TrimSpace(value)
+		if value == "" {
+			return meta.DefaultMeaningURL, nil
+		}
+		if !vector.IsLocalURL(value) {
+			return "", fmt.Errorf("%w: the model's address must be on this computer, like %s. Other people's details are in the text it is sent", ErrInvalid, meta.DefaultMeaningURL)
+		}
+		return strings.TrimRight(value, "/"), nil
 	case meta.SettingSignupURL:
 		value = strings.TrimSpace(value)
 		if value != "" && !strings.HasPrefix(value, "https://") && !strings.HasPrefix(value, "http://") {

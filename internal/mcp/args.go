@@ -181,7 +181,7 @@ func quoted(names []string) string {
 // refusal turns an error from the core into words for the model. known is false for an error that
 // is rolly's own fault, whose text is not handed out.
 func refusal(err error) (msg string, known bool) {
-	for _, kind := range []error{core.ErrInvalid, core.ErrNotFound, core.ErrNotAllowed, core.ErrConflict} {
+	for _, kind := range []error{core.ErrInvalid, core.ErrNotFound, core.ErrNotAllowed, core.ErrConflict, core.ErrUnavailable} {
 		if errors.Is(err, kind) {
 			return sentence(strings.ReplaceAll(err.Error(), kind.Error()+": ", "")), true
 		}

@@ -137,10 +137,16 @@ func (s *Service) SetSetting(ctx context.Context, actor Actor, key, value string
 		if !known {
 			return fmt.Errorf("%w: there is no setting called %q", ErrNotFound, key)
 		}
+		// The same check the set-up screens use: a setting is held to its rules whichever way it
+		// is changed.
+		value, err := checkSetting(key, value)
+		if err != nil {
+			return err
+		}
 		if err := w.m.SetSetting(ctx, w.tx, key, value); err != nil {
 			return err
 		}
-		_, err := w.journal("", actMetaSetting, changeDetail{Field: key, Before: rawJSON(before), After: rawJSON(value)})
+		_, err = w.journal("", actMetaSetting, changeDetail{Field: key, Before: rawJSON(before), After: rawJSON(value)})
 		return err
 	})
 }

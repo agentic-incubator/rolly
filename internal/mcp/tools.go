@@ -409,6 +409,24 @@ var tools = []tool{
 		},
 	},
 	{
+		name: "similar_contacts", title: "Find people by meaning",
+		description: "Find people by what is known about them, not by exact words: \"people who do bookkeeping for property firms\", or people most like one person. Give some words, or a contact id, not both. It works only when the owner has set up a model on their own computer and made the index. If it is not set up it says so. It does not fall back to a keyword search, so do not treat a refusal as \"nobody matches\": use search_contacts for exact words.",
+		schema: func(*core.AgentSchema) map[string]any {
+			return object_(props{
+				"text":       text("What to look for, in plain words. Leave out when giving a contact_id."),
+				"contact_id": text("Find people most like this person. " + idHelp + " Leave out when giving text."),
+				"limit":      map[string]any{"type": "integer", "minimum": 1, "maximum": core.MeaningMaxPeople, "description": fmt.Sprintf("How many people to return. %d unless you say otherwise.", core.MeaningPageSize)},
+			})
+		},
+		run: func(ctx context.Context, svc *core.Service, actor core.Actor, a *args) (any, error) {
+			q := core.SimilarQuery{Text: a.opt("text", maxQuery*3), ContactID: a.opt("contact_id", maxQuery), Limit: a.whole("limit")}
+			if err := a.done(); err != nil {
+				return nil, err
+			}
+			return svc.Similar(ctx, actor, q)
+		},
+	},
+	{
 		name: "log_interaction", title: "Log an interaction", write: true,
 		description: "Add an entry to a person's relationship history: a call, a meeting, a message. Use it when the owner tells you something happened. The channel that kind of interaction implies is switched on for the person too.",
 		schema: func(sc *core.AgentSchema) map[string]any {

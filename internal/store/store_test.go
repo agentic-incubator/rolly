@@ -379,3 +379,83 @@ func TestUpgradeToVersion3FillsInWhatTheReportsNeed(t *testing.T) {
 		t.Errorf("an unseeded database got %d settings from the upgrade, %v", n, err)
 	}
 }
+
+// Version 4 adds the table that meaning-based search keeps its vectors in, and its two settings.
+func TestUpgradeToVersion4AddsTheIndexForMeaningSearch(t *testing.T) {
+	ctx := context.Background()
+	ms, err := migrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ms) < 4 {
+		t.Fatal("version 4 is missing")
+	}
+	make3 := func(t *testing.T, extra ...string) string {
+		t.Helper()
+		path := filepath.Join(t.TempDir(), FileName)
+		raw, err := sql.Open("sqlite", dsn(path, false))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, stmt := range append([]string{ms[0].sql, ms[1].sql, ms[2].sql, `PRAGMA user_version = 3`}, extra...) {
+			if _, err := raw.ExecContext(ctx, stmt); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := raw.Close(); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	settings := func(db *DB) map[string]string {
+		t.Helper()
+		rows, err := db.Reader().QueryContext(ctx, `SELECT key, value FROM setting WHERE key LIKE 'meaning_%'`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = rows.Close() }()
+		out := map[string]string{}
+		for rows.Next() {
+			var k, v string
+			if err := rows.Scan(&k, &v); err != nil {
+				t.Fatal(err)
+			}
+			out[k] = v
+		}
+		return out
+	}
+
+	// A rolodex in use: the settings arrive, switched off, and one already there is left alone.
+	used, err := Open(ctx, make3(t,
+		`INSERT INTO setting (key, value) VALUES ('title', 'kept')`,
+		`INSERT INTO setting (key, value) VALUES ('meaning_model', 'chosen-before')`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = used.Close() }()
+	if got := settings(used); len(got) != 2 || got["meaning_model"] != "chosen-before" || got["meaning_url"] != "http://127.0.0.1:11434/v1" {
+		t.Errorf("the settings after the upgrade: %v", got)
+	}
+	var n int
+	if err := used.Reader().QueryRowContext(ctx, `SELECT count(*) FROM embedding`).Scan(&n); err != nil || n != 0 {
+		t.Errorf("the new table: %d rows, %v", n, err)
+	}
+	// A vector belongs to a person: one for nobody is refused.
+	err = used.Write(ctx, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(ctx, `INSERT INTO embedding (contact_id, scheme, text_hash, dims, norm, vector, made_at) VALUES ('nobody', 's', 'h', 1, 1.0, x'01', 1)`)
+		return err
+	})
+	if err == nil {
+		t.Error("a vector for nobody was stored")
+	}
+
+	// A database with no set-up yet gets none here: the starter set brings its own.
+	empty, err := Open(ctx, make3(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = empty.Close() }()
+	if got := settings(empty); len(got) != 0 {
+		t.Errorf("settings in a database with no set-up: %v", got)
+	}
+}

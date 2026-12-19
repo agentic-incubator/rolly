@@ -245,6 +245,9 @@ const (
 	MaxColdDays     = 3650
 )
 
+// DefaultMeaningURL is where Ollama listens on this computer.
+const DefaultMeaningURL = "http://127.0.0.1:11434/v1"
+
 // ColdDays is how many days with nothing logged before a warm person counts as going cold.
 func (m *Meta) ColdDays() int {
 	n, err := strconv.Atoi(strings.TrimSpace(m.Settings[SettingColdDays]))

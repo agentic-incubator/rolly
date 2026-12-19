@@ -25,6 +25,7 @@ import (
 
 	"github.com/pacphi/rolly/internal/meta"
 	"github.com/pacphi/rolly/internal/store"
+	"github.com/pacphi/rolly/internal/vector"
 )
 
 // Errors a caller can test for.
@@ -35,6 +36,10 @@ var (
 	// ErrConflict means the thing to change is no longer in the state the caller expected, for example
 	// when undoing a change that something else has changed again since.
 	ErrConflict = errors.New("it has changed since")
+	// ErrUnavailable means something outside the database that the request needs is missing or not
+	// answering: no model is named, the model server is not running, nothing is indexed yet. The
+	// message says what, and what to do. rolly never answers with something else instead.
+	ErrUnavailable = errors.New("not available")
 )
 
 // Who is acting.
@@ -69,6 +74,9 @@ type Service struct {
 	Now func() time.Time
 	// Zone is the owner's time zone, used for "today".
 	Zone *time.Location
+	// Engine, when set, chooses the engine for meaning-based search in place of the one the settings
+	// name. It is how another engine is plugged in.
+	Engine func(m *meta.Meta) (vector.Embedder, error)
 
 	snapMu sync.Mutex
 	snap   *snapshot // everyone, as of the last change the list saw

@@ -235,6 +235,8 @@ func (h *handler) failWith(w http.ResponseWriter, r *http.Request, err error) {
 		status = http.StatusForbidden
 	case errors.Is(err, core.ErrConflict):
 		status = http.StatusConflict
+	case errors.Is(err, core.ErrUnavailable):
+		status = http.StatusServiceUnavailable
 	case errors.Is(err, errTooBig):
 		status = http.StatusRequestEntityTooLarge
 	}
@@ -249,7 +251,7 @@ func (h *handler) failWith(w http.ResponseWriter, r *http.Request, err error) {
 // sentence tidies an error for showing: the rulebook's sentinel prefixes ("not valid: ") are dropped
 // and the first letter is made a capital.
 func sentence(msg string) string {
-	for _, prefix := range []string{core.ErrInvalid.Error(), core.ErrNotFound.Error(), core.ErrNotAllowed.Error(), core.ErrConflict.Error(), errBadForm.Error()} {
+	for _, prefix := range []string{core.ErrInvalid.Error(), core.ErrNotFound.Error(), core.ErrNotAllowed.Error(), core.ErrConflict.Error(), core.ErrUnavailable.Error(), errBadForm.Error()} {
 		msg = strings.TrimPrefix(msg, prefix+": ")
 	}
 	if msg == "" {

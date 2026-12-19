@@ -50,6 +50,8 @@ const (
 	SettingInviteTemplate = "invite_template"
 	SettingPageSize       = "list_page_size"
 	SettingColdDays       = "cold_after_days" // how long with nothing logged before someone is "going cold"
+	SettingMeaningURL     = "meaning_url"     // where the model for meaning-based search listens, on this computer
+	SettingMeaningModel   = "meaning_model"   // its name; empty means meaning-based search is off
 )
 
 func opts(items ...Option) []Option {
@@ -191,5 +193,7 @@ func Starter() *Meta {
 		"I'm starting a short letter called {newsletter_name}.\n\nWant in? {signup_url}\n\nNo worries at all if not.\n{owner_name}"
 	m.Settings[SettingPageSize] = "200"
 	m.Settings[SettingColdDays] = strconv.Itoa(DefaultColdDays)
+	m.Settings[SettingMeaningURL] = DefaultMeaningURL
+	m.Settings[SettingMeaningModel] = ""
 	return m
 }

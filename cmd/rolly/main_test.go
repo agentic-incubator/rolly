@@ -106,7 +106,7 @@ func TestFromAnEmptyFolderToABackup(t *testing.T) {
 		t.Fatalf("the settings file should hold the full path: %+v %v %v", c, had, err)
 	}
 	wantAll(t, w.ok("init"), "already a rolodex", "left as it is")
-	wantAll(t, w.ok("doctor"), "Data folder: "+data, "version 3", "wal mode", "are consistent", "0 people in the list", "All good.")
+	wantAll(t, w.ok("doctor"), "Data folder: "+data, "version 4", "wal mode", "are consistent", "0 people in the list", "All good.")
 
 	w.write("page/contacts.json", pageContacts)
 	w.write("page/marks.json", pageMarks)
@@ -378,7 +378,7 @@ func TestCommandLine(t *testing.T) {
 	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find", "show", "insights")
 	wantAll(t, w.ok("help", "import"), "rolly import page <folder>", "rolly import linkedin")
 	wantAll(t, w.ok("find", "--help"), "rolly find")
-	wantAll(t, w.ok("--version"), "rolly dev (database version 3)")
+	wantAll(t, w.ok("--version"), "rolly dev (database version 4)")
 	for _, args := range [][]string{{}, {"fly"}, {"--nope"}, {"init", "extra"}, {"import"}, {"import", "fax", "x"}, {"import", "page"}, {"import", "page", "x", "--marks", "sometimes"},
 		{"find", "--limit", "0"}, {"find", "--limit", "9999"}, {"find", "--wat"}, {"find", "--offset", "-1"}, {"show"}, {"show", "a", "b"}, {"meta"}, {"meta", "paint"}, {"meta", "source"}, {"meta", "source", "x"},
 		{"meta", "source", "x", "--core", "maybe"}, {"meta", "set", "owner_name"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}} {

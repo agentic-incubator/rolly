@@ -17,6 +17,7 @@ import (
 	"github.com/pacphi/rolly/internal/demo"
 	"github.com/pacphi/rolly/internal/meta"
 	"github.com/pacphi/rolly/internal/store"
+	"github.com/pacphi/rolly/internal/vector"
 )
 
 // Everyone in these tests is made up: the practice rolodex `rolly demo` makes.
@@ -254,7 +255,7 @@ func TestTheHandshakeStyle(t *testing.T) {
 	}
 
 	names := toolNames(t, got[2])
-	want := []string{"describe_schema", "search_contacts", "get_contact", "list_views", "run_view", "list_interactions", "find_duplicates", "insights",
+	want := []string{"describe_schema", "search_contacts", "get_contact", "list_views", "run_view", "list_interactions", "find_duplicates", "insights", "similar_contacts",
 		"log_interaction", "update_interaction", "remove_interaction", "set_relationship", "add_note", "add_contact", "update_contact", "undo_change"}
 	if strings.Join(names, " ") != strings.Join(want, " ") {
 		t.Errorf("the tools:\n got %v\nwant %v", names, want)
@@ -352,7 +353,7 @@ func TestTheStatelessStyle(t *testing.T) {
 	if len(versions) != 5 || versions[0] != ModernVersion || disc["cacheScope"] != "public" || disc["ttlMs"] == nil || disc["instructions"] == "" {
 		t.Errorf("server/discover: %v", disc)
 	}
-	if list := got[1].Result; list["cacheScope"] != "private" || list["ttlMs"] == nil || len(toolNames(t, got[1])) != 16 {
+	if list := got[1].Result; list["cacheScope"] != "private" || list["ttlMs"] == nil || len(toolNames(t, got[1])) != 17 {
 		t.Errorf("tools/list should be private and short-lived: %v %v", list["cacheScope"], list["ttlMs"])
 	}
 	if text, isError := resultText(t, got[2]); isError || !strings.Contains(text, "Ada Example") {
@@ -408,7 +409,7 @@ func TestAToolListThatFollowsTheTokenAndTheSetUp(t *testing.T) {
 
 	// A token that may only read is not shown the tools that change things, and cannot call them.
 	names := toolNames(t, list(d.read))
-	if strings.Join(names, " ") != "describe_schema search_contacts get_contact list_views run_view list_interactions find_duplicates insights" {
+	if strings.Join(names, " ") != "describe_schema search_contacts get_contact list_views run_view list_interactions find_duplicates insights similar_contacts" {
 		t.Errorf("a reading token's tools: %v", names)
 	}
 	if why := d.refused(d.read, "add_note", map[string]any{"contact_id": "d01", "text": "x"}); !strings.Contains(why, "may only read") {
@@ -784,5 +785,92 @@ func TestThePatternReports(t *testing.T) {
 	}
 	if why := d.refused(d.read, "insights", map[string]any{"report": core.ReportCold}); !strings.Contains(why, "has not let agents read") {
 		t.Errorf("going cold with closeness held back: %s", why)
+	}
+}
+
+// lengthEngine is a pretend model for the door's tests: a text's vector is made from its letters.
+type lengthEngine struct{}
+
+func letters(text string) []float32 {
+	v := make([]float32, 26)
+	for _, r := range strings.ToLower(text) {
+		if r >= 'a' && r <= 'z' {
+			v[r-'a']++
+		}
+	}
+	return v
+}
+func (lengthEngine) Scheme() string   { return "letters" }
+func (lengthEngine) Describe() string { return "a pretend model" }
+func (lengthEngine) Documents(_ context.Context, texts []string) ([][]float32, error) {
+	out := make([][]float32, len(texts))
+	for i, t := range texts {
+		out[i] = letters(t)
+	}
+	return out, nil
+}
+func (lengthEngine) Query(_ context.Context, text string) ([]float32, error) {
+	return letters(text), nil
+}
+
+func TestFindingPeopleByMeaning(t *testing.T) {
+	d := newDoor(t)
+	ask := map[string]any{"text": "research lead at a lab"}
+
+	// Not set up: the agent is told so, and is not handed a keyword search in its place.
+	why := d.refused(d.read, "similar_contacts", ask)
+	if !strings.Contains(why, "not set up") || !strings.Contains(why, "no model is named") || strings.Contains(why, "Bram") {
+		t.Errorf("with no model named: %s", why)
+	}
+
+	d.svc.Engine = func(*meta.Meta) (vector.Embedder, error) { return lengthEngine{}, nil }
+	if why := d.refused(d.read, "similar_contacts", ask); !strings.Contains(why, "Nothing is indexed yet") {
+		t.Errorf("before the index is made: %s", why)
+	}
+	if _, err := d.svc.IndexMeaning(d.ctx, core.Owner, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	// By words and by person. A token that may only read is enough.
+	found := d.ok(d.read, "similar_contacts", map[string]any{"text": "research lead at a lab", "limit": 3})
+	people := found["people"].([]any)
+	if len(people) != 3 || found["text"] != "research lead at a lab" || found["about"] == "" || people[0].(map[string]any)["score"] == nil {
+		t.Errorf("by words: %v", found)
+	}
+	like := d.ok(d.read, "similar_contacts", map[string]any{"contact_id": "d02"})
+	if like["like_id"] != "d02" || like["like_name"] != "Dr. Bram Sample, PhD" {
+		t.Errorf("by person: %v", like)
+	}
+	for _, p := range like["people"].([]any) {
+		if id := p.(map[string]any)["id"]; id == "d02" || id == "d10" {
+			t.Errorf("the answer holds %v", id)
+		}
+	}
+	text, isError := d.call(d.read, "similar_contacts", map[string]any{"contact_id": "d02"})
+	if isError || !strings.Contains(text, "<<ROLLY_DATA") {
+		t.Errorf("the answer should come wrapped as other people's text: %s", text)
+	}
+
+	// Refusals say why.
+	for name, c := range map[string]struct {
+		args map[string]any
+		want string
+	}{
+		"nothing asked":   {map[string]any{}, "one or the other"},
+		"both asked":      {map[string]any{"text": "x", "contact_id": "d02"}, "one or the other"},
+		"a hidden person": {map[string]any{"contact_id": "d10"}, "no contact"},
+		"an unknown key":  {map[string]any{"query": "x"}, "query"},
+	} {
+		if why := d.refused(d.read, "similar_contacts", c.args); !strings.Contains(why, c.want) {
+			t.Errorf("%s: %s", name, why)
+		}
+	}
+	// A field the index is built from is held back: the whole search is refused, by name.
+	none := meta.AccessNone
+	if _, err := d.svc.UpdateField(d.ctx, core.Owner, meta.FieldNote, core.FieldInput{AgentAccess: &none}); err != nil {
+		t.Fatal(err)
+	}
+	if why := d.refused(d.read, "similar_contacts", ask); !strings.Contains(why, "has not let agents read") || !strings.Contains(why, "Other notes") {
+		t.Errorf("with notes held back: %s", why)
 	}
 }

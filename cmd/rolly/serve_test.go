@@ -3,9 +3,11 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -150,5 +152,79 @@ func TestServeNeedsARolodex(t *testing.T) {
 	}
 	if _, _, code := w.rolly("serve", "--port", "99999"); code != exitUsage {
 		t.Errorf("serve with a port that cannot be: exit %d", code)
+	}
+}
+
+// Meaning-based search from the command line, against a pretend model server on this computer.
+func TestEmbedAndSimilar(t *testing.T) {
+	w := newWorld(t)
+	w.ok("demo", "practice")
+	dir := filepath.Join(w.cwd, "practice")
+
+	// Off until a model is named, and it says how to turn it on. Nothing is swapped in.
+	wantAll(t, w.ok("embed", "--data-dir", dir, "--status"), "Engine: none", "Meaning-based search is off", "Settings")
+	for _, args := range [][]string{{"embed", "--data-dir", dir}, {"similar", "--data-dir", dir, "--to", "Founder"}, {"similar", "--data-dir", dir, "d01"}} {
+		out, errOut, code := w.rolly(args...)
+		if code != exitFailure || !strings.Contains(errOut, "no model is named") || strings.Contains(out, "Ada Example") {
+			t.Errorf("rolly %v with no model named: exit %d\n%s%s", args, code, out, errOut)
+		}
+	}
+
+	model := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Input []string `json:"input"`
+		}
+		if r.URL.Path != "/v1/embeddings" || json.NewDecoder(r.Body).Decode(&in) != nil {
+			http.NotFound(rw, r)
+			return
+		}
+		type item struct {
+			Embedding []float32 `json:"embedding"`
+			Index     int       `json:"index"`
+		}
+		var out struct {
+			Data []item `json:"data"`
+		}
+		for i, text := range in.Input {
+			v := make([]float32, 26)
+			for _, c := range strings.ToLower(text) {
+				if c >= 'a' && c <= 'z' {
+					v[c-'a']++
+				}
+			}
+			out.Data = append(out.Data, item{v, i})
+		}
+		rw.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(rw).Encode(out)
+	}))
+	t.Cleanup(model.Close)
+
+	if _, errOut, code := w.rolly("meta", "set", "--data-dir", dir, "meaning_url", "https://example.com/v1"); code != exitFailure || !strings.Contains(errOut, "on this computer") {
+		t.Errorf("an address that is not this computer: exit %d, %s", code, errOut)
+	}
+	w.ok("meta", "set", "--data-dir", dir, "meaning_url", model.URL+"/v1")
+	w.ok("meta", "set", "--data-dir", dir, "meaning_model", "pretend-embed")
+	wantAll(t, w.ok("embed", "--data-dir", dir, "--status"), "pretend-embed on this computer", "new or changed since:", "Nothing is indexed yet")
+	wantAll(t, w.ok("embed", "--data-dir", dir), "The index is up to date", "pretend-embed", "made or made again:", "already good: 0")
+	wantAll(t, w.ok("embed", "--data-dir", dir), "made or made again: 0")
+	wantAll(t, w.ok("embed", "--data-dir", dir, "--status"), "The index is up to date.")
+
+	wantAll(t, w.ok("similar", "--data-dir", dir, "--to", "research lead at a lab", "--limit", "3"), `closest in meaning to "research lead at a lab"`, "Score", "Name", "Found with the model pretend-embed")
+	like := w.ok("similar", "--data-dir", dir, "d02")
+	wantAll(t, like, "People most like Dr. Bram Sample, PhD (d02)", "Best first.")
+	if strings.Contains(like, "Gus Hidden") {
+		t.Errorf("a hidden person is in the answer:\n%s", like)
+	}
+	wantAll(t, w.ok("similar", "--data-dir", dir, "--json", "d02"), `"like_id": "d02"`, `"people"`, `"score"`)
+
+	for _, args := range [][]string{{"similar"}, {"similar", "a", "b"}, {"similar", "d01", "--to", "x"}, {"similar", "--limit", "0", "d01"}, {"embed", "extra"}} {
+		if _, _, code := w.rolly(args...); code != exitUsage {
+			t.Errorf("rolly %v: exit %d, want a usage error", args, code)
+		}
+	}
+	// With the model server gone, the answer is a refusal that says so.
+	model.Close()
+	if out, errOut, code := w.rolly("similar", "--data-dir", dir, "--to", "Founder"); code != exitFailure || !strings.Contains(errOut, "did not answer") || strings.Contains(out, "Ada Example") {
+		t.Errorf("with the model server gone: exit %d\n%s%s", code, out, errOut)
 	}
 }
