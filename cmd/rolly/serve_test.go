@@ -42,6 +42,19 @@ func TestDemoMakesAPracticeRolodexAndLeavesTheSettingsAlone(t *testing.T) {
 		t.Errorf("demo wrote the settings file: %v", err)
 	}
 	wantAll(t, w.ok("find", "--data-dir", dir, "ada"), "Ada Example")
+	// The practice people have a history with a shape, so the pattern reports have something to say.
+	wantAll(t, w.ok("insights"), "going_cold", "Going cold", "give_and_take", "rolly insights <name>")
+	wantAll(t, w.ok("insights", "--data-dir", dir, "going_cold"), "Going cold (worked out for ", "Person", "Days since", "Finn Almond", "Close", "140", " shown.")
+	wantAll(t, w.ok("insights", "--data-dir", dir, "give_and_take", "--limit", "1"), "Ines Almond", "1 of 2 shown.", "rolly insights give_and_take --offset 1")
+	wantAll(t, w.ok("insights", "--data-dir", dir, "--json", "channel_mix"), `"key": "channel_mix"`, `"columns"`, `"rows"`)
+	if _, errOut, code := w.rolly("insights", "--data-dir", dir, "everything"); code != exitFailure || !strings.Contains(errOut, "no report") {
+		t.Errorf("an unknown report: exit %d, %s", code, errOut)
+	}
+	for _, args := range [][]string{{"insights", "a", "b"}, {"insights", "--limit", "0"}, {"insights", "--offset", "-1"}, {"insights", "--wat"}} {
+		if _, _, code := w.rolly(args...); code != exitUsage {
+			t.Errorf("rolly %v: exit %d, want a usage error", args, code)
+		}
+	}
 	// It never writes into a folder that is already there.
 	if _, errOut, code := w.rolly("demo", "practice"); code != exitFailure || !strings.Contains(errOut, "already there") {
 		t.Errorf("a second demo into the same folder: exit %d, %s", code, errOut)

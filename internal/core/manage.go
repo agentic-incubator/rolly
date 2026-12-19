@@ -813,6 +813,7 @@ var SettingInfos = []SettingInfo{
 	{meta.SettingSignupURL, "Sign-up link", "Where the invite sends people. It must start with https:// or http://.", false},
 	{meta.SettingInviteTemplate, "Invite wording", "The text \"Copy invite\" copies. These are filled in for each person: {first_name}, {owner_name}, {where}, {hint}, {newsletter_name}, {signup_url}.", true},
 	{meta.SettingPageSize, "People per page", "How many people the list shows before \"Show more\". Between 20 and 1000.", false},
+	{meta.SettingColdDays, "Going cold after", "How many days with nothing logged before someone you rated warm or closer counts as going cold. Between 7 and 3650.", false},
 }
 
 // checkSetting checks one setting's new value and returns it tidied.
@@ -828,6 +829,12 @@ func checkSetting(key, value string) (string, error) {
 		n, err := strconv.Atoi(strings.TrimSpace(value))
 		if err != nil || n < 20 || n > 1000 {
 			return "", fmt.Errorf("%w: people per page must be a whole number between 20 and 1000", ErrInvalid)
+		}
+		return strconv.Itoa(n), nil
+	case meta.SettingColdDays:
+		n, err := strconv.Atoi(strings.TrimSpace(value))
+		if err != nil || n < meta.MinColdDays || n > meta.MaxColdDays {
+			return "", fmt.Errorf("%w: \"going cold after\" must be a whole number of days between %d and %d", ErrInvalid, meta.MinColdDays, meta.MaxColdDays)
 		}
 		return strconv.Itoa(n), nil
 	case meta.SettingSignupURL:

@@ -148,6 +148,7 @@ func (s *Server) Handler(port int) http.Handler {
 	api("GET /api/export", h.export)
 	api("GET /photos/{file}", h.photo)
 	h.adminRoutes(mux, api)
+	h.patternRoutes(mux, api)
 	// The door for agents has rules of its own (internal/mcp/http.go): a token instead of a
 	// signed-in browser, and no web page at all. Nothing else is reachable with a token, and the
 	// door is not reachable with a browser's session.

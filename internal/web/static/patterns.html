@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>rolly: patterns</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/admin.css">
+<link rel="stylesheet" href="/static/patterns.css">
+<script src="/static/patterns.js" defer></script>
+</head>
+<body>
+<div class="wrap" id="gate" hidden>
+  <header><div><h1>rolly: patterns</h1><p class="sub">This browser is not signed in.</p></div></header>
+  <div class="gate">
+    <p>Sign in on the rolodex first, then come back here.</p>
+    <div class="formbtns"><a class="btn primary" href="/">Open the rolodex</a></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div>
+      <h1>Patterns</h1>
+      <p class="sub">What your history and your marks say when you look at everyone at once. Each report is counted on this computer, from the dates and kinds of what you logged. Nothing is sent anywhere, and no AI is involved.</p>
+    </div>
+    <a class="iconbtn corner" id="back" href="/" aria-label="Back to the rolodex" title="Back to the rolodex">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M19 12H5.5"/>
+        <path d="M11 6.5 5.5 12l5.5 5.5"/>
+      </svg>
+    </a>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Reports"></nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <main id="pane" class="pane"></main>
+
+  <footer class="note foot"><span>rolly is running on this computer only. These reports read your rolodex and change nothing.</span></footer>
+</div>
+<noscript><p class="wrap">rolly's screens need JavaScript. It is switched off in this browser.</p></noscript>
+</body>
+</html>

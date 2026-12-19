@@ -620,18 +620,28 @@
     $('gate').hidden = true; $('app').hidden = false;
     shown = pageSize; emptyCard(); mergeBar();
     await refreshList();
+    await openWanted();
+  }
+  let wanted = null;          // a person another screen asked this one to open
+  async function openWanted() {
+    if (!wanted || !boot) return;
+    const id = wanted; wanted = null;
+    await open(id);
   }
 
   // The sign-in code arrives after the # of the link. It is taken out of the address bar before
   // anything else, so it is not left in the history or in a screenshot.
   async function takeKey() {
     const m = /[#&]key=([^&]+)/.exec(location.hash);
+    // Another screen (the pattern reports) can ask for one person's card to be opened.
+    const p = /[#&]person=([^&]+)/.exec(location.hash);
+    if (p) { try { wanted = decodeURIComponent(p[1]); } catch { wanted = null; } }
     if (location.hash) history.replaceState(null, '', location.pathname);
     if (!m) return false;
     try { await signIn(decodeURIComponent(m[1])); return true; } catch { return false; }
   }
   // Opening the link in a tab that already shows rolly changes only the part after the #.
-  addEventListener('hashchange', async () => { if (await takeKey()) await start(); });
+  addEventListener('hashchange', async () => { if (await takeKey()) await start(); else await openWanted(); });
 
   (async () => {
     await takeKey();

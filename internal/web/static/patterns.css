@@ -1,0 +1,10 @@
+/* rolly's pattern reports. The page shares the rolodex's colours and type (app.css) and the set-up
+   screens' sections, panels and tables (admin.css). */
+.report td,.report th{font-variant-numeric:tabular-nums;vertical-align:top}
+.report th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.report td{white-space:nowrap}
+.report td.long{white-space:normal;min-width:240px;overflow-wrap:anywhere}
+.report a{color:var(--accent);text-decoration:none;font-weight:600}
+.report a:hover{text-decoration:underline}
+.reportfoot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.quiet{color:var(--muted);margin:0}

@@ -48,7 +48,7 @@ func TestFillMakesARolodexWithEveryKindOfPerson(t *testing.T) {
 		}
 		return res.Total
 	}
-	for view, want := range map[string]int{"everyone": 81, "duplicates": 4, "hidden": 1, "edited": 2, "invite_ready": 4, "invited": 1, "opted_in": 1, "warm": 6} {
+	for view, want := range map[string]int{"everyone": 81, "duplicates": 4, "hidden": 1, "edited": 2, "invite_ready": 8, "invited": 1, "opted_in": 1, "warm": 10} {
 		if got := count(view); got != want {
 			t.Errorf("the view %q holds %d people, want %d", view, got, want)
 		}
@@ -95,5 +95,47 @@ func TestEveryAddressIsAtAnExampleDomain(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// The practice rolodex gives every pattern report something to show, whatever day it is made.
+func TestFillGivesEveryReportSomethingToShow(t *testing.T) {
+	s, ctx := filled(t)
+	for _, info := range core.Reports() {
+		r, err := s.Report(ctx, core.Owner, info.Key, 0, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(r.Rows) == 0 {
+			t.Errorf("%q is empty: %s", info.Title, r.Note)
+		}
+	}
+	lines := func(key string) string {
+		t.Helper()
+		r, err := s.Report(ctx, core.Owner, key, 0, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var b strings.Builder
+		for _, row := range r.Rows {
+			b.WriteString(strings.Join(row.Cells, " | ") + "\n")
+		}
+		return b.String()
+	}
+	for key, want := range map[string][]string{
+		core.ReportCold:    {"Finn Almond | Close | ", " | 140 | WhatsApp"},
+		core.ReportRhythm:  {"Cara Almond | 14 days | ", " | 58 | 44 days | Call"},
+		core.ReportBalance: {"Ines Almond | 3 | 1 | You gave 2 more", "Lux Almond | 0 | 2 | They gave 2 more"},
+		core.ReportShared:  {"Company | Almond Partners | 4 | "},
+	} {
+		got := lines(key)
+		for _, part := range want {
+			if !strings.Contains(got, part) {
+				t.Errorf("%s: missing %q in\n%s", key, part, got)
+			}
+		}
+	}
+	if strings.Contains(lines(core.ReportCold), "Cara Almond") {
+		t.Error("Cara was reached eight weeks ago, which is not yet cold")
 	}
 }

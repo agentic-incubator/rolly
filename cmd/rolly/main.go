@@ -96,6 +96,8 @@ func init() {
 		{"find", "Look people up, or list them the way the screen does",
 			"find [--staff] [--hidden] [--limit <n>] [--offset <n>] [--json] <words>\n  rolly find [--view <view>] [--details email|no_email|multi_core] [--source <source>]... [--sort <order>] [--reverse] [words]", cmdFind},
 		{"show", "Show everything about one person", "show [--json] <id>", cmdShow},
+		{"insights", "Read a pattern report: who is going cold, where you talk, who helped whom",
+			"insights [--json]\n  rolly insights <report> [--limit <n>] [--offset <n>] [--json]", cmdInsights},
 		{"meta", "Show the lists, fields and views, and set a source's label or a setting",
 			"meta show [--json]\n  rolly meta source <name or key> [--short <label>] [--core yes|no] [--position <place>]\n  rolly meta set <setting> <value>", cmdMeta},
 		{"demo", "Make a practice rolodex of made-up people to try rolly with", "demo <new folder>", cmdDemo},

@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -38,6 +39,8 @@ const (
 	FlagCore         = "core"           // source: counts as a core source
 	FlagInviteLog    = "invite_log"     // interaction type: used when the owner says "I sent it"
 	KeyChannel       = "channel"        // interaction type: the channel this kind implies (a channel key)
+	FlagYouHelped    = "you_helped"     // interaction type: the owner helped this person
+	FlagTheyHelped   = "they_helped"    // interaction type: this person helped the owner
 )
 
 // Field types.
@@ -233,6 +236,23 @@ func (m *Meta) Field(key string) (Field, bool) {
 
 // Setting returns a setting, or "".
 func (m *Meta) Setting(key string) string { return m.Settings[key] }
+
+// DefaultColdDays is how long with nothing logged counts as "going cold" until the owner says
+// otherwise. MinColdDays and MaxColdDays are the limits the setting is kept within.
+const (
+	DefaultColdDays = 90
+	MinColdDays     = 7
+	MaxColdDays     = 3650
+)
+
+// ColdDays is how many days with nothing logged before a warm person counts as going cold.
+func (m *Meta) ColdDays() int {
+	n, err := strconv.Atoi(strings.TrimSpace(m.Settings[SettingColdDays]))
+	if err != nil || n < MinColdDays || n > MaxColdDays {
+		return DefaultColdDays
+	}
+	return n
+}
 
 // Slug turns a label into a key: lower case, letters and digits, words joined by underscores.
 func Slug(label string) string {

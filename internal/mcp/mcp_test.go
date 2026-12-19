@@ -254,7 +254,7 @@ func TestTheHandshakeStyle(t *testing.T) {
 	}
 
 	names := toolNames(t, got[2])
-	want := []string{"describe_schema", "search_contacts", "get_contact", "list_views", "run_view", "list_interactions", "find_duplicates",
+	want := []string{"describe_schema", "search_contacts", "get_contact", "list_views", "run_view", "list_interactions", "find_duplicates", "insights",
 		"log_interaction", "update_interaction", "remove_interaction", "set_relationship", "add_note", "add_contact", "update_contact", "undo_change"}
 	if strings.Join(names, " ") != strings.Join(want, " ") {
 		t.Errorf("the tools:\n got %v\nwant %v", names, want)
@@ -352,7 +352,7 @@ func TestTheStatelessStyle(t *testing.T) {
 	if len(versions) != 5 || versions[0] != ModernVersion || disc["cacheScope"] != "public" || disc["ttlMs"] == nil || disc["instructions"] == "" {
 		t.Errorf("server/discover: %v", disc)
 	}
-	if list := got[1].Result; list["cacheScope"] != "private" || list["ttlMs"] == nil || len(toolNames(t, got[1])) != 15 {
+	if list := got[1].Result; list["cacheScope"] != "private" || list["ttlMs"] == nil || len(toolNames(t, got[1])) != 16 {
 		t.Errorf("tools/list should be private and short-lived: %v %v", list["cacheScope"], list["ttlMs"])
 	}
 	if text, isError := resultText(t, got[2]); isError || !strings.Contains(text, "Ada Example") {
@@ -408,7 +408,7 @@ func TestAToolListThatFollowsTheTokenAndTheSetUp(t *testing.T) {
 
 	// A token that may only read is not shown the tools that change things, and cannot call them.
 	names := toolNames(t, list(d.read))
-	if strings.Join(names, " ") != "describe_schema search_contacts get_contact list_views run_view list_interactions find_duplicates" {
+	if strings.Join(names, " ") != "describe_schema search_contacts get_contact list_views run_view list_interactions find_duplicates insights" {
 		t.Errorf("a reading token's tools: %v", names)
 	}
 	if why := d.refused(d.read, "add_note", map[string]any{"contact_id": "d01", "text": "x"}); !strings.Contains(why, "may only read") {
@@ -739,5 +739,50 @@ func TestTheLogNamesNoOne(t *testing.T) {
 		if !strings.HasPrefix(line, "rolly mcp: ") {
 			t.Errorf("a client could start a log line of its own: %q", line)
 		}
+	}
+}
+
+func TestThePatternReports(t *testing.T) {
+	d := newDoor(t)
+
+	// A token that may only read can read every report. Each is a table in the wrapping.
+	for _, info := range core.Reports() {
+		r := d.ok(d.read, "insights", map[string]any{"report": info.Key})
+		if r["key"] != info.Key || r["title"] != info.Title || len(r["columns"].([]any)) == 0 || len(r["rows"].([]any)) == 0 {
+			t.Errorf("%s: %v", info.Key, r)
+		}
+	}
+	text, isError := d.call(d.read, "insights", map[string]any{"report": core.ReportCold})
+	if isError || !strings.Contains(text, "<<ROLLY_DATA") || !strings.Contains(text, "Finn Almond") {
+		t.Errorf("the report should come wrapped as other people's text: %s", text)
+	}
+
+	// Answers are paged like every other list.
+	page := d.ok(d.read, "insights", map[string]any{"report": core.ReportBalance, "limit": 1})
+	if len(page["rows"].([]any)) != 1 || page["total"] != float64(2) || page["next_offset"] != float64(1) {
+		t.Errorf("one row of two: %v", page)
+	}
+
+	// Refusals say why.
+	if why := d.refused(d.read, "insights", map[string]any{"report": "everyone"}); !strings.Contains(why, "no report") || !strings.Contains(why, core.ReportCold) {
+		t.Errorf("an unknown report: %s", why)
+	}
+	if why := d.refused(d.read, "insights", map[string]any{}); !strings.Contains(why, "report") {
+		t.Errorf("no report named: %s", why)
+	}
+
+	// A hidden person is in no report, and a report built on a held-back field is refused.
+	if _, err := d.svc.SetHidden(d.ctx, core.Owner, "g06", true); err != nil {
+		t.Fatal(err)
+	}
+	if text, _ := d.call(d.read, "insights", map[string]any{"report": core.ReportCold}); strings.Contains(text, "Finn Almond") || strings.Contains(text, "g06") {
+		t.Errorf("a hidden person is in the report: %s", text)
+	}
+	none := meta.AccessNone
+	if _, err := d.svc.UpdateField(d.ctx, core.Owner, meta.FieldCloseness, core.FieldInput{AgentAccess: &none}); err != nil {
+		t.Fatal(err)
+	}
+	if why := d.refused(d.read, "insights", map[string]any{"report": core.ReportCold}); !strings.Contains(why, "has not let agents read") {
+		t.Errorf("going cold with closeness held back: %s", why)
 	}
 }

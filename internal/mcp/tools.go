@@ -386,6 +386,29 @@ var tools = []tool{
 		},
 	},
 	{
+		name: "insights", title: "Read a pattern report",
+		description: "Read one report on what the owner's history and marks say when you look at everyone at once: who is going cold, who is out of their usual rhythm, where the owner talks to people, who helped whom, and what people have in common. Each answer is a table, with a sentence on how it was worked out. The reports are counted from dates and kinds of interaction only, on the owner's computer. You can only read them.",
+		schema: func(*core.AgentSchema) map[string]any {
+			keys, words := []string{}, []string{}
+			for _, r := range core.Reports() {
+				keys = append(keys, r.Key)
+				words = append(words, r.Key+" ("+r.Title+")")
+			}
+			return object_(props{
+				"report": oneOf("Which report. One of: "+strings.Join(words, ", ")+".", keys),
+				"limit":  map[string]any{"type": "integer", "minimum": 1, "maximum": core.AgentMaxPageSize, "description": fmt.Sprintf("How many rows to return. %d unless you say otherwise.", core.AgentPageSize)},
+				"offset": map[string]any{"type": "integer", "minimum": 0, "description": "Where to start. Use the next_offset from the answer before to read on."},
+			}, "report")
+		},
+		run: func(ctx context.Context, svc *core.Service, actor core.Actor, a *args) (any, error) {
+			key, limit, offset := a.need("report", maxQuery), a.whole("limit"), a.whole("offset")
+			if err := a.done(); err != nil {
+				return nil, err
+			}
+			return svc.Report(ctx, actor, key, offset, limit)
+		},
+	},
+	{
 		name: "log_interaction", title: "Log an interaction", write: true,
 		description: "Add an entry to a person's relationship history: a call, a meeting, a message. Use it when the owner tells you something happened. The channel that kind of interaction implies is switched on for the person too.",
 		schema: func(sc *core.AgentSchema) map[string]any {

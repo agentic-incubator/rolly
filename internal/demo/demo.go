@@ -196,6 +196,43 @@ func Fill(ctx context.Context, s *core.Service, scratch string) error {
 		}
 	}
 	// Two records for the same person, merged: Lena K. is folded into Lena Keeper.
-	_, _, err = s.Merge(ctx, core.Owner, "d15", "d16")
-	return err
+	if _, _, err = s.Merge(ctx, core.Owner, "d15", "d16"); err != nil {
+		return err
+	}
+	return patterns(ctx, s)
+}
+
+// patterns gives four people a history with a shape, so that every pattern report has something to
+// show. The days are counted back from today: a practice rolodex made next year still has someone
+// who went quiet three months ago.
+func patterns(ctx context.Context, s *core.Service) error {
+	today := s.Now().In(s.Zone)
+	type past struct {
+		ago        int
+		kind, text string
+	}
+	for _, p := range []struct {
+		id, closeness string
+		history       []past
+	}{
+		// Every two weeks, then nothing for eight: out of rhythm, but not yet cold.
+		{"g03", "warm", []past{{100, "call", "Planned the spring workshop"}, {86, "email", "Sent the draft agenda"}, {72, "call", "Went through the budget"}, {58, "video_call", "Agreed the date"}}},
+		// Once a month, then nothing since the summer: going cold.
+		{"g06", "close", []past{{200, "in_person", "Lunch near the station"}, {170, "call", "Caught up on the move"}, {140, "whatsapp", "Shared holiday photos"}}},
+		// Mostly you helping them.
+		{"g09", "warm", []past{{40, "helped_them", "Read their grant application"}, {25, "helped_them", "Introduced them to a printer"}, {20, "they_helped_me", "Lent a projector"}, {12, "helped_them", "Checked their slides"}}},
+		// Mostly them helping you.
+		{"g12", "trusted", []past{{30, "they_helped_me", "Reviewed the newsletter"}, {9, "they_helped_me", "Covered a session"}}},
+	} {
+		if _, err := s.SetMine(ctx, core.Owner, p.id, meta.FieldCloseness, p.closeness); err != nil {
+			return err
+		}
+		for _, h := range p.history {
+			in := core.EntryInput{Date: today.AddDate(0, 0, -h.ago).Format("2006-01-02"), Type: h.kind, Text: h.text}
+			if _, _, err := s.LogInteraction(ctx, core.Owner, p.id, in); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

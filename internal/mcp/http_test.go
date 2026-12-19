@@ -175,7 +175,7 @@ func TestTheHandshakeStyleOverHTTP(t *testing.T) {
 	}
 	for version, annotated := range map[string]bool{LatestLegacy: true, "2025-06-18": true, "2024-11-05": false, "": true} {
 		list := post(t, ts, "POST", d.write, legacy(2, "tools/list", nil), map[string]string{"MCP-Protocol-Version": version})
-		if list.status != 200 || len(toolNames(t, list.reply)) != 15 {
+		if list.status != 200 || len(toolNames(t, list.reply)) != 16 {
 			t.Fatalf("tools/list as %q: %d %s", version, list.status, list.body)
 		}
 		if _, has := toolEntry(t, list.reply, "get_contact")["annotations"]; has != annotated {
@@ -209,7 +209,7 @@ func TestTheStatelessStyleOverHTTP(t *testing.T) {
 	if got := post(t, ts, "POST", d.write, discover, modernHeaders("server/discover", "")); got.status != 200 || got.reply.Result["resultType"] != "complete" {
 		t.Fatalf("server/discover: %d %s", got.status, got.body)
 	}
-	if got := post(t, ts, "POST", d.write, list, modernHeaders("tools/list", "")); got.status != 200 || len(toolNames(t, got.reply)) != 15 || got.reply.Result["cacheScope"] != "private" {
+	if got := post(t, ts, "POST", d.write, list, modernHeaders("tools/list", "")); got.status != 200 || len(toolNames(t, got.reply)) != 16 || got.reply.Result["cacheScope"] != "private" {
 		t.Fatalf("tools/list: %d %s", got.status, got.body)
 	}
 	for name, mcpName := range map[string]string{"plain": "search_contacts", "base64": "=?base64?" + base64.StdEncoding.EncodeToString([]byte("search_contacts")) + "?="} {

@@ -285,6 +285,8 @@ func RulesFor(vocab string) ListRules {
 			{Name: FlagDefault, Label: "Offered first", Hint: "The kind picked for you when you log an interaction.", One: true},
 			{Name: KeyChannel, Label: "Switches on", Hint: "Logging this kind ticks that place under \"where you've talked\".", Pick: VocabChannel},
 			{Name: FlagInviteLog, Label: "Logged by \"I sent it\"", Hint: "The kind used for the entry that \"I sent it\" writes.", One: true},
+			{Name: FlagYouHelped, Label: "You helped them", Hint: "Counts on your side of the \"give and take\" report."},
+			{Name: FlagTheyHelped, Label: "They helped you", Hint: "Counts on their side of the \"give and take\" report."},
 		}}
 	case VocabSource:
 		return ListRules{Add: true, Reorder: true, Switch: true, Short: true, Flags: []Flag{

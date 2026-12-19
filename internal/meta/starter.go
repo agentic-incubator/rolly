@@ -1,6 +1,9 @@
 package meta
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"strconv"
+)
 
 // The built-in fields. The core gives some of them special handling (a name is split into first and
 // last for sorting, links are compared by LinkedIn profile, and so on), so they cannot be removed.
@@ -46,6 +49,7 @@ const (
 	SettingSignupURL      = "signup_url"
 	SettingInviteTemplate = "invite_template"
 	SettingPageSize       = "list_page_size"
+	SettingColdDays       = "cold_after_days" // how long with nothing logged before someone is "going cold"
 )
 
 func opts(items ...Option) []Option {
@@ -119,8 +123,8 @@ func Starter() *Meta {
 		Option{Key: "text", Label: "Text"},
 		Option{Key: "event", Label: "Event"},
 		Option{Key: "intro", Label: "Intro", Meaning: intro},
-		Option{Key: "helped_them", Label: "Helped them"},
-		Option{Key: "they_helped_me", Label: "They helped me"},
+		Option{Key: "helped_them", Label: "Helped them", Meaning: flags(FlagYouHelped)},
+		Option{Key: "they_helped_me", Label: "They helped me", Meaning: flags(FlagTheyHelped)},
 		Option{Key: "other", Label: "Other"},
 	))
 	add(VocabSource, "Sources", opts(
@@ -186,5 +190,6 @@ func Starter() *Meta {
 	m.Settings[SettingInviteTemplate] = "Hi {first_name}, it's {owner_name} from {where}. [One personal line{hint}]\n\n" +
 		"I'm starting a short letter called {newsletter_name}.\n\nWant in? {signup_url}\n\nNo worries at all if not.\n{owner_name}"
 	m.Settings[SettingPageSize] = "200"
+	m.Settings[SettingColdDays] = strconv.Itoa(DefaultColdDays)
 	return m
 }

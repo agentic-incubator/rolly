@@ -302,3 +302,80 @@ func TestANewDatabaseMakesNoCopy(t *testing.T) {
 		t.Errorf("a new database made a backups folder: %v", err)
 	}
 }
+
+// Version 3 changes no table. It gives a rolodex made by an older rolly two marks and one setting
+// that the pattern reports read, and leaves alone what the owner had already decided.
+func TestUpgradeToVersion3FillsInWhatTheReportsNeed(t *testing.T) {
+	ctx := context.Background()
+	ms, err := migrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ms) < 3 {
+		t.Fatal("version 3 is missing")
+	}
+	make2 := func(t *testing.T, extra ...string) string {
+		t.Helper()
+		path := filepath.Join(t.TempDir(), FileName)
+		raw, err := sql.Open("sqlite", dsn(path, false))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, stmt := range append([]string{ms[0].sql, ms[1].sql, `PRAGMA user_version = 2`}, extra...) {
+			if _, err := raw.ExecContext(ctx, stmt); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := raw.Close(); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	seeded := make2(t,
+		`INSERT INTO vocab (key, label, system) VALUES ('interaction_type', 'Kind of interaction', 1)`,
+		`INSERT INTO vocab_option (vocab_key, key, label, rank) VALUES ('interaction_type', 'helped_them', 'Gave a hand', 1)`,
+		`INSERT INTO vocab_option (vocab_key, key, label, rank, meaning) VALUES ('interaction_type', 'they_helped_me', 'They helped me', 2, '{"they_helped":false,"channel":"call"}')`,
+		`INSERT INTO vocab_option (vocab_key, key, label, rank) VALUES ('interaction_type', 'call', 'Call', 3)`,
+		`INSERT INTO setting (key, value) VALUES ('title', 'kept')`)
+	db, err := Open(ctx, seeded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	meaning := func(key string) string {
+		var m string
+		if err := db.Reader().QueryRowContext(ctx, `SELECT meaning FROM vocab_option WHERE vocab_key = 'interaction_type' AND key = ?`, key).Scan(&m); err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	// The mark goes by the choice's key, so a renamed choice still gets it.
+	if got := meaning("helped_them"); got != `{"you_helped":true}` {
+		t.Errorf("helped_them: %s", got)
+	}
+	// The owner had said no, and had set something else. Both are kept.
+	if got := meaning("they_helped_me"); got != `{"they_helped":false,"channel":"call"}` {
+		t.Errorf("they_helped_me: %s", got)
+	}
+	if got := meaning("call"); got != `{}` {
+		t.Errorf("call: %s", got)
+	}
+	var days, title string
+	if err := db.Reader().QueryRowContext(ctx, `SELECT value FROM setting WHERE key = 'cold_after_days'`).Scan(&days); err != nil || days != "90" {
+		t.Errorf("cold_after_days: %q, %v", days, err)
+	}
+	if err := db.Reader().QueryRowContext(ctx, `SELECT value FROM setting WHERE key = 'title'`).Scan(&title); err != nil || title != "kept" {
+		t.Errorf("the title: %q, %v", title, err)
+	}
+
+	// A database with no settings yet gets none from the upgrade: the starter set brings them.
+	empty, err := Open(ctx, make2(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = empty.Close() }()
+	var n int
+	if err := empty.Reader().QueryRowContext(ctx, `SELECT count(*) FROM setting`).Scan(&n); err != nil || n != 0 {
+		t.Errorf("an unseeded database got %d settings from the upgrade, %v", n, err)
+	}
+}
