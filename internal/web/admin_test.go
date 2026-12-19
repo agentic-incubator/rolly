@@ -243,7 +243,8 @@ func TestTheSetUpFileRoundTrip(t *testing.T) {
 	if res := b.send(b.in, "POST", "/api/admin/setup", `{"format":"something else"}`, raw); res.StatusCode != http.StatusBadRequest || backups() != 0 {
 		t.Errorf("a file that is not a set-up file: %d, %d backups", res.StatusCode, backups())
 	}
-	res = b.send(b.in, "POST", "/api/admin/setup", string(file), raw)
+	// A browser sends a .json file as JSON, so the good file goes in that way.
+	res = b.send(b.in, "POST", "/api/admin/setup", string(file), nil)
 	body, _ := io.ReadAll(res.Body)
 	var got struct {
 		Summary core.SetupSummary
@@ -263,4 +264,149 @@ func TestTheSetUpFileRoundTrip(t *testing.T) {
 		t.Errorf("the page size came across as %q", boot.Meta.Settings["list_page_size"])
 	}
 	b.call("POST", "/api/people/d01/mine", `{"field":"`+field.Key+`","value":"gold"}`, nil)
+}
+
+// Once the owner has fields of their own, the edit form sends every one of them on each save, set or
+// not. A blank must save cleanly, must not show on the card, and must not count as holding something
+// (or the field could never be deleted again).
+func TestBlankOwnerFieldsSaveCleanly(t *testing.T) {
+	s := newSite(t)
+	var list struct{ Key string }
+	s.call("POST", "/api/admin/lists", `{"label":"Tier"}`, &list)
+	s.call("POST", "/api/admin/lists/"+list.Key+"/choices", `{"label":"Gold"}`, nil)
+	kinds := []string{"text", "long_text", "date", "number", "bool", "choice", "multi_choice", "list", "link_list", "email_list"}
+	blank := map[string]string{"text": `""`, "long_text": `""`, "date": `""`, "number": `null`, "bool": `false`, "choice": `""`,
+		"multi_choice": `[]`, "list": `[]`, "link_list": `[]`, "email_list": `[]`}
+	for _, layer := range []string{"record", "mine"} {
+		keys := map[string]string{}
+		for _, kind := range kinds {
+			body := `{"label":"` + layer + ` ` + kind + `","type":"` + kind + `","layer":"` + layer + `"`
+			if kind == "choice" || kind == "multi_choice" {
+				body += `,"list":"` + list.Key + `"`
+			}
+			var f struct{ Key string }
+			s.call("POST", "/api/admin/fields", body+`}`, &f)
+			keys[kind] = f.Key
+		}
+		before := s.card("d02")
+		if layer == "record" {
+			var parts []string
+			for _, kind := range kinds {
+				parts = append(parts, `"`+keys[kind]+`":`+blank[kind])
+			}
+			name, _ := json.Marshal(before.Contact.Fields["name"])
+			s.call("POST", "/api/people/d02/edit", `{"fields":{"name":`+string(name)+`,`+strings.Join(parts, ",")+`}}`, nil)
+		} else {
+			for _, kind := range kinds {
+				s.call("POST", "/api/people/d02/mine", `{"field":"`+keys[kind]+`","value":`+blank[kind]+`}`, nil)
+			}
+		}
+		after := s.card("d02")
+		for _, kind := range kinds {
+			if v, ok := after.Contact.Fields[keys[kind]]; ok {
+				t.Errorf("%s %s: a blank was kept as %v", layer, kind, v)
+			}
+		}
+		// Saving the edit form marks a person as edited, as it does on the page. A mark does not.
+		if layer == "mine" && after.Contact.Edited != before.Contact.Edited {
+			t.Errorf("blank marks changed 'edited' from %v to %v", before.Contact.Edited, after.Contact.Edited)
+		}
+		var adm struct{ Usage core.Usage }
+		s.call("GET", "/api/admin", "", &adm)
+		for _, kind := range kinds {
+			if n := adm.Usage.Fields[keys[kind]]; n != 0 {
+				t.Errorf("%s %s: %d people are counted as holding a blank", layer, kind, n)
+			}
+			s.call("DELETE", "/api/admin/fields/"+keys[kind], "", nil)
+		}
+	}
+	// Set, then cleared: the value goes, and the field can be deleted again.
+	var f struct{ Key string }
+	s.call("POST", "/api/admin/fields", `{"label":"Lucky number","type":"number","layer":"mine"}`, &f)
+	s.call("POST", "/api/people/d02/mine", `{"field":"`+f.Key+`","value":0}`, nil)
+	if v := s.card("d02").Contact.Fields[f.Key]; v != float64(0) {
+		t.Errorf("a number of 0 came back as %v", v)
+	}
+	s.call("POST", "/api/people/d02/mine", `{"field":"`+f.Key+`","value":null}`, nil)
+	if v, ok := s.card("d02").Contact.Fields[f.Key]; ok {
+		t.Errorf("a cleared number is still %v", v)
+	}
+	s.call("DELETE", "/api/admin/fields/"+f.Key, "", nil)
+}
+
+// Order is changed by sending a place in the list, and rolly's fixed places are refused.
+func TestMovingThingsInTheSetUpScreens(t *testing.T) {
+	s := newSite(t)
+	type adm struct {
+		Meta struct {
+			Vocabs map[string]struct {
+				Options []struct {
+					Key  string
+					Rank int
+				}
+			}
+			Fields []struct {
+				Key  string
+				Rank int
+			}
+			Views []struct {
+				Key  string
+				Rank int
+			}
+		}
+	}
+	first := func(a adm, list string) string {
+		best, key := 1<<30, ""
+		for _, o := range a.Meta.Vocabs[list].Options {
+			if o.Rank < best {
+				best, key = o.Rank, o.Key
+			}
+		}
+		return key
+	}
+	s.call("POST", "/api/admin/lists/channel/choices/email", `{"position":1}`, nil)
+	var a adm
+	s.call("GET", "/api/admin", "", &a)
+	if first(a, "channel") != "email" {
+		t.Errorf("the first channel is %q, want email", first(a, "channel"))
+	}
+	unrated := first(a, "closeness")
+	if res := s.send(s.in, "POST", "/api/admin/lists/closeness/choices/"+unrated, `{"position":3}`, nil); res.StatusCode != http.StatusBadRequest {
+		t.Errorf("moving 'not rated' down: %d, want 400", res.StatusCode)
+	}
+	if res := s.send(s.in, "POST", "/api/admin/lists/closeness/choices/warm", `{"position":1}`, nil); res.StatusCode != http.StatusBadRequest {
+		t.Errorf("moving a level above 'not rated': %d, want 400", res.StatusCode)
+	}
+	if res := s.send(s.in, "POST", "/api/admin/lists/evidence_level/choices/active", `{"position":1}`, nil); res.StatusCode != http.StatusBadRequest {
+		t.Errorf("reordering the evidence levels: %d, want 400", res.StatusCode)
+	}
+	if res := s.send(s.in, "POST", "/api/admin/fields/note", `{"position":1}`, nil); res.StatusCode != http.StatusBadRequest {
+		t.Errorf("moving one of rolly's own fields: %d, want 400", res.StatusCode)
+	}
+	var one, two struct{ Key string }
+	s.call("POST", "/api/admin/fields", `{"label":"One","type":"text","layer":"mine"}`, &one)
+	s.call("POST", "/api/admin/fields", `{"label":"Two","type":"text","layer":"mine"}`, &two)
+	s.call("POST", "/api/admin/fields/"+two.Key, `{"position":1}`, nil)
+	s.call("POST", "/api/admin/views/hidden", `{"position":1}`, nil)
+	a = adm{}
+	s.call("GET", "/api/admin", "", &a)
+	rank := map[string]int{}
+	for _, f := range a.Meta.Fields {
+		rank[f.Key] = f.Rank
+	}
+	if rank[two.Key] >= rank[one.Key] {
+		t.Errorf("the second field was not moved above the first: %d, %d", rank[two.Key], rank[one.Key])
+	}
+	for _, v := range a.Meta.Views {
+		if (v.Key == "hidden") != (v.Rank == 1) && (v.Key == "hidden" || v.Rank == 1) {
+			t.Errorf("the view %q has place %d", v.Key, v.Rank)
+		}
+	}
+	// A rename to a name already taken is refused.
+	if res := s.send(s.in, "POST", "/api/admin/fields/"+two.Key, `{"label":"one"}`, nil); res.StatusCode != http.StatusBadRequest {
+		t.Errorf("renaming a field to a taken name: %d, want 400", res.StatusCode)
+	}
+	if res := s.send(s.in, "POST", "/api/admin/lists/channel/choices/email", `{"label":"Slack"}`, nil); res.StatusCode != http.StatusBadRequest {
+		t.Errorf("renaming a choice to a taken name: %d, want 400", res.StatusCode)
+	}
 }

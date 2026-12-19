@@ -210,14 +210,21 @@ filters and the export with no code change.
   upgraded to format 2, the list comparison against the page's own answers was run again: every
   view, sort, chip, search, row and counter matched. The card, invite and Excel comparison gave the
   same result as the build from step 4 on the same copy (the known wording differences listed under
-  step 4, and nothing else).
+  step 4, and nothing else). A list and a field were then added and removed on that copy through
+  the set-up screens' API; each change took under 25 thousandths of a second with about 4,800
+  people, and the list comparison matched again afterwards.
+- **Blank fields save cleanly.** Once the owner has fields of their own, the edit form sends every
+  one on each save. A test makes one field of each of the ten kinds, saves a person with all of
+  them blank, and checks that nothing blank shows on the card or counts as "in use".
 - **Decided while building, and written into [ADR-006](../adr/ADR-006-layers-metadata-journal.md):**
   every field can be used in a view (no separate switch); rolly's own fields can be renamed but not
   moved or hidden; a field's kind is fixed once made; keys of the owner's own pieces start with `x_`.
 - **Checked less than fully, said plainly:**
-  - In the browser, add, rename-refusal, the view builder, a token and the phone-width layout were
-    clicked through. Reordering, switching off, deleting and reading a set-up file were checked by
-    automated tests, not by clicking.
+  - Clicked through in the browser: adding a list, two choices and two fields, a refused second
+    choice with the same name, the view builder, making a token, filling the new fields in on a
+    card, the new view in the filter menu, and the phone-width layout.
+  - Checked by automated tests and not by clicking: renaming and its refusals, reordering,
+    switching off, deleting, saving settings, and saving and reading the set-up file.
   - The token's Copy button was not proven in the checking browser, for the same reason as "Copy
     invite" in step 4. The box selects the secret so it can be copied by hand.
   - The set-up screens have not been opened on the owner's real folder by anyone.
