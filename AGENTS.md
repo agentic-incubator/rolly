@@ -5,8 +5,9 @@ relationship history in one local folder, shows them in a browser, and lets AI a
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
 **Where things stand:** build step 5 of 10 was approved by the owner on 2026-12-19. Step 6 (the
-local door for agents) is built and passes its protocol tests, but is not finished: no real agent has
-been run against it yet, and the owner has not approved it. Step 4 is built and every line of its
+local door for agents) is built, passes its protocol tests and was run with two real agents (Claude
+Code and Codex) on made-up people on 2026-12-19. The owner has not approved it yet, so step 7 has not
+started. Step 4 is built and every line of its
 checklist is ticked: the owner tested the last one, "Copy invite", on 2026-12-19. The database, the
 metadata, the rulebook, the importers, backups, a small command line, the rolodex screens
 (`rolly serve`), the set-up screens (`/admin`) and the door for agents (`rolly mcp`, and `/mcp` on

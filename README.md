@@ -12,7 +12,7 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 > [!NOTE]
 > **Early days.** The rolodex opens in your browser: the list, the card, filters, merging, imports
 > and the Excel file. The set-up screens are built too: your own fields, lists and views. Agents on
-> this computer can connect, though no real agent has been tried with it yet. The
+> this computer can connect: Claude Code and Codex have been tried, the others not yet. The
 > [build plan](docs/plans/build-plan.md) says what comes next.
 
 ## What it will do
@@ -125,11 +125,14 @@ with where the program is, such as `/Users/you/rolly/rolly`. (Until rolly has an
 puts it where your computer looks for programs, so the full path is needed.)
 
 > [!NOTE]
-> **Not yet run against a real agent.** Each set of lines below was checked against that agent's own
-> help or documentation on 2026-12-19, and the source is named. None has been tried with rolly yet.
-> This note will change agent by agent as each one is tested.
+> **What has been tried, and what has not.** On 2026-12-19 two real agents each looked a made-up
+> person up and logged an interaction: Claude Code 2.1.353 starting rolly itself, and Codex 0.177.1
+> by address. Each was handed the same settings the commands below write, through a throwaway file,
+> so the commands themselves come from each agent's own help. Claude Code by address, Codex starting
+> rolly itself, and every other agent here have not been tried: their lines come from that agent's
+> help or documentation, read the same day, and the source is named.
 
-**Claude Code** (from `claude mcp add --help`, version 2.1.353)
+**Claude Code** (tried, starting rolly itself; lines from `claude mcp add --help`, version 2.1.353)
 
 ```bash
 claude mcp add rolly -e ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
@@ -143,7 +146,7 @@ claude mcp add --transport http rolly http://127.0.0.1:7655/mcp --header "Author
 
 Check it with `claude mcp list`.
 
-**Codex** (from `codex mcp add --help`, version 0.177.1)
+**Codex** (tried, by address; lines from `codex mcp add --help`, version 0.177.1)
 
 ```bash
 codex mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
@@ -158,7 +161,7 @@ codex mcp add rolly --url http://127.0.0.1:7655/mcp --bearer-token-env-var ROLLY
 
 Check it with `codex mcp list`.
 
-**OpenCode** (from [its MCP page](https://opencode.ai/docs/mcp-servers/); `opencode mcp add --help`
+**OpenCode** (not tried; from [its MCP page](https://opencode.ai/docs/mcp-servers/); `opencode mcp add --help`
 in version 1.19.6 lists the same `--env`, `--url` and `--header` options)
 
 ```bash
@@ -167,7 +170,7 @@ opencode mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mc
 
 Check it with `opencode mcp list`.
 
-**The Claude desktop app** (from the
+**The Claude desktop app** (not tried; from the
 [guide to local servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
 Open Settings, then Developer, then **Edit Config**, and add rolly to the file it opens
 (`claude_desktop_config.json`). Then quit the app fully and open it again.
@@ -184,11 +187,11 @@ Open Settings, then Developer, then **Edit Config**, and add rolly to the file i
 }
 ```
 
-**Antigravity** (from [its MCP page](https://antigravity.google/docs/mcp)). The same lines as the
+**Antigravity** (not tried; from [its MCP page](https://antigravity.google/docs/mcp)). The same lines as the
 Claude desktop app, in the file `~/.gemini/config/mcp_config.json`. In the editor: the **…** menu
 at the top of the agent panel, then **MCP Servers**, **Manage MCP Servers**, **View raw config**.
 
-**Hermes** (from [its MCP page](https://hermesagent.com/docs/user-guide/features/mcp)). Add this to
+**Hermes** (not tried; from [its MCP page](https://hermesagent.com/docs/user-guide/features/mcp)). Add this to
 `~/.hermes/config.yaml`, then check it with `hermes mcp test rolly`.
 
 ```yaml

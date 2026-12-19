@@ -17,7 +17,7 @@ Standing rules for every step:
 | 3 | Bring the owner's data over | Done |
 | 4 | Web app | Built, every checklist line ticked (the owner tested the last one on 2026-12-19) |
 | 5 | Admin screens | Done (approved 2026-12-19) |
-| 6 | Local MCP | Built. Waiting on a run with two real agents, and the owner's yes |
+| 6 | Local MCP | Built, and run with two real agents on 2026-12-19. Waiting on the owner's yes |
 | 7 | Insights and vectors | Waiting |
 | 8 | Remote door | Waiting |
 | 9 | Packaging and releases | Waiting |
@@ -255,9 +255,8 @@ filters and the export with no code change.
 **Done means:** a protocol test suite passes, and at least two different local agents have looked
 someone up and logged an interaction on made-up data.
 
-**How it went:** built, and the first half of "done means" is met. The second half is not: no real
-agent has been run against rolly yet, because that uses the owner's own accounts and waits for their
-go-ahead.
+**How it went:** built, and both halves of "done means" were met on made-up people. The owner has
+not yet approved the step.
 
 - **Built.** `rolly mcp`, the `/mcp` address on `rolly serve`, fifteen tools (seven that read, eight
   that change), the list of what agents changed with undo, and set-up lines for six agents in the
@@ -269,8 +268,21 @@ go-ahead.
   tablet or desktop width.
 - **Decided by the owner (2026-12-19).** Agents may correct or remove a history entry, set channels,
   and undo their own changes (ADR-003).
-- **Not done.** No run with a real agent. The set-up lines come from each agent's own help or
-  documentation, read on 2026-12-19, and are marked as untested.
+- **Run with two real agents (2026-12-19, with the owner's go-ahead).** Each looked a made-up
+  person up and logged an interaction, in a practice folder, with a token of its own and throwaway
+  settings. rolly's own list of what agents changed showed both entries under the right token.
+
+  | Agent | Way in | What it did | Protocol it asked for |
+  |---|---|---|---|
+  | Claude Code 2.1.353 | Started `rolly mcp` itself | Found the person, then logged a video call | Not recorded |
+  | Codex 0.177.1 | Called `/mcp` on a scratch `rolly serve` | Found the person, then logged a meeting in person | 2025-06-18 |
+
+  Both tokens were revoked afterwards, and a revoked one was then refused at the address ("401").
+- **Not tried.** Claude Code by address, Codex starting rolly itself, and the other four agents
+  (OpenCode, the Claude desktop app, Antigravity, Hermes). Their set-up lines come from each agent's
+  own help or documentation, read on 2026-12-19, and the README says so beside each. No real agent
+  has yet asked for the newest protocol revision (2026-07-28): that path is covered by the tests
+  only.
 - **Left for step 7.** The `insights` and `similar_contacts` tools.
 
 Five choices were made while building. They are the builder's, not the owner's, and any of them can
