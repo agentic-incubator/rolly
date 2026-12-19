@@ -60,7 +60,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/web` | The browser screens (built into the program) and the small API they call |
 | `internal/demo` | A practice rolodex of made-up people, for trying rolly and for tests |
 | `internal/mcp` | The MCP server and its tools |
-| `internal/auth` | Access tokens, their scopes, and the browser session |
+| `internal/auth` | The sign-in code and the browser session. (Access tokens and their scopes live in `internal/core`, so the rulebook decides what a token may do.) |
 | `internal/insight` | The pattern reports, in SQL |
 | `internal/vector` | Meaning-based search behind one interface, with a built-in engine and a RuVector engine |
 | `internal/remote` | The opt-in remote door and its sign-in flow |
@@ -315,6 +315,9 @@ erDiagram
     text layer
     text vocab_key FK
     text agent_access
+    int on_card
+    int exported
+    int active
   }
   VOCAB {
     text key PK
@@ -332,13 +335,16 @@ erDiagram
     text name
     text hash
     text scope
-    int remote
+    int created_at
+    int last_used_at
+    int revoked_at
   }
   VIEW_DEF {
     text key PK
     text label
     json filter
     text sort
+    int active
   }
 ```
 
@@ -355,6 +361,33 @@ The lists and fields that were fixed in the old page become things you edit in a
 | **Lists** | Closeness levels, interaction types, outreach statuses, channels, sources | Chips and dropdowns, validation, pattern reports |
 | **Views** | "Warm or closer", "No email yet", "Ready to invite" | The filter menu, the `run_view` agent tool |
 | **Settings** | Your name, the page title, the invite wording | Screen text and templates |
+
+You reach all of this from **Set-up…** on the rolodex. The browser draws the screens; the rules
+live in the program, which tells the browser what each list allows.
+
+```mermaid
+flowchart LR
+  you["You, in the set-up screens"] --> check["rolly checks the change<br/>(in use? a job only one can hold?)"]
+  check -->|allowed| save["Saved whole, and noted in the journal"]
+  check -->|not allowed| why["Refused, with the reason in plain words"]
+  save --> card["Cards and the edit form"]
+  save --> menu["The filter menu"]
+  save --> excel["The Excel file"]
+```
+
+- **What you make is marked as yours.** Its key starts with `x_`, so a later rolly can add pieces of
+  its own without clashing with yours.
+- **In use means switch off, not delete.** A choice or field someone already has stays on them and
+  is no longer offered. Counts of who uses what are shown beside each one.
+- **A view is one to eight conditions, all of which must hold.** Each compares a field (is, contains,
+  before, after, at least, at most, has a value, is empty, by the kind of field) or uses one of
+  rolly's ready-made tests, such as "ready for the newsletter invite".
+- **The set-up file** carries lists, fields, views and settings between rolodexes. It holds no
+  people and no tokens. Reading one only adds and updates, after a backup.
+- **Tokens** are stored only as a fingerprint (a SHA-256 hash). The secret is shown once, when the
+  token is made. A revoked token is kept, marked, so the history still says who did what.
+- **Upgrades copy first.** When a newer rolly changes the database's shape, it saves a copy in
+  `backups/` before it starts and refuses to go on if it cannot.
 
 Each list choice carries its **meaning**, not just a label. A closeness level has a rank. A status can
 block newsletter invites. An interaction type can name the channel it implies. The code asks "does

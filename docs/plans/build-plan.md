@@ -56,12 +56,13 @@ unmerge, and re-import without losing edits.
   come with the web app (step 4).
 - **Putting a backup back takes two steps by hand:** unzip it into an empty folder, then run
   `rolly init --data-dir <that folder>`. A test does exactly this. A one-step `rolly restore` command
-  can come with the admin screens (step 5).
+  was pencilled in for step 5 and did not come with it; it now waits for packaging (step 9).
 - **The file of page-rule examples cannot be remade from the repo.** It was made by running the
   page's own code, which is private, on made-up input. The script that did it is kept out of the
   repo for that reason.
 - **Removed photos stay on disk** so a removal can be undone. Clearing out photo files nothing points
-  at comes with the admin screens (step 5).
+  at was pencilled in for step 5 and did not come with it. It deletes files, so it waits for the
+  owner to ask for it.
 - **macOS and Linux only so far.** Windows has not been built or tested.
 - **The pre-commit check is not switched on.** `.githooks/pre-commit` refuses a commit that would add
   data files. Turning it on changes this clone's git settings (`git config core.hooksPath .githooks`),
@@ -178,6 +179,55 @@ still open, and it is named below.
 
 **Done means:** a new field and a new choice, added in the admin screen, show up in the card, the
 filters and the export with no code change.
+
+**How it went:** built, and "done means" was met on made-up people. It waits for the owner's read.
+
+- **What was built.** A **Set-up…** link on the rolodex opens six sections: Fields, Lists, Views,
+  Settings, Agents (tokens) and Set-up file. The rules sit in the core (`internal/core/manage.go`),
+  so the browser only draws what the program says is allowed.
+- **The "done means" check, in a real browser on made-up people.** A new list ("Tier") with two
+  choices, a new field that picks from it, and a new date field ("Birthday") were added in the
+  set-up screens. Both fields then showed on a person's card and could be filled in; a new view
+  ("Tier is Gold") listed exactly that one person; an automated test reads the two new columns and
+  their values back out of the Excel file. No code was changed between adding and seeing.
+- **Guard rails, each with a test.** A choice or field in use cannot be deleted, only switched off,
+  and the person keeps it. A second choice or field with the same name is refused. A field's kind
+  cannot be changed. rolly's own lists, fields and views cannot be deleted. A job only one choice
+  can hold is moved, not dropped. "Not rated" stays first. Only the owner can do any of it: a test
+  tries nineteen set-up changes as an agent and all are refused.
+- **Tokens.** Make one with a name and a scope (look up, or look up and make everyday changes), see
+  the secret once, revoke it. rolly stores only a hash. **No door accepts a token yet**: a test
+  sends one to every set-up route and to the rolodex's own routes and gets "not signed in" each
+  time. The door is step 6.
+- **The set-up file.** Saved from one practice rolodex and read into another by a test: the list,
+  the choice, the field and a setting came across, a backup was saved first, and no person was in
+  the file. Reading a file never deletes and never changes the order of things.
+- **Upgrades are safer.** This step changes the database's shape for the first time (format 2).
+  rolly now saves a copy of the database in `backups/` before any upgrade, says where it is, and
+  refuses to upgrade if the copy fails. Two tests cover it. **The owner's own database upgrades the
+  first time a build from this step opens it**, and `rolly doctor` counts as opening it.
+- **Nothing in the rolodex changed for existing data.** On a practice copy of the owner's data,
+  upgraded to format 2, the list comparison against the page's own answers was run again: every
+  view, sort, chip, search, row and counter matched. The card, invite and Excel comparison gave the
+  same result as the build from step 4 on the same copy (the known wording differences listed under
+  step 4, and nothing else).
+- **Decided while building, and written into [ADR-006](../adr/ADR-006-layers-metadata-journal.md):**
+  every field can be used in a view (no separate switch); rolly's own fields can be renamed but not
+  moved or hidden; a field's kind is fixed once made; keys of the owner's own pieces start with `x_`.
+- **Checked less than fully, said plainly:**
+  - In the browser, add, rename-refusal, the view builder, a token and the phone-width layout were
+    clicked through. Reordering, switching off, deleting and reading a set-up file were checked by
+    automated tests, not by clicking.
+  - The token's Copy button was not proven in the checking browser, for the same reason as "Copy
+    invite" in step 4. The box selects the secret so it can be copied by hand.
+  - The set-up screens have not been opened on the owner's real folder by anyone.
+- **Left out, on purpose:**
+  - A view's own sort order is stored but not used yet; the list's sort menu decides.
+  - Changes to the set-up are journalled but cannot be undone from the journal. Renames are undone
+    by renaming back; a set-up file is undone from the backup it saves.
+  - `rolly restore` and clearing out unused photo files, both pencilled in for this step, did not
+    come with it (see step 2's notes).
+  - The page showing what agents changed belongs with the agents' door (step 6).
 
 ## Step 6: Local MCP
 

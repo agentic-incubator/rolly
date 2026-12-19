@@ -4,11 +4,11 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 4 of 10 is built and waiting for the owner's read, with one
-checklist line still open (see `docs/plans/build-plan.md`). The database,
-the metadata, the rulebook, the importers, backups, a small command line and the rolodex screens
-(`rolly serve`) are built, and the owner's real data lives in `.rolly/` on their computer (never in
-git). No admin screens and no MCP server yet.
+**Where things stand:** build steps 4 and 5 of 10 are built and waiting for the owner's read. Step 4
+has one checklist line still open (see `docs/plans/build-plan.md`). The database, the metadata, the
+rulebook, the importers, backups, a small command line, the rolodex screens (`rolly serve`) and the
+set-up screens (`/admin`) are built, and the owner's real data lives in `.rolly/` on their computer
+(never in git). No MCP server yet: the owner can make access tokens, and nothing accepts one.
 `docs/plans/build-plan.md` says what is built in which order, and `docs/adr/` says why. Read both
 before changing anything.
 
@@ -43,6 +43,14 @@ before changing anything.
 - Screens, filters, export columns and MCP tools are generated from the metadata (ADR-006). Logic reads
   a choice's meaning (its rank or flags), never its label.
 - Tests never touch the network or the real data folder. Use `t.TempDir()` and `httptest`.
+- A change to the database's shape is a new numbered file in `internal/store/migrations/`. rolly
+  copies the database into `backups/` before it upgrades it, and stops if it cannot. Opening a
+  database with a newer build upgrades it, `rolly doctor` included. So run a build you are still
+  working on with `--data-dir` and `ROLLY_CONFIG` pointing at a scratch folder, never at `.rolly/`.
+- Changes to lists, fields, views and settings go through `internal/core/manage.go`. Each one is
+  checked, written whole and journalled. Keys of things the owner made start with `x_`.
+- A token's secret is shown once and stored only as a hash. Like the sign-in code, never print one
+  into a log, a doc or a chat.
 - To look at the screens, use made-up people: `rolly demo <new folder>`, then
   `rolly serve --data-dir <that folder>`. Never point a browser check at `.rolly/`.
 - The screens have no inline scripts or styles and build the page without `innerHTML`; a test
@@ -62,19 +70,19 @@ before changing anything.
 | `cmd/rolly/` | The commands. `main.go` starts one; each command has a file of its own |
 | `internal/datadir/` | Finds the data folder, the settings file, and what git thinks of the folder |
 | `internal/store/` | The SQLite database and its numbered upgrades (`migrations/`) |
-| `internal/meta/` | Lists, fields, views and settings, and the starter set |
-| `internal/core/` | The rulebook: layers, changes, the journal, undo, merge, search, imports |
+| `internal/meta/` | Lists, fields, views and settings, and the starter set. `rules.go` says what the owner may change in each list, the kinds of field, and how a view's conditions are written |
+| `internal/core/` | The rulebook: layers, changes, the journal, undo, merge, search, imports. `manage.go` changes the set-up, `tokens.go` holds access tokens, `metafile.go` reads and writes the set-up file |
 | `internal/pagerules/` | The rolodex page's text rules, carried over exactly and checked against `testdata/page_golden.json` |
 | `internal/pagedata/` | Reads a folder holding a copy of the page's data |
 | `internal/backup/` | Saves the database and photos into one file |
 | `internal/intake/` | Runs an import safely: a backup first, then the import, then a kept copy of the file |
 | `internal/export/` | Writes the Excel file, with the standard library only |
 | `internal/auth/` | The sign-in code and the browser sessions |
-| `internal/web/` | The rolodex screens (`static/`) and the small API they call. Every request is checked: this computer's address, rolly's own page, a signed-in session |
+| `internal/web/` | The rolodex screens and the set-up screens (`static/`), and the small API they call (`web.go`, `admin.go`). Every request is checked: this computer's address, rolly's own page, a signed-in session |
 | `internal/web/FONTS.md` | Where each built-in font file came from, and its licence. Ask before adding or replacing a font |
 | `internal/demo/` | A practice rolodex of made-up people, for `rolly demo`, tests and screenshots |
 | `internal/repocheck/` | One test: git tracks no personal data |
-| `.githooks/pre-commit` | Refuses a commit that adds data files. Each clone turns it on: `git config core.hooksPath .githooks` |
+| `.githooks/pre-commit` | Refuses a commit that adds data files, a backup, a set-up file or a copy made before an upgrade. Each clone turns it on: `git config core.hooksPath .githooks` |
 | `.github/workflows/ci.yml` | The checks CI runs: tidy, vet, lint, tests, builds |
 | `mise.toml` | The Go and linter versions this repo is built with |
 | `docs/adr/` | Decision records |

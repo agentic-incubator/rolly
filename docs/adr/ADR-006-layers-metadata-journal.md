@@ -62,9 +62,9 @@ report.
 The shape of the data is itself data, kept in the database and edited in an admin screen.
 
 - **Fields.** Name, type (text, long text, number, date, yes/no, link, email, single choice, multiple
-  choice), which layer it belongs to, where it shows, whether it can be searched and filtered, whether
-  it is exported, and whether agents may see or change it. Built-in fields can be relabelled and
-  reordered but not deleted.
+  choice), which layer it belongs to, whether it shows on the card, whether search looks in it,
+  whether it is exported, and whether agents may see or change it. Built-in fields can be relabelled
+  but not moved, switched off or deleted.
 - **Lists.** Each choice has a stable key, a label, an order and an on/off switch, plus *what it
   means*: a closeness level has a rank and a "counts as warm" flag; a status can "block newsletter
   invites"; an interaction type can name the channel it implies; a source can be "core" (shown as a
@@ -74,6 +74,24 @@ The shape of the data is itself data, kept in the database and edited in an admi
 
 Logic reads the meaning, never the label. Screens, filters, sort options, export columns and the MCP
 tools are all generated from the same definitions, so a new field shows up everywhere at once.
+
+**As built in step 5 (2026-12-18).** Four things were settled while building the set-up screens,
+and they narrow the text above:
+
+- *Every field can be used in a view.* There is no separate "can be filtered" switch. One fewer
+  switch to explain, and no field is ever stuck outside a view.
+- *Built-in fields are rename-only* (plus what agents may do with them). The card places them by
+  hand to match the page, and the rest of rolly counts on them, so moving or hiding them would break
+  the match. The owner's own fields can be moved, hidden, switched off and, while empty, deleted.
+- *A field's kind, layer and list are fixed once it is made,* because what people already hold
+  depends on them. To change one, make a new field.
+- *Keys of things the owner makes start with `x_`,* so a later rolly can add built-in pieces without
+  ever colliding with the owner's.
+
+A choice or a field in use is switched off, never deleted. A person keeps a switched-off choice they
+already hold. A job only one choice can hold (the default, "invited") is moved to another choice,
+never dropped. Every change to the set-up is journalled; unlike changes to people, it is not undone
+from the journal, so reading a set-up file saves a backup first.
 
 rolly ships a starter set that matches the page's lists. The owner's real program names are data they
 import, not part of the code.

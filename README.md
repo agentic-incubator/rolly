@@ -10,9 +10,9 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 [sully](https://github.com/agentic-incubator/sully) sorts mail, and rolly remembers people.
 
 > [!NOTE]
-> **Early days.** The rolodex now opens in your browser: the list, the card, filters, merging, imports
-> and the Excel file. The admin screens and the door for agents are not built yet. The
-> [build plan](docs/plans/build-plan.md) says what comes next.
+> **Early days.** The rolodex opens in your browser: the list, the card, filters, merging, imports
+> and the Excel file. The set-up screens are built too: your own fields, lists and views. The door
+> for agents is not built yet. The [build plan](docs/plans/build-plan.md) says what comes next.
 
 ## What it will do
 
@@ -66,6 +66,27 @@ To try it without your own data:
 
 Open the link `rolly serve` prints. It signs that browser in and stops working when rolly stops. To
 stop rolly, press Ctrl+C in the terminal.
+
+### Shaping it to fit you
+
+Click **Set-up…** on the rolodex (or open `/admin`) to change what rolly keeps and shows. Nothing
+here needs code.
+
+| Section | What you can do |
+|---|---|
+| **Fields** | Add your own: a birthday, a tier, a "met at". Pick the kind (text, date, number, yes or no, a choice from a list, links and more) and whether it is your own mark or a fact about the person. A new field shows on every card, can be used in a view, and gets a column in the Excel file. |
+| **Lists** | Rename, reorder, add and switch off the choices in each list, and say what a choice means (for example, which closeness levels count as warm). Make lists of your own for your fields. |
+| **Views** | Save a filter under a name, built from up to eight conditions. It joins the rolodex's filter menu. |
+| **Settings** | The title, your name, the newsletter name and link, the invite wording, the page size. |
+| **Agents** | Make an access token for each AI agent and revoke it later. The secret is shown once. Nothing accepts tokens yet; that door is the next build step. |
+| **Set-up file** | Save your lists, fields, views and settings to one file (no people in it), or read one in. Reading only adds and updates, and a backup is saved first. |
+
+rolly guards what it cannot safely undo. A choice or a field that someone already uses can be
+switched off but not deleted: it stays on the people who have it and is no longer offered. The
+pieces that came with rolly can be renamed but not removed.
+
+When a newer rolly needs to change the database's shape, it first saves a copy of the database in
+your `backups` folder, tells you where, and stops if it cannot make the copy.
 
 Every import saves a backup first, and can be run again without losing your notes or edits. To put a
 backup back, unzip it into an empty folder and run `rolly init --data-dir <that folder>`. To keep
