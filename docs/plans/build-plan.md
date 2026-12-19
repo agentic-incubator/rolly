@@ -17,7 +17,7 @@ Standing rules for every step:
 | 3 | Bring the owner's data over | Done |
 | 4 | Web app | Built, every checklist line ticked (the owner tested the last one on 2026-12-19) |
 | 5 | Admin screens | Done (approved 2026-12-19) |
-| 6 | Local MCP | Next |
+| 6 | Local MCP | Built. Waiting on a run with two real agents, and the owner's yes |
 | 7 | Insights and vectors | Waiting |
 | 8 | Remote door | Waiting |
 | 9 | Packaging and releases | Waiting |
@@ -254,6 +254,41 @@ filters and the export with no code change.
 
 **Done means:** a protocol test suite passes, and at least two different local agents have looked
 someone up and logged an interaction on made-up data.
+
+**How it went:** built, and the first half of "done means" is met. The second half is not: no real
+agent has been run against rolly yet, because that uses the owner's own accounts and waits for their
+go-ahead.
+
+- **Built.** `rolly mcp`, the `/mcp` address on `rolly serve`, fifteen tools (seven that read, eight
+  that change), the list of what agents changed with undo, and set-up lines for six agents in the
+  README.
+- **Tested.** The protocol suite covers both ways in and both generations of the protocol: the
+  header checks, the status and error codes, tokens (missing, wrong, read-only, revoked in the
+  middle), field access, the caps, the wrapping, and what the log may hold. A browser check on
+  made-up people showed the new list and its Undo working, with no sideways scrolling at phone,
+  tablet or desktop width.
+- **Decided by the owner (2026-12-19).** Agents may correct or remove a history entry, set channels,
+  and undo their own changes (ADR-003).
+- **Not done.** No run with a real agent. The set-up lines come from each agent's own help or
+  documentation, read on 2026-12-19, and are marked as untested.
+- **Left for step 7.** The `insights` and `similar_contacts` tools.
+
+Five choices were made while building. They are the builder's, not the owner's, and any of them can
+be changed:
+
+1. **`rolly mcp` needs a token too.** An agent that starts rolly itself could have been trusted
+   without one. Asking for one means every change carries a token's name, a read-only agent stays
+   read-only, and revoking works the same through both ways in.
+2. **A read-only token is not shown the tools that change things,** so the agent does not try them.
+3. **Answers are wrapped text only.** The protocol also allows a second, structured copy of each
+   answer. rolly leaves it out, because that copy would carry other people's text with no marking.
+4. **`update_contact` corrects a person's details and nothing else.** Notes go through `add_note`
+   (which adds, never replaces) and closeness, status and channels through `set_relationship`.
+   Agents cannot change sources, photos or who is hidden.
+5. **The address answers ordinary errors with "200".** The specification says which status goes
+   with a wrong header, a wrong version and an unknown method, and rolly follows it. For other
+   errors it is silent, so rolly sends the error inside a normal reply. This and two smaller gaps
+   are marked in the code.
 
 ## Step 7: Insights and vectors
 

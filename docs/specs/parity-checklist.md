@@ -206,5 +206,6 @@ These are not parity items. They are listed so the whole surface is in one place
 
 - [x] Set-up screens for fields, lists, views and settings, and the set-up file (step 5) (B, T)
 - [x] Access tokens: make one, see its secret once, revoke it (step 5) (B, T)
-- [ ] A door that accepts a token, and a page showing what agents changed, with undo (step 6)
+- [x] A door that accepts a token, and a page showing what agents changed, with undo (step 6) (B, T)
+- [ ] Two real agents have looked someone up and logged an interaction on made-up people (step 6)
 - [ ] Pattern reports and meaning-based search (step 7)

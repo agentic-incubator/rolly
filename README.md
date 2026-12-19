@@ -11,8 +11,9 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 
 > [!NOTE]
 > **Early days.** The rolodex opens in your browser: the list, the card, filters, merging, imports
-> and the Excel file. The set-up screens are built too: your own fields, lists and views. The door
-> for agents is not built yet. The [build plan](docs/plans/build-plan.md) says what comes next.
+> and the Excel file. The set-up screens are built too: your own fields, lists and views. Agents on
+> this computer can connect, though no real agent has been tried with it yet. The
+> [build plan](docs/plans/build-plan.md) says what comes next.
 
 ## What it will do
 
@@ -41,6 +42,7 @@ go build -o rolly ./cmd/rolly
 | Command | What it does |
 |---|---|
 | `rolly serve` | Opens your rolodex in a browser, on this computer only. It prints a link that signs you in. Add `--port <number>` to use another port. |
+| `rolly mcp` | Lets an AI agent on this computer use your rolodex. The agent starts this itself; see [Connecting an AI agent](#connecting-an-ai-agent). |
 | `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
 | `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
 | `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
@@ -78,7 +80,7 @@ and shows. Nothing here needs code.
 | **Fields** | Add your own: a birthday, a tier, a "met at". Pick the kind (text, date, number, yes or no, a choice from a list, links and more) and whether it is your own mark or a fact about the person. A new field shows on every card, can be used in a view, and gets a column in the Excel file. |
 | **Lists** | Rename, reorder, add and switch off the choices in each list, and say what a choice means (for example, which closeness levels count as warm). Make lists of your own for your fields. |
 | **Views** | Save a filter under a name, built from up to eight conditions. It joins the rolodex's filter menu. |
-| **Agents** | Make an access token for each AI agent and revoke it later. The secret is shown once. Nothing accepts tokens yet; that door is the next build step. |
+| **Agents** | Make an access token for each AI agent and revoke it later. The secret is shown once. See every change an agent made, and undo any of them. |
 | **Export / import settings** | Export your settings, lists, fields and views to one file (no people in it), or import one by dropping it on the page. Importing only adds and updates, and a backup is saved first. |
 
 rolly guards what it cannot safely undo. A choice or a field that someone already uses can be
@@ -91,6 +93,126 @@ your `backups` folder, tells you where, and stops if it cannot make the copy.
 Every import saves a backup first, and can be run again without losing your notes or edits. To put a
 backup back, unzip it into an empty folder and run `rolly init --data-dir <that folder>`. To keep
 your data somewhere else, say where when you set up: `rolly init --data-dir ~/rolodex`.
+
+## Connecting an AI agent
+
+An agent is an AI helper, such as Claude Code or Codex. Once connected, it can look someone up in your
+rolodex ("what do I know about Ada Example?") or log what happened ("I had a call with Ada today").
+rolly speaks MCP, the common way agents plug into tools.
+
+This works for agents that run **on this computer**. Agents that run on the web (ChatGPT, Claude on
+the web, Grok) cannot reach your computer. They need the remote door, which is a later build step.
+
+**The four steps**
+
+1. **Make a token.** Start `rolly serve`, click the lock in the top right corner, open **Agents**,
+   and make one token for each agent. Choose "Look people up" unless the agent should also make
+   changes. Copy the secret: rolly shows it once.
+2. **Tell the agent how to reach rolly.** Use the lines for your agent below.
+3. **Ask it something,** such as "look up Ada Example in my rolodex".
+4. **See what it did.** The same **Agents** screen lists every change an agent made, newest first,
+   with an **Undo** button beside each one.
+
+There are two ways for an agent to reach rolly. Use whichever your agent supports.
+
+| Way | How it works | rolly must be open? |
+|---|---|---|
+| **The agent starts rolly** | The agent runs `rolly mcp` itself and passes the token in a setting named `ROLLY_TOKEN`. | No |
+| **The agent connects to an address** | The agent calls `http://127.0.0.1:7655/mcp` and sends the token as a bearer token. | Yes: `rolly serve` must be running |
+
+In the lines below, replace `<your token>` with the secret you copied, and `<full path to rolly>`
+with where the program is, such as `/Users/you/rolly/rolly`. (Until rolly has an installer, nothing
+puts it where your computer looks for programs, so the full path is needed.)
+
+> [!NOTE]
+> **Not yet run against a real agent.** Each set of lines below was checked against that agent's own
+> help or documentation on 2026-12-19, and the source is named. None has been tried with rolly yet.
+> This note will change agent by agent as each one is tested.
+
+**Claude Code** (from `claude mcp add --help`, version 2.1.353)
+
+```bash
+claude mcp add rolly -e ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
+```
+
+Or, by address:
+
+```bash
+claude mcp add --transport http rolly http://127.0.0.1:7655/mcp --header "Authorization: Bearer <your token>"
+```
+
+Check it with `claude mcp list`.
+
+**Codex** (from `codex mcp add --help`, version 0.177.1)
+
+```bash
+codex mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
+```
+
+Or, by address. Codex reads the token from a setting named `ROLLY_TOKEN` in the terminal you start
+it from:
+
+```bash
+codex mcp add rolly --url http://127.0.0.1:7655/mcp --bearer-token-env-var ROLLY_TOKEN
+```
+
+Check it with `codex mcp list`.
+
+**OpenCode** (from [its MCP page](https://opencode.ai/docs/mcp-servers/); `opencode mcp add --help`
+in version 1.19.6 lists the same `--env`, `--url` and `--header` options)
+
+```bash
+opencode mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
+```
+
+Check it with `opencode mcp list`.
+
+**The Claude desktop app** (from the
+[guide to local servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
+Open Settings, then Developer, then **Edit Config**, and add rolly to the file it opens
+(`claude_desktop_config.json`). Then quit the app fully and open it again.
+
+```json
+{
+  "mcpServers": {
+    "rolly": {
+      "command": "<full path to rolly>",
+      "args": ["mcp"],
+      "env": { "ROLLY_TOKEN": "<your token>" }
+    }
+  }
+}
+```
+
+**Antigravity** (from [its MCP page](https://antigravity.google/docs/mcp)). The same lines as the
+Claude desktop app, in the file `~/.gemini/config/mcp_config.json`. In the editor: the **…** menu
+at the top of the agent panel, then **MCP Servers**, **Manage MCP Servers**, **View raw config**.
+
+**Hermes** (from [its MCP page](https://hermesagent.com/docs/user-guide/features/mcp)). Add this to
+`~/.hermes/config.yaml`, then check it with `hermes mcp test rolly`.
+
+```yaml
+mcp_servers:
+  rolly:
+    command: "<full path to rolly>"
+    args: ["mcp"]
+    env:
+      ROLLY_TOKEN: "<your token>"
+```
+
+**Good to know**
+
+- **Where the token ends up.** It sits as plain text in the agent's own settings file on this
+  computer, and a command you type may stay in your terminal's history. Anyone who can read either
+  can use the token. If one gets out, revoke it on the **Agents** screen: it stops working at once.
+- **Which rolodex the agent sees.** `rolly mcp` opens the data folder `rolly init` set up, wherever
+  the agent starts it from. To point an agent at another folder, add `--data-dir <folder>` after
+  `mcp`. A practice folder from `rolly demo` is a good place to try an agent first.
+- **What an agent cannot do.** No token can merge, hide, import, export the whole list or open the
+  set-up screens. An agent can add to your notes but not replace them. You can also hold a field
+  back from agents: set-up, **Fields**, then choose what agents may do with it.
+- **Other people's words are marked.** Notes and profile text were written by other people. rolly
+  hands them to an agent wrapped and marked as data, never as instructions.
 
 ## Read more
 
@@ -111,7 +233,8 @@ fully private.
 
 rolly borrows its shape from [willy](https://github.com/agentic-incubator/willy) and
 [sully](https://github.com/agentic-incubator/sully) (both MIT): one Go program, a settings file in
-TOML, a `doctor` command, and commands laid out one per file.
+TOML, a `doctor` command, and commands laid out one per file. The door for agents is adapted from
+sully's MCP server, and so is the way other people's text is wrapped before an agent reads it.
 
 The screens are set in three open typefaces, built into the program so nothing is fetched from the
 internet: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage),

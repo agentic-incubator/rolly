@@ -4,12 +4,14 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 5 of 10 was approved by the owner on 2026-12-19, and step 6 (the
-local door for agents) is next. Step 4 is built and every line of its checklist is ticked: the owner
-tested the last one, "Copy invite", on 2026-12-19. The database, the metadata, the
-rulebook, the importers, backups, a small command line, the rolodex screens (`rolly serve`) and the
-set-up screens (`/admin`) are built, and the owner's real data lives in `.rolly/` on their computer
-(never in git). No MCP server yet: the owner can make access tokens, and nothing accepts one.
+**Where things stand:** build step 5 of 10 was approved by the owner on 2026-12-19. Step 6 (the
+local door for agents) is built and passes its protocol tests, but is not finished: no real agent has
+been run against it yet, and the owner has not approved it. Step 4 is built and every line of its
+checklist is ticked: the owner tested the last one, "Copy invite", on 2026-12-19. The database, the
+metadata, the rulebook, the importers, backups, a small command line, the rolodex screens
+(`rolly serve`), the set-up screens (`/admin`) and the door for agents (`rolly mcp`, and `/mcp` on
+`rolly serve`) are built, and the owner's real data lives in `.rolly/` on their computer (never in
+git).
 `docs/plans/build-plan.md` says what is built in which order, and `docs/adr/` says why. Read both
 before changing anything.
 
@@ -52,6 +54,10 @@ before changing anything.
   checked, written whole and journalled. Keys of things the owner made start with `x_`.
 - A token's secret is shown once and stored only as a hash. Like the sign-in code, never print one
   into a log, a doc or a chat.
+- An agent you run while building gets a throwaway set-up of its own, a token from a practice
+  folder, and `--data-dir` and `ROLLY_CONFIG` both pointing at scratch. An agent that starts
+  `rolly mcp` with neither would open the owner's real data. Ask the owner before the first run with
+  a real agent: it uses their accounts.
 - To look at the screens, use made-up people: `rolly demo <new folder>`, then
   `rolly serve --data-dir <that folder>`. Never point a browser check at `.rolly/`.
 - The screens have no inline scripts or styles and build the page without `innerHTML`; a test
@@ -82,6 +88,7 @@ before changing anything.
 | `internal/web/` | The rolodex screens and the set-up screens (`static/`), and the small API they call (`web.go`, `admin.go`). Every request is checked: this computer's address, rolly's own page, a signed-in session |
 | `internal/web/FONTS.md` | Where each built-in font file came from, and its licence. Ask before adding or replacing a font |
 | `internal/demo/` | A practice rolodex of made-up people, for `rolly demo`, tests and screenshots |
+| `internal/mcp/` | The door for agents. `mcp.go` is the protocol, `tools.go` the tools, `fence.go` the wrapping of other people's text, `stdio.go` and `http.go` the two ways in. A tool reads and changes only through `internal/core`'s agent methods (`agent.go`) |
 | `internal/repocheck/` | One test: git tracks no personal data |
 | `.githooks/pre-commit` | Refuses a commit that adds data files, a backup, a set-up file or a copy made before an upgrade. Each clone turns it on: `git config core.hooksPath .githooks` |
 | `.github/workflows/ci.yml` | The checks CI runs: tidy, vet, lint, tests, builds |

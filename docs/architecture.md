@@ -59,7 +59,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/export` | Writes the Excel file |
 | `internal/web` | The browser screens (built into the program) and the small API they call |
 | `internal/demo` | A practice rolodex of made-up people, for trying rolly and for tests |
-| `internal/mcp` | The MCP server and its tools |
+| `internal/mcp` | The door for agents: the protocol, the tools, the wrapping of other people's text, and the two ways in |
 | `internal/auth` | The sign-in code and the browser session. (Access tokens and their scopes live in `internal/core`, so the rulebook decides what a token may do.) |
 | `internal/insight` | The pattern reports, in SQL |
 | `internal/vector` | Meaning-based search behind one interface, with a built-in engine and a RuVector engine |
@@ -398,7 +398,7 @@ this level count as warm?" and never "is this level called Warm?", so you can re
 Agents connect over MCP ([ADR-002](adr/ADR-002-mcp-local-first-opt-in-remote.md)) and get a short,
 safe set of tools ([ADR-003](adr/ADR-003-agent-writes-tracked-and-reversible.md)).
 
-| Tool (planned name) | Does | Needs |
+| Tool | Does | Needs |
 |---|---|---|
 | `describe_schema` | Lists the fields and choices that exist right now | read |
 | `search_contacts` | Finds people by words and filters | read |
@@ -406,15 +406,53 @@ safe set of tools ([ADR-003](adr/ADR-003-agent-writes-tracked-and-reversible.md)
 | `list_views`, `run_view` | Lists the saved views and runs one | read |
 | `list_interactions` | Recent interactions, for one person or everyone | read |
 | `find_duplicates` | Possible duplicate records | read |
-| `insights` | Pattern reports: going cold, channel mix, shared sources | read |
-| `similar_contacts` | "People like this", when a vector engine is on | read |
 | `log_interaction`, `update_interaction`, `remove_interaction` | Keeps the history | write |
 | `set_relationship` | Closeness, status, channels | write |
 | `add_note` | Adds to the notes | write |
 | `add_contact`, `update_contact` | Adds or corrects a person | write |
 | `undo_change` | Reverses a change this token made | write |
 
+Two more are planned for step 7 and are not built: `insights` (pattern reports: going cold, channel
+mix, shared sources) and `similar_contacts` ("people like this", when a vector engine is on).
+
 Not offered to agents at all: merge, hide, import, full export, and anything in the admin screens.
+
+**Two ways in, one set of rules.** `rolly mcp` talks over standard input and output to an agent that
+starts it. `rolly serve` answers agents at `/mcp`. Both hand each request to the same code, and both
+need a token on every request, so a revoked token stops working at once.
+
+```mermaid
+flowchart LR
+  a1["An agent that<br/>starts rolly"] -->|"rolly mcp<br/>token in ROLLY_TOKEN"| d["One dispatcher<br/>internal/mcp"]
+  a2["An agent that<br/>calls an address"] -->|"/mcp on rolly serve<br/>bearer token"| g["The address's gate"]
+  g --> d
+  d -->|"who is asking?"| t["Token check<br/>in the core"]
+  d --> tools["The 15 tools"]
+  tools --> core["The core:<br/>rules, journal, undo"]
+```
+
+What the code does with a request:
+
+- **The tool list is worked out on every request** from the lists, fields and views as they are now.
+  A choice you add is offered at once, and a field you hold back from agents is in no tool and no
+  answer. A token that may only read is not shown the tools that change things.
+- **Answers are capped.** A list gives 25 people at a time and never more than 50. Long text is cut
+  and says so. There is no tool that returns everything.
+- **Answers are wrapped.** Everything a tool returns sits between two marker lines that say it is
+  other people's text. The markers carry an id made fresh each time rolly starts, so a note cannot
+  fake the closing line.
+- **A refusal says why,** in plain words the agent can act on: a misspelt argument, a choice that
+  does not exist, a person it may not see.
+- **The log names no one.** It records the method, the tool and the token's name. It never records
+  what was asked for or what was answered.
+
+**The address has a gate of its own.** It is not the one the screens use. It answers only when the
+request names rolly's own address, did not come from a web page on another site, carries a token and
+sends JSON. A signed-in browser's session opens nothing there, and a token opens none of the screens.
+
+rolly speaks two generations of the protocol: the 2026-07-28 revision, where every request stands
+alone, and the older revisions back to 2024-11-05 that begin with a handshake. The parts of the
+specification the code relies on are quoted beside it in `internal/mcp`.
 
 ## Safety
 

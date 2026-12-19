@@ -23,10 +23,10 @@ Agents get reading plus a short list of everyday writes. The heavy tools stay wi
 | Add a contact; edit a contact's details | Export the whole list |
 | Undo their own change | Change fields, lists, views, settings and tokens |
 
-Three items in the left column go a little past what the owner was asked: an agent **correcting or
-removing** an interaction, setting **channels**, and **undoing its own change**. They follow from
-"log an interaction" and "every change can be undone", but they are proposals until the owner confirms
-them, and any of them can be struck.
+Three items in the left column go a little past what the owner was first asked: an agent
+**correcting or removing** an interaction, setting **channels**, and **undoing its own change**. They
+follow from "log an interaction" and "every change can be undone". The owner was asked about them on
+2026-12-19 and chose to keep all three.
 
 Rules that go with it:
 
