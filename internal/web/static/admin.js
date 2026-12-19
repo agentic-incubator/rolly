@@ -56,6 +56,8 @@
   let listKey = 'closeness';
   let viewDraft = null;    // the view being added or edited: {key, label, rows}
   let secret = null;       // a token's secret, held only until the owner has copied it
+  let older = [];          // changes by agents below the newest page, fetched with "Show older"
+  let olderMore = null;    // whether there are more below those; null until "Show older" is used
   let fileResult = null;   // what reading a set-up file did
   let busy = false;
 
@@ -74,6 +76,7 @@
 
   async function load() {
     boot = await json('GET', '/api/admin');
+    older = []; olderMore = null;
     $('gate').hidden = true; $('app').hidden = false;
     draw();
   }
@@ -114,6 +117,7 @@
   const ACCESS = [['none', 'Hidden from agents'], ['read', 'Agents may read it'], ['write', 'Agents may read and change it']];
   const SCOPE = {read: 'Look people up', write: 'Look people up and make everyday changes'};
   const day = ms => ms ? new Date(ms).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}) : '';
+  const moment = ms => ms ? new Date(ms).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : '';
 
   // ---- small pieces ----
 
@@ -414,7 +418,11 @@
     };
     return h('section', {class: 'panel'}, h('h2', null, 'Agents'),
       h('p', {class: 'sub'}, 'An agent is an AI helper that looks people up in your rolodex or logs what happened. Each one gets a token: a long secret that says who it is and what it may do. Make one token per agent, so the change history can tell them apart and you can switch one off without touching the others.'),
-      h('p', {class: 'callout'}, 'The door agents connect through is the next build step. You can make and revoke tokens now, and nothing accepts them yet.'),
+      h('div', {class: 'callout'},
+        h('p', null, h('b', null, 'How an agent connects. '), 'It has to run on this computer, and it needs a token. There are two ways, and the agent\u2019s own settings say which it uses:'),
+        h('p', null, 'It starts rolly itself. The command is ', h('code', null, 'rolly mcp'), ', with the token in a setting named ', h('code', null, 'ROLLY_TOKEN'), '.'),
+        h('p', null, 'Or it connects to this address while rolly is open: ', h('code', null, location.origin + '/mcp'), ', sending the token as a bearer token.'),
+        h('p', {class: 'note'}, 'The README has the steps for each agent. Agents that run on the web, not on this computer, cannot connect yet.')),
       secret && h('div', {class: 'secret', role: 'alert'},
         h('b', null, 'Copy this token now. rolly does not keep it and cannot show it again.'),
         h('div', {class: 'line'}, h('input', {type: 'text', id: 'secretBox', readonly: true, class: 'grow mono', value: secret, 'aria-label': 'The new token', on: {focus: e => e.target.select()}}),
@@ -437,7 +445,37 @@
           h('td', null, h('b', null, t.name)), h('td', {class: 'note'}, SCOPE[t.scope] || t.scope), h('td', {class: 'note nowrap'}, day(t.created_at)),
           h('td', {class: 'note nowrap'}, t.last_used_at ? day(t.last_used_at) : 'Never'),
           h('td', {class: 'nowrap'}, t.revoked_at ? h('span', {class: 'note'}, 'Revoked ' + day(t.revoked_at))
-            : h('button', {type: 'button', class: 'danger', 'aria-label': 'Revoke the token for ' + t.name, on: {click: () => { if (confirm('Revoke the token for "' + t.name + '"? It stops working at once and cannot be switched back on.')) act(post('/api/admin/tokens/' + enc(t.id) + '/revoke'), 'Revoked. It no longer works.'); }}}, 'Revoke'))))))) : h('p', {class: 'empty'}, 'No tokens yet.'));
+            : h('button', {type: 'button', class: 'danger', 'aria-label': 'Revoke the token for ' + t.name, on: {click: () => { if (confirm('Revoke the token for "' + t.name + '"? It stops working at once and cannot be switched back on.')) act(post('/api/admin/tokens/' + enc(t.id) + '/revoke'), 'Revoked. It no longer works.'); }}}, 'Revoke'))))))) : h('p', {class: 'empty'}, 'No tokens yet.'),
+      activityBlock());
+  }
+
+  // What agents changed, newest first, each with a way to take it back.
+  function activityBlock() {
+    const first = boot.activity || {changes: [], more: false};
+    const rows = first.changes.concat(older);
+    const more = olderMore === null ? first.more : olderMore;
+    const showOlder = async () => {
+      if (busy || !rows.length) return;
+      busy = true;
+      try {
+        const next = await json('GET', '/api/admin/activity?before=' + enc(rows[rows.length - 1].id));
+        older = older.concat(next.changes); olderMore = next.more;
+        draw();
+      } catch (err) { if (!(err instanceof SignedOut)) flash(err.message, true); }
+      finally { busy = false; }
+    };
+    return h('div', {class: 'stack', id: 'activity'}, h('h3', null, 'What agents changed'),
+      h('p', {class: 'note'}, 'Every change an agent makes is listed here, newest first, under the name of its token. Undo puts things back as they were before that one change.'),
+      rows.length ? h('div', {class: 'tablewrap'}, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'When'), h('th', null, 'Agent'), h('th', null, 'Person'), h('th', null, 'What it did'), h('th', null, ''))),
+        h('tbody', null, rows.map(a => h('tr', {class: a.undone ? 'off' : ''},
+          h('td', {class: 'note nowrap'}, moment(a.at)), h('td', null, a.token || 'An agent'),
+          h('td', null, a.contact ? h('b', null, a.contact) : h('span', {class: 'note'}, 'No longer here')),
+          h('td', null, a.what),
+          h('td', {class: 'nowrap'}, a.undone ? h('span', {class: 'note'}, 'Undone')
+            : a.can_undo ? h('button', {type: 'button', 'aria-label': 'Undo: ' + a.what + (a.contact ? ' (' + a.contact + ')' : ''), 'data-f': 'undo:' + a.id,
+              on: {click: () => act(post('/api/undo', {change: a.id}), 'Undone.')}}, 'Undo') : '')))))) : h('p', {class: 'empty'}, 'No agent has changed anything yet.'),
+      more && h('div', {class: 'line'}, h('button', {type: 'button', id: 'olderBtn', on: {click: showOlder}}, 'Show older')));
   }
 
   // ---- exporting and importing the settings file ----

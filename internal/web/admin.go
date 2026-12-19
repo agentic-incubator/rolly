@@ -1,17 +1,20 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"mime"
 	"net/http"
+	"strconv"
 
 	"github.com/pacphi/rolly/internal/backup"
 	"github.com/pacphi/rolly/internal/core"
 	"github.com/pacphi/rolly/internal/meta"
 )
 
-// The admin screens: lists, fields, views, settings, the set-up file and access tokens. They are the
+// The admin screens: lists, fields, views, settings, the set-up file, access tokens and the list of
+// what agents changed. They are the
 // owner's alone. Every route here sits behind the same checks as the rolodex (this computer's
 // address, rolly's own page, a signed-in browser), and none of them accepts an access token: a token
 // is for an agent, and agents get no admin tools (ADR-003).
@@ -39,10 +42,50 @@ func (h *handler) adminRoutes(mux *http.ServeMux, api func(pattern string, fn fu
 	api("POST /api/admin/setup", h.setupUpload)
 	api("POST /api/admin/tokens", h.tokenAdd)
 	api("POST /api/admin/tokens/{id}/revoke", h.tokenRevoke)
+	api("GET /api/admin/activity", h.activity)
+}
+
+// activityPage is how many of the agents' changes the set-up screens show at a time.
+const activityPage = 50
+
+// activityList is one page of what agents changed, newest first.
+type activityList struct {
+	Changes []core.Activity `json:"changes"`
+	More    bool            `json:"more"` // there are older ones
+}
+
+func (h *handler) activityBefore(ctx context.Context, before int64) (activityList, error) {
+	list, err := h.cfg.Core.AgentActivity(ctx, before, activityPage+1)
+	if err != nil {
+		return activityList{}, err
+	}
+	out := activityList{Changes: list}
+	if len(list) > activityPage {
+		out.Changes, out.More = list[:activityPage], true
+	}
+	return out, nil
+}
+
+// activity sends an older page of what agents changed. ?before= is the last change already shown.
+func (h *handler) activity(w http.ResponseWriter, r *http.Request) error {
+	var before int64
+	if v := r.URL.Query().Get("before"); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || n < 1 {
+			return fmt.Errorf("%w: \"before\" is the number of a change", core.ErrInvalid)
+		}
+		before = n
+	}
+	list, err := h.activityBefore(r.Context(), before)
+	if err != nil {
+		return err
+	}
+	return send(w, list)
 }
 
 // adminBoot sends everything the admin screens draw: the metadata, how much each part is used, what
-// may be done to each list, and the tokens (never their secrets, which rolly does not have).
+// may be done to each list, the tokens (never their secrets, which rolly does not have), and the
+// newest of what agents changed.
 func (h *handler) adminBoot(w http.ResponseWriter, r *http.Request) error {
 	ctx := r.Context()
 	m, err := h.cfg.Core.Meta(ctx)
@@ -54,6 +97,10 @@ func (h *handler) adminBoot(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	tokens, err := h.cfg.Core.Tokens(ctx)
+	if err != nil {
+		return err
+	}
+	activity, err := h.activityBefore(ctx, 0)
 	if err != nil {
 		return err
 	}
@@ -72,7 +119,7 @@ func (h *handler) adminBoot(w http.ResponseWriter, r *http.Request) error {
 	}
 	return send(w, map[string]any{
 		"meta": m, "usage": usage, "rules": rules, "field_types": meta.FieldTypes, "ops": ops,
-		"settings": core.SettingInfos, "tokens": tokens, "max_conditions": meta.MaxConditions,
+		"settings": core.SettingInfos, "tokens": tokens, "max_conditions": meta.MaxConditions, "activity": activity,
 	})
 }
 

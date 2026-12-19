@@ -806,10 +806,15 @@ func describeChange(m *meta.Meta, c Change) string {
 			}
 			return "Changed the notes"
 		}
-		if after == nil {
-			return "Cleared " + label(d.Field)
+		// What it was before helps the owner decide whether to take the change back.
+		was := ""
+		if s, isText := before.(string); before != nil && (len(list(before)) > 0 || (isText && s != "")) {
+			was = ". It was " + quote(choiceWords(m, fd, before))
 		}
-		return "Set " + label(d.Field) + " to " + quote(choiceWords(m, fd, after))
+		if after == nil {
+			return "Cleared " + label(d.Field) + was
+		}
+		return "Set " + label(d.Field) + " to " + quote(choiceWords(m, fd, after)) + was
 	case actEditSave:
 		var before, after *recordData
 		_ = json.Unmarshal(d.Before, &before)

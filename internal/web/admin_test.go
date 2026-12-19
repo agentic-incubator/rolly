@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -47,7 +48,7 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 			t.Errorf("DELETE %s with a token: %d, want 401", path, res.StatusCode)
 		}
 	}
-	// A token opens none of the rolodex either: the agents' door is a later step.
+	// A token opens none of the rolodex either: it works at the agents' door and nowhere else.
 	for _, path := range []string{"/api/boot", "/api/people", "/api/export"} {
 		if res := s.send(s.out, "GET", path, "", bearer); res.StatusCode != http.StatusUnauthorized {
 			t.Errorf("GET %s with a token: %d, want 401", path, res.StatusCode)
@@ -424,5 +425,139 @@ func TestMovingThingsInTheSetUpScreens(t *testing.T) {
 	}
 	if res := s.send(s.in, "POST", "/api/admin/lists/channel/choices/email", `{"label":"Slack"}`, nil); res.StatusCode != http.StatusBadRequest {
 		t.Errorf("renaming a choice to a taken name: %d, want 400", res.StatusCode)
+	}
+}
+
+// The agents' door and the owner's screens are two separate ways in. A token works at one, a
+// signed-in browser at the other, and neither works at both.
+func TestTheAgentsDoorIsSeparateFromTheScreens(t *testing.T) {
+	s := newSite(t)
+	var made struct{ Secret string }
+	s.call("POST", "/api/admin/tokens", `{"name":"Desk helper","scope":"write"}`, &made)
+	bearer := map[string]string{"Authorization": "Bearer " + made.Secret, "Origin": ""}
+	list := `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`
+
+	// An agent is a program: it sends no Origin, which the screens' own rule would refuse.
+	res := s.send(s.out, "POST", "/mcp", list, bearer)
+	body, _ := io.ReadAll(res.Body)
+	if res.StatusCode != 200 || !strings.Contains(string(body), `"search_contacts"`) {
+		t.Fatalf("a token at the agents' door: %d %s", res.StatusCode, body)
+	}
+	// The owner's signed-in browser is not an agent. Its session opens nothing here, from rolly's
+	// own page or from anywhere else.
+	for name, head := range map[string]map[string]string{"own page": nil, "no origin": {"Origin": ""}} {
+		if res := s.send(s.in, "POST", "/mcp", list, head); res.StatusCode != http.StatusUnauthorized {
+			t.Errorf("a signed-in browser at the agents' door (%s): %d, want 401", name, res.StatusCode)
+		}
+	}
+	// A page on another site is refused before the token is even looked at.
+	other := map[string]string{"Authorization": "Bearer " + made.Secret, "Origin": "https://evil.example"}
+	if res := s.send(s.out, "POST", "/mcp", list, other); res.StatusCode != http.StatusForbidden {
+		t.Errorf("another site with a real token: %d, want 403", res.StatusCode)
+	}
+	if res := s.send(s.out, "POST", "/mcp", list, map[string]string{"Authorization": "Bearer " + made.Secret, "Origin": "", "Host": "rolly.example.com"}); res.StatusCode != http.StatusForbidden {
+		t.Errorf("another host name: %d, want 403", res.StatusCode)
+	}
+	if res := s.send(s.out, "GET", "/mcp", "", bearer); res.StatusCode != http.StatusMethodNotAllowed {
+		t.Errorf("GET /mcp: %d, want 405", res.StatusCode)
+	}
+	// Only that one address: nothing beside it or below it is an agents' door.
+	for _, path := range []string{"/mcp/", "/mcp/tools", "/MCP"} {
+		if res := s.send(s.out, "POST", path, list, bearer); res.StatusCode == 200 {
+			t.Errorf("POST %s answered a token", path)
+		}
+	}
+	// What an agent changes shows up for the owner, under the token's name.
+	note := `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"add_note","arguments":{"contact_id":"d03","text":"Asked about the workshop"}}}`
+	if res := s.send(s.out, "POST", "/mcp", note, bearer); res.StatusCode != 200 {
+		t.Fatalf("add_note: %d", res.StatusCode)
+	}
+	if got := s.card("d03").Contact.Str("note"); got != "Asked about the workshop" {
+		t.Errorf("the note the agent added: %q", got)
+	}
+}
+
+// The owner sees what agents changed and can take any of it back.
+func TestWhatAgentsChangedIsListedAndCanBeUndone(t *testing.T) {
+	s := newSite(t)
+	var made struct{ Secret string }
+	s.call("POST", "/api/admin/tokens", `{"name":"Desk helper","scope":"write"}`, &made)
+	bearer := map[string]string{"Authorization": "Bearer " + made.Secret, "Origin": ""}
+	tool := func(name, args string) {
+		t.Helper()
+		body := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"` + name + `","arguments":` + args + `}}`
+		res := s.send(s.out, "POST", "/mcp", body, bearer)
+		raw, _ := io.ReadAll(res.Body)
+		if res.StatusCode != 200 || strings.Contains(string(raw), `"isError":true`) {
+			t.Fatalf("%s: %d %s", name, res.StatusCode, raw)
+		}
+	}
+	type list struct {
+		Changes []core.Activity `json:"changes"`
+		More    bool            `json:"more"`
+	}
+	var boot struct{ Activity list }
+	s.call("GET", "/api/admin", "", &boot)
+	if len(boot.Activity.Changes) != 0 || boot.Activity.More {
+		t.Fatalf("before any agent did anything: %+v", boot.Activity)
+	}
+	// The owner's own changes are not agents' changes.
+	s.call("POST", "/api/people/d03/mine", `{"field":"closeness","value":"warm"}`, nil)
+
+	tool("set_relationship", `{"contact_id":"d03","closeness":"trusted"}`)
+	tool("log_interaction", `{"contact_id":"d03","text":"Asked about the workshop","type":"email","date":"2026-12-01"}`)
+	s.call("GET", "/api/admin", "", &boot)
+	got := boot.Activity.Changes
+	if len(got) != 2 {
+		t.Fatalf("two changes by the agent, got %d: %+v", len(got), got)
+	}
+	newest, first := got[0], got[1]
+	if newest.Token != "Desk helper" || newest.Contact != "Cleo Demo" || !strings.Contains(newest.What, "Asked about the workshop") || !newest.CanUndo || newest.Undone {
+		t.Errorf("the logged interaction: %+v", newest)
+	}
+	if !strings.Contains(first.What, "Trusted") || !strings.Contains(first.What, "Warm") {
+		t.Errorf("the closeness change should name both levels: %q", first.What)
+	}
+	// Undo the closeness change: it goes back to what the owner had set.
+	s.call("POST", "/api/undo", `{"change":`+strconv.FormatInt(first.ID, 10)+`}`, nil)
+	if c := s.card("d03").Contact; c.Str("closeness") != "warm" || c.Interactions != 1 {
+		t.Errorf("after undoing the closeness change: %q, %d interactions", c.Str("closeness"), c.Interactions)
+	}
+	s.call("GET", "/api/admin", "", &boot)
+	got = boot.Activity.Changes
+	if len(got) != 2 || !got[1].Undone || got[1].CanUndo || got[0].Undone {
+		t.Errorf("after the undo: %+v", got)
+	}
+	if res := s.send(s.in, "POST", "/api/undo", `{"change":`+strconv.FormatInt(first.ID, 10)+`}`, nil); res.StatusCode != http.StatusConflict {
+		t.Errorf("undoing twice: %d, want 409", res.StatusCode)
+	}
+
+	// Older changes come a page at a time.
+	for i := 0; i < activityPage+3; i++ {
+		tool("add_note", `{"contact_id":"d04","text":"note `+strconv.Itoa(i)+`"}`)
+	}
+	s.call("GET", "/api/admin", "", &boot)
+	if len(boot.Activity.Changes) != activityPage || !boot.Activity.More {
+		t.Fatalf("the newest page: %d changes, more=%v", len(boot.Activity.Changes), boot.Activity.More)
+	}
+	last := boot.Activity.Changes[activityPage-1].ID
+	var next list
+	s.call("GET", "/api/admin/activity?before="+strconv.FormatInt(last, 10), "", &next)
+	if len(next.Changes) != 5 || next.More || next.Changes[0].ID >= last {
+		t.Errorf("the older page: %d changes, more=%v", len(next.Changes), next.More)
+	}
+	for _, bad := range []string{"abc", "0", "-4"} {
+		if res := s.send(s.in, "GET", "/api/admin/activity?before="+bad, "", nil); res.StatusCode != http.StatusBadRequest {
+			t.Errorf("before=%s: %d, want 400", bad, res.StatusCode)
+		}
+	}
+	// The list is the owner's: not for a signed-out browser, and not for a token.
+	for name, c := range map[string]struct {
+		client *http.Client
+		head   map[string]string
+	}{"signed out": {s.out, nil}, "a token": {s.out, bearer}} {
+		if res := s.send(c.client, "GET", "/api/admin/activity", "", c.head); res.StatusCode != http.StatusUnauthorized {
+			t.Errorf("the activity list for %s: %d, want 401", name, res.StatusCode)
+		}
 	}
 }

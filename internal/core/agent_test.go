@@ -349,7 +349,7 @@ func TestWhatAgentsChangedInPlainWords(t *testing.T) {
 		"Added this person",
 		`Removed the history entry: Call on 2026-05-05: "Talked about the relaunch"`,
 		"Took back one of its own changes",
-		`Set How close you are to "Warm"`,
+		`Set How close you are to "Warm". It was "Trusted"`,
 		"Changed Role / headline",
 		`Added to the notes: "Wants a demo"`,
 		`Corrected a history entry. It now reads: Call on 2026-05-05: "Talked about the relaunch"`,
