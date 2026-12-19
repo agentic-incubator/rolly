@@ -1,0 +1,62 @@
+/* rolly's set-up screens. They share the rolodex's colours, type and controls (app.css) and add a
+   row of sections, panels, and tables that scroll sideways on a narrow screen instead of squeezing. */
+.btn{display:inline-block;font:inherit;text-decoration:none;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:6px 12px}
+.btn.primary{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.pane{display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
+.panel h2{font-family:var(--display);font-size:20px;margin:0}
+.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0}
+.panel .sub{margin:0}
+.split{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.sidelist{display:grid;gap:4px}
+.sideitem{display:grid;gap:1px;text-align:left;background:transparent;border-color:transparent;padding:7px 10px}
+.sideitem:hover{background:var(--accent-soft)}
+.sideitem[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.item{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.item p{margin:0}
+.item.off,tr.off{opacity:.62}
+.line{display:flex;gap:8px;align-items:center;min-width:0}
+.wrapline{flex-wrap:wrap}
+.grow{flex:1 1 180px;min-width:0}
+input[type=text],input[type=date],input[type=number]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+.item input[type=text],.addform input,.addform select,.settings input,.settings textarea,table input[type=text]{background:var(--panel)}
+table input[type=text]{width:100%;min-width:140px}
+table input.short{min-width:90px}
+input.title{font-family:var(--display);font-size:20px;font-weight:600}
+select{max-width:100%}
+.ck{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ck input,td input[type=checkbox],td input[type=radio]{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.pk{display:grid;gap:3px;min-width:0}
+.pk>span:first-child{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mv{display:inline-flex;gap:4px}
+.mv button{padding:3px 9px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.danger{color:var(--bad)}
+.addform{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:8px;min-width:0}
+.addform .line{align-items:flex-end}
+.addform p{margin:0}
+.cond{align-items:center!important}
+.joiner{min-width:84px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;white-space:nowrap;background:var(--bg)}
+td.mid,th.mid{text-align:center}
+.nowrap{white-space:nowrap}
+.legendlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:12px}
+.legendlist dt{font-weight:600}
+.legendlist dd{margin:0;color:var(--muted)}
+@media (max-width:520px){.legendlist{grid-template-columns:1fr}.legendlist dd{margin-bottom:6px}}
+.settings{display:grid;gap:14px;max-width:72ch}
+.settings textarea{min-height:180px;font-family:var(--mono);font-size:12.5px}
+.flash{margin:0;padding:9px 12px;border-radius:8px;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.flash.bad{background:var(--warm-soft);color:var(--bad);border-color:var(--bad)}
+.callout{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);display:grid;gap:6px}
+.callout p{margin:0}
+.secret{display:grid;gap:8px;padding:12px;border-radius:8px;border:2px solid var(--warm);background:var(--warm-soft)}
+.secret p{margin:0}
+.secret input{font-size:12.5px}

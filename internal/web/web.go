@@ -145,6 +145,7 @@ func (s *Server) Handler(port int) http.Handler {
 	api("POST /api/import/{kind}", h.importFile)
 	api("GET /api/export", h.export)
 	api("GET /photos/{file}", h.photo)
+	h.adminRoutes(mux, api)
 	return h.guard(mux)
 }
 

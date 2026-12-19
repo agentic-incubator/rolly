@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>rolly: set-up</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/fonts.css">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/admin.css">
+<script src="/static/admin.js" defer></script>
+</head>
+<body>
+<div class="wrap" id="gate" hidden>
+  <header><div><h1>rolly: set-up</h1><p class="sub">This browser is not signed in.</p></div></header>
+  <div class="gate">
+    <p>Sign in on the rolodex first, then come back here.</p>
+    <div class="formbtns"><a class="btn primary" href="/">Open the rolodex</a></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div>
+      <h1>Set-up</h1>
+      <p class="sub">Shape the rolodex to fit how you keep track of people: your own fields, the choices in each list, saved views, and who else may look things up. Changes take effect at once.</p>
+    </div>
+    <a class="btn" href="/">← Back to the rolodex</a>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Set-up sections">
+    <button type="button" class="chip" data-tab="fields" aria-pressed="false">Fields</button>
+    <button type="button" class="chip" data-tab="lists" aria-pressed="false">Lists</button>
+    <button type="button" class="chip" data-tab="views" aria-pressed="false">Views</button>
+    <button type="button" class="chip" data-tab="settings" aria-pressed="false">Settings</button>
+    <button type="button" class="chip" data-tab="agents" aria-pressed="false">Agents</button>
+    <button type="button" class="chip" data-tab="file" aria-pressed="false">Set-up file</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <main id="pane" class="pane"></main>
+
+  <footer class="note foot"><span>rolly is running on this computer only. Only you can change the set-up: agents cannot.</span></footer>
+</div>
+<noscript><p class="wrap">rolly's screens need JavaScript. It is switched off in this browser.</p></noscript>
+</body>
+</html>

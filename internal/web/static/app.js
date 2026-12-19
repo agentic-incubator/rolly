@@ -57,6 +57,7 @@
   let sel = null;             // the open person's id
   let card = null;            // the open person's card, as rolly sent it
   let cardJSON = '';
+  let drawnShape = '';        // the set-up the open card was drawn with
   let revision = 0;           // moves whenever anything in the rolodex changes
   let mergeMode = false;
   const mergeSel = [];        // up to two {id, name}
@@ -117,7 +118,7 @@
     const core = choices('source').filter(o => flag(o, 'core'));
     for (const k of [...st.sources]) if (!core.some(o => o.key === k)) st.sources.delete(k);
     fill($('sourceChips'), core.map(o => [h('button', {type: 'button', class: 'chip', data: {source: o.key}, 'aria-pressed': String(st.sources.has(o.key))}, o.short_label || o.label), ' ']));
-    const views = [...boot.meta.views].sort((a, b) => a.rank - b.rank);
+    const views = boot.meta.views.filter(v => v.active !== false).sort((a, b) => a.rank - b.rank);
     if (!views.some(v => v.key === st.view)) st.view = views.length ? views[0].key : '';
     fill($('view'), views.map(v => h('option', {value: v.key}, v.label))); $('view').value = st.view;
     const sorts = boot.sorts || Object.keys(SORTS);
@@ -249,8 +250,54 @@
   const channelKids = () => { const on = card.contact.fields.channels || []; return [h('h3', null, 'Where you\u2019ve talked'), h('div', {class: 'channels'}, withCurrent('channel', '').concat(vocab('channel').filter(o => !o.active && on.includes(o.key))).map(o => h('button', {type: 'button', class: 'chip', data: {ch: o.key}, 'aria-pressed': String(on.includes(o.key))}, o.label)))]; };
   const savedLine = () => card.saved_at ? 'Saved ' + new Date(card.saved_at).toLocaleString() : 'Changes save automatically.';
 
+  // ---- the owner's own fields ----
+
+  // rolly's own fields have fixed places on the card. The fields the owner added in the set-up
+  // screens are drawn from their definitions, so a new field needs no code here.
+  const extraFields = layer => boot.meta.fields.filter(f => !f.system && f.active && f.on_card && f.layer === layer).sort((a, b) => a.rank - b.rank);
+  const isBlank = v => v === undefined || v === null || v === '' || v === false || (Array.isArray(v) && !v.length);
+  function shownValue(f, v) {
+    switch (f.type) {
+      case 'choice': return label(f.vocab_key, v);
+      case 'multi_choice': return v.map(k => label(f.vocab_key, k)).join(', ');
+      case 'list': case 'email_list': return v.join(', ');
+      case 'link_list': return v.map(linkLine);
+      case 'bool': return 'Yes';
+      case 'long_text': return h('div', {class: 'pre'}, v);
+    }
+    return String(v);
+  }
+  function fieldInput(f, v, id) {
+    const p = {id, data: {xf: f.key}};
+    switch (f.type) {
+      case 'long_text': return h('textarea', {...p, rows: '3', value: v || ''});
+      case 'list': case 'email_list': case 'link_list': return h('textarea', {...p, rows: '2', placeholder: 'One per line', value: (v || []).join('\n')});
+      case 'date': return h('input', {...p, type: 'date', value: v || ''});
+      case 'number': return h('input', {...p, type: 'number', step: 'any', value: v === undefined || v === null ? '' : String(v)});
+      case 'bool': return h('input', {...p, type: 'checkbox', class: 'mck', checked: !!v});
+      case 'choice': return h('select', {...p, value: v || ''}, h('option', {value: ''}, 'Not set'), withCurrent(f.vocab_key, v).map(o => h('option', {value: o.key}, o.label)));
+      case 'multi_choice': {
+        const on = v || [];
+        return h('span', {...p, class: 'channels', role: 'group', 'aria-labelledby': id + '_l'},
+          choices(f.vocab_key).concat(vocab(f.vocab_key).filter(o => !o.active && on.includes(o.key))).map(o => h('label', {class: 'xck'}, h('input', {type: 'checkbox', value: o.key, checked: on.includes(o.key)}), o.label)));
+      }
+    }
+    return h('input', {...p, type: 'text', value: v || ''});
+  }
+  function fieldValue(f, el) {
+    switch (f.type) {
+      case 'list': case 'email_list': case 'link_list': return lines(el);
+      case 'number': return el.value.trim() === '' ? null : Number(el.value);
+      case 'bool': return el.checked;
+      case 'multi_choice': return [...el.querySelectorAll('input:checked')].map(i => i.value);
+      case 'text': return el.value.trim();
+    }
+    return el.value;
+  }
+  const fieldLabelFor = (f, id) => h('label', f.type === 'multi_choice' ? {id: id + '_l'} : {for: id}, f.label);
+
   function drawCard(opts) {
-    comparing = false;
+    comparing = false; drawnShape = JSON.stringify(boot.meta);
     const c = card.contact, f = c.fields, row = card.row;
     const list = k => f[k] || [];
     const closeness = f.closeness || fallback('closeness'), status = f.status || fallback('status');
@@ -264,6 +311,8 @@
       c.merged.map(r => h('div', {class: 'copyline'}, h('span', null, (r.name || 'Unknown') + ' ', h('span', {class: 'note'}, 'merged ' + new Date(r.at || 0).toISOString().slice(0, 10))), h('button', {type: 'button', data: {unmerge: r.id}}, 'Unmerge'))),
       h('div', {class: 'note'}, 'Their details are combined into this record. Unmerge brings the other record back and takes out what it added to the log and notes.')) : null;
     const invite = inviteKids();
+    const aboutThem = extraFields('record'), myMarks = extraFields('mine');
+    const filled = aboutThem.filter(x => !isBlank(f[x.key]));
     fill($('card'),
       h('div', {class: 'cardtop'}, h('button', {type: 'button', id: 'editBtn'}, 'Edit details'), h('button', {type: 'button', id: 'hideBtn'}, c.hidden ? 'Unhide' : 'Hide from list')),
       h('form', {id: 'editForm', hidden: !(opts && opts.edit)},
@@ -275,6 +324,7 @@
         h('label', {for: 'f_d'}, chat), h('input', {id: 'f_d', value: f.chat_handle || ''}),
         h('label', {for: 'f_k'}, 'Links, one per line (LinkedIn, Instagram, website, WhatsApp)'), h('textarea', {id: 'f_k', rows: '3', value: list('links').join('\n')}),
         h('label', {for: 'f_p'}, 'Sources, one per line as Source | cohort'), h('textarea', {id: 'f_p', rows: '3', value: (c.memberships || []).map(mem => label('source', mem.source) + (mem.detail ? ' | ' + mem.detail : '')).join('\n')}),
+        aboutThem.map(x => [fieldLabelFor(x, 'x_' + x.key), fieldInput(x, f[x.key], 'x_' + x.key)]),
         h('div', {class: 'formbtns'}, h('button', {type: 'submit', class: 'primary'}, 'Save details'), h('button', {type: 'button', id: 'cancelEdit'}, 'Cancel'), c.edited ? h('button', {type: 'button', id: 'resetEdit'}, 'Restore original') : null)),
       h('div', {class: 'phrow'}, avatar(row, 72), h('div', {class: 'phbtns'},
         h('button', {type: 'button', id: 'photoBtn'}, c.photo ? 'Change photo' : 'Add photo'),
@@ -291,6 +341,7 @@
         list('other_emails').length ? h('div', {class: 'note'}, 'Also mentioned in their posts: ', h('span', {class: 'mono'}, list('other_emails').join(', '))) : null,
         f.chat_handle ? copyLine(`${chat} ${f.chat_handle}`, f.chat_handle) : null,
         list('links').map(linkLine)),
+      filled.length ? sec('More about them', h('dl', {class: 'kv'}, filled.map(x => [h('dt', null, x.label), h('dd', null, shownValue(x, f[x.key]))]))) : null,
       merged,
       sec('How close you are', h('div', {class: 'closeness'}, withCurrent('closeness', closeness).map(o => h('button', {type: 'button', class: 'chip', data: {close: o.key}, 'aria-pressed': String(closeness === o.key)}, o.label)))),
       h('div', {class: 'sec', id: 'logSec'}, historyKids()),
@@ -298,6 +349,7 @@
       h('div', {class: 'sec', id: 'chSec'}, channelKids()),
       sec('Outreach', h('div', {class: 'status'}, h('select', {id: 'status', 'aria-label': 'Outreach status', value: status}, withCurrent('status', status).map(o => h('option', {value: o.key}, o.label))))),
       sec('Other notes', h('textarea', {id: 'note', 'aria-label': 'Other notes', placeholder: 'What they need, family, interests, anything to remember', value: f.note || ''})),
+      myMarks.length ? h('div', {class: 'sec', id: 'xfSec'}, h('h3', null, 'Your fields'), h('div', {class: 'xfs'}, myMarks.map(x => h('div', {class: 'xf'}, fieldLabelFor(x, 'm_' + x.key), fieldInput(x, f[x.key], 'm_' + x.key))))) : null,
       list('merge_notes').length ? h('div', {class: 'note'}, `Merged from: ${list('merge_notes').join('; ')}. These were tidied up before the import.`) : null,
       h('div', {class: 'note', id: 'saveState'}, savedLine()));
   }
@@ -392,6 +444,12 @@
   async function syncInvite() { if (!sel || comparing) return; try { await reloadParts(); } catch { /* the next refresh will catch up */ } }
 
   $('card').addEventListener('change', async e => {
+    const xf = e.target.closest('#xfSec [data-xf]');
+    if (xf && sel) {
+      const def = boot.meta.fields.find(f => f.key === xf.dataset.xf);
+      if (def) { const v = fieldValue(def, xf); card.contact.fields[def.key] = v; await setMine(sel, def.key, v); }
+      return;
+    }
     if (e.target.id === 'status' && sel) { card.contact.fields.status = e.target.value; await setMine(sel, 'status', e.target.value); syncInvite(); return; }
     if (e.target.id !== 'photoFile' || !sel) return;
     const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -430,6 +488,7 @@
       fields: {name: text('f_n'), emails: lines($('f_e')), role: text('f_r'), company: text('f_c'), location: text('f_l'), chat_handle: text('f_d'), links: lines($('f_k'))},
       sources: lines($('f_p')).map(l => { const [n, c] = l.split('|').map(s => s.trim()); return {source: n, detail: c || ''}; }),
     };
+    for (const x of extraFields('record')) { const el = $('x_' + x.key); if (el) body.fields[x.key] = fieldValue(x, el); }
     const ok = await act(() => api('POST', person(sel) + '/edit', body), {edit: true});
     if (ok) { $('editForm').hidden = true; reboot(); }  // a new source name becomes a new choice in the list
   });
@@ -549,8 +608,9 @@
       if (!sel || comparing) return;
       let got;
       try { got = await loadCard(sel); } catch { return; }
-      const text = JSON.stringify(got);
-      if (text === cardJSON || busy()) return;
+      const text = JSON.stringify(got), shape = JSON.stringify(boot.meta);
+      // The card is drawn again when the person changed, or when the set-up did (a new field, say).
+      if ((text === cardJSON && shape === drawnShape) || busy()) return;
       card = got; cardJSON = text; drawCard();
     } catch { /* try again next time */ }
   }
