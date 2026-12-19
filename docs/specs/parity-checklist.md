@@ -14,6 +14,7 @@ the same with the starter set.
 | **P** | Same answer as the page's own code, run on a practice copy of the owner's data |
 | **T** | An automated test, run on every commit |
 | **O** | Seen by the owner in their own browser, on their own data |
+| **A** | Run once with a real AI agent, on made-up people |
 
 No line is open. The last one was **"Copy invite".** The browser used for checking does not let a page
 write to the clipboard, so both Copy buttons showed only their fallback ("Select it") there. The owner
@@ -208,5 +209,5 @@ These are not parity items. They are listed so the whole surface is in one place
 - [x] Access tokens: make one, see its secret once, revoke it (step 5) (B, T)
 - [x] A door that accepts a token, and a page showing what agents changed, with undo (step 6) (B, T)
 - [x] Two real agents have looked someone up and logged an interaction on made-up people: Claude
-  Code and Codex, run once each on 2026-12-19 (step 6)
+  Code and Codex, run once each on 2026-12-19 (step 6) (A)
 - [ ] Pattern reports and meaning-based search (step 7)

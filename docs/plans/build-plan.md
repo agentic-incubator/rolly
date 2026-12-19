@@ -262,15 +262,15 @@ not yet approved the step.
   that change), the list of what agents changed with undo, and set-up lines for six agents in the
   README.
 - **Tested.** The protocol suite covers both ways in and both generations of the protocol: the
-  header checks, the status and error codes, tokens (missing, wrong, read-only, revoked in the
-  middle), field access, the caps, the wrapping, and what the log may hold. A browser check on
+  header checks, the status and error codes, tokens (missing, wrong, read-only, revoked
+  while rolly is running), field access, the caps, the wrapping, and what the log may hold. A browser check on
   made-up people showed the new list and its Undo working, with no sideways scrolling at phone,
   tablet or desktop width.
 - **Decided by the owner (2026-12-19).** Agents may correct or remove a history entry, set channels,
   and undo their own changes (ADR-003).
 - **Run with two real agents (2026-12-19, with the owner's go-ahead).** Each looked a made-up
-  person up and logged an interaction, in a practice folder, with a token of its own and throwaway
-  settings. rolly's own list of what agents changed showed both entries under the right token.
+  person up and logged an interaction, in a practice folder, with a token of its own and settings
+  given for that one run only (the `mcp add` commands in the README were not run). rolly's own list of what agents changed showed both entries under the right token.
 
   | Agent | Way in | What it did | Protocol it asked for |
   |---|---|---|---|

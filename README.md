@@ -127,10 +127,12 @@ puts it where your computer looks for programs, so the full path is needed.)
 > [!NOTE]
 > **What has been tried, and what has not.** On 2026-12-19 two real agents each looked a made-up
 > person up and logged an interaction: Claude Code 2.1.353 starting rolly itself, and Codex 0.177.1
-> by address. Each was handed the same settings the commands below write, through a throwaway file,
-> so the commands themselves come from each agent's own help. Claude Code by address, Codex starting
-> rolly itself, and every other agent here have not been tried: their lines come from that agent's
-> help or documentation, read the same day, and the source is named.
+> by address. So those two agents and those two ways in are known to work. The `mcp add` commands
+> below were **not** run: each agent was given matching settings for one run only (Claude Code
+> through a throwaway file, Codex through options on its command line), and the commands come from
+> each agent's own help. Claude Code by address, Codex starting rolly itself, and every other agent
+> here have not been tried: their lines come from that agent's help or documentation, read the same
+> day, and the source is named.
 
 **Claude Code** (tried, starting rolly itself; lines from `claude mcp add --help`, version 2.1.353)
 
