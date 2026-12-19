@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -67,6 +68,16 @@ func (s *Service) Export(ctx context.Context) (*Workbook, error) {
 	people := [][]any{{"ID", "Name", "Email", "Other emails seen", "Company", "Role / headline", "Location", chat.Label, "LinkedIn", "Other links", "Sources", "Source details",
 		"LinkedIn connected on", "Staff", "Closeness (your rating)", "Outreach status", "Channels used", "Interactions logged", "Last interaction", "Notes",
 		"How you know them (evidence)", "Has photo", "Edited by you", "Hidden", "Merged with"}}
+	// The fields the owner added come after the page's own columns, so those keep their places.
+	var extra []meta.Field
+	widths := []int{12, 26, 30, 26, 28, 40, 22, 18, 40, 40, 26, 34, 14, 10, 14, 16, 18, 10, 14, 50, 50, 9, 9, 8, 22}
+	for _, fd := range m.Fields {
+		if !fd.System && fd.Active && fd.Exported {
+			extra = append(extra, fd)
+			people[0] = append(people[0], cell(fd.Label))
+			widths = append(widths, 24)
+		}
+	}
 	log := [][]any{{"ID", "Name", "Date", "Type", "What happened"}}
 	sources := [][]any{{"ID", "Name", "Source", "Cohort / detail", "Seen in", "Posts", "Last seen"}}
 	for _, p := range sn.people {
@@ -112,10 +123,14 @@ func (s *Service) Export(ctx context.Context) (*Workbook, error) {
 			last = entries[0].Date
 		}
 		join := func(items []string) any { return cell(strings.Join(items, "; ")) }
-		people = append(people, []any{c.ID, cell(c.Name()), join(c.List(meta.FieldEmails)), join(c.List(meta.FieldOtherEmails)), cell(c.Str(meta.FieldCompany)), cell(c.Str(meta.FieldRole)),
+		row := []any{c.ID, cell(c.Name()), join(c.List(meta.FieldEmails)), join(c.List(meta.FieldOtherEmails)), cell(c.Str(meta.FieldCompany)), cell(c.Str(meta.FieldRole)),
 			cell(c.Str(meta.FieldLocation)), cell(c.Str(meta.FieldChatHandle)), join(profiles), join(otherLinks), join(names), join(details),
 			c.Str(meta.FieldLIConnected), cell(c.Str(meta.FieldStaffGroup)), closeness, m.Label(meta.VocabStatus, status), join(channels), len(entries), last,
-			cell(c.Str(meta.FieldNote)), cell(strings.Join(c.List(meta.FieldEvidence), " | ")), yes(c.Photo != nil), yes(c.Edited || c.AddedByOwner), yes(c.Hidden), join(merged)})
+			cell(c.Str(meta.FieldNote)), cell(strings.Join(c.List(meta.FieldEvidence), " | ")), yes(c.Photo != nil), yes(c.Edited || c.AddedByOwner), yes(c.Hidden), join(merged)}
+		for _, fd := range extra {
+			row = append(row, exportValue(m, fd, c.Fields[fd.Key]))
+		}
+		people = append(people, row)
 		for _, e := range entries {
 			log = append(log, []any{c.ID, cell(c.Name()), e.Date, m.Label(meta.VocabType, e.Type), cell(e.Text)})
 		}
@@ -130,13 +145,46 @@ func (s *Service) Export(ctx context.Context) (*Workbook, error) {
 	return &Workbook{
 		FileName: fileWord(title) + "-" + today + ".xlsx",
 		Sheets: []Sheet{
-			{Name: "Contacts", Rows: people, Filter: true, Widths: []int{12, 26, 30, 26, 28, 40, 22, 18, 40, 40, 26, 34, 14, 10, 14, 16, 18, 10, 14, 50, 50, 9, 9, 8, 22}},
+			{Name: "Contacts", Rows: people, Filter: true, Widths: widths},
 			{Name: "Interactions", Rows: log, Filter: true, Widths: []int{12, 26, 12, 14, 70}},
 			{Name: "Sources", Rows: sources, Filter: true, Widths: []int{12, 26, 28, 22, 22, 8, 12}},
 			{Name: "About", Rows: about},
 		},
 		Contacts: len(people) - 1, Interactions: len(log) - 1,
 	}, nil
+}
+
+// exportValue writes one of the owner's own fields as a cell: a choice by its label, a list joined
+// with "; ", yes or no as "yes" or blank, a whole number as a number.
+func exportValue(m *meta.Meta, fd meta.Field, v any) any {
+	switch fd.Type {
+	case meta.TypeChoice:
+		if key := str(v); key != "" {
+			return cell(m.Label(fd.VocabKey, key))
+		}
+		return ""
+	case meta.TypeMultiChoice:
+		var labels []string
+		for _, key := range list(v) {
+			labels = append(labels, m.Label(fd.VocabKey, key))
+		}
+		return cell(strings.Join(labels, "; "))
+	case meta.TypeList, meta.TypeEmails, meta.TypeLinks:
+		return cell(strings.Join(list(v), "; "))
+	case meta.TypeBool:
+		b, _ := v.(bool)
+		return yes(b)
+	case meta.TypeNumber:
+		n, ok := number(v)
+		if !ok {
+			return ""
+		}
+		if n == float64(int(n)) {
+			return int(n)
+		}
+		return strconv.FormatFloat(n, 'f', -1, 64)
+	}
+	return cell(str(v))
 }
 
 // fileWord turns a title into something safe to use in a file name: letters and digits kept, every

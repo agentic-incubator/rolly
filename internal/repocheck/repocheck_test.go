@@ -50,7 +50,7 @@ func looksLikeData(path string) string {
 		return "it is inside a data folder"
 	case strings.HasSuffix(base, ".db") || strings.HasSuffix(base, ".db-wal") || strings.HasSuffix(base, ".db-shm") || strings.HasSuffix(base, ".sqlite"):
 		return "it is a database file"
-	case strings.HasPrefix(base, "rolly-backup-"):
+	case strings.HasPrefix(base, "rolly-backup-"), strings.HasPrefix(base, "rolly-setup-"), strings.HasPrefix(base, "rolly-before-upgrade-"):
 		return "it is a backup"
 	case base == "connections.csv" || base == "photos-thumbs.json":
 		return "it has the name of a LinkedIn or photos export"
@@ -89,12 +89,12 @@ func TestNoPersonalDataIsTracked(t *testing.T) {
 }
 
 func TestLooksLikeData(t *testing.T) {
-	for _, path := range []string{".rolly/rolly.db", "x/.rolly/photos/a.jpg", "notes/Connections.csv", "a/rolly.db-wal", "old.sqlite", "rolly-backup-20261218-093000.zip", "out/export.xlsx", "photos-thumbs.json"} {
+	for _, path := range []string{".rolly/rolly.db", "x/.rolly/photos/a.jpg", "notes/Connections.csv", "a/rolly.db-wal", "old.sqlite", "rolly-backup-20261218-093000.zip", "notes/rolly-setup-2026-12-18.json", "out/export.xlsx", "photos-thumbs.json"} {
 		if looksLikeData(path) == "" {
 			t.Errorf("%s should be caught", path)
 		}
 	}
-	for _, path := range []string{"internal/store/store.go", "internal/pagerules/testdata/page_golden.json", "docs/adr/ADR-004-data-folder-configurable.md", ".gitignore", "internal/store/migrations/0001_init.sql"} {
+	for _, path := range []string{"internal/store/store.go", "internal/pagerules/testdata/page_golden.json", "docs/adr/ADR-004-data-folder-configurable.md", ".gitignore", "internal/store/migrations/0001_init.sql", "internal/core/metafile.go", "docs/rolly-setup.md"} {
 		if why := looksLikeData(path); why != "" {
 			t.Errorf("%s should be allowed, but: %s", path, why)
 		}

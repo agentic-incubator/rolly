@@ -128,6 +128,10 @@ type Field struct {
 	System      bool   `json:"system"`
 	Rank        int    `json:"rank"`
 	Active      bool   `json:"active"`
+	// OnCard and Exported are switches for the fields the owner adds: shown on the card, and given a
+	// column in the Excel file. The built-in fields have fixed places in both.
+	OnCard   bool `json:"on_card"`
+	Exported bool `json:"exported"`
 }
 
 // IsList reports whether the field holds a list of values.
@@ -147,6 +151,7 @@ type View struct {
 	Sort   string          `json:"sort,omitempty"`
 	Rank   int             `json:"rank"`
 	System bool            `json:"system"`
+	Active bool            `json:"active"` // shown in the filter menu
 }
 
 // Meta is all of the metadata, loaded.
@@ -295,13 +300,13 @@ func Load(ctx context.Context, q Querier) (*Meta, error) {
 		return nil, err
 	}
 
-	rows, err = q.QueryContext(ctx, `SELECT key, label, type, layer, coalesce(vocab_key, ''), on_merge, agent_access, searchable, system, rank, active FROM field_def ORDER BY rank, key`)
+	rows, err = q.QueryContext(ctx, `SELECT key, label, type, layer, coalesce(vocab_key, ''), on_merge, agent_access, searchable, system, rank, active, on_card, exported FROM field_def ORDER BY rank, key`)
 	if err != nil {
 		return nil, err
 	}
 	for rows.Next() {
 		var f Field
-		if err := rows.Scan(&f.Key, &f.Label, &f.Type, &f.Layer, &f.VocabKey, &f.OnMerge, &f.AgentAccess, &f.Searchable, &f.System, &f.Rank, &f.Active); err != nil {
+		if err := rows.Scan(&f.Key, &f.Label, &f.Type, &f.Layer, &f.VocabKey, &f.OnMerge, &f.AgentAccess, &f.Searchable, &f.System, &f.Rank, &f.Active, &f.OnCard, &f.Exported); err != nil {
 			_ = rows.Close()
 			return nil, err
 		}
@@ -311,14 +316,14 @@ func Load(ctx context.Context, q Querier) (*Meta, error) {
 		return nil, err
 	}
 
-	rows, err = q.QueryContext(ctx, `SELECT key, label, filter, sort, rank, system FROM view_def ORDER BY rank, key`)
+	rows, err = q.QueryContext(ctx, `SELECT key, label, filter, sort, rank, system, active FROM view_def ORDER BY rank, key`)
 	if err != nil {
 		return nil, err
 	}
 	for rows.Next() {
 		var v View
 		var filter string
-		if err := rows.Scan(&v.Key, &v.Label, &filter, &v.Sort, &v.Rank, &v.System); err != nil {
+		if err := rows.Scan(&v.Key, &v.Label, &filter, &v.Sort, &v.Rank, &v.System, &v.Active); err != nil {
 			_ = rows.Close()
 			return nil, err
 		}
@@ -361,13 +366,25 @@ func Seed(ctx context.Context, tx *sql.Tx) error {
 	if err := s.Validate(); err != nil {
 		return fmt.Errorf("the starter set is not valid: %w", err)
 	}
-	keys := make([]string, 0, len(s.Vocabs))
-	for k := range s.Vocabs {
+	return s.Save(ctx, tx)
+}
+
+// Save writes the whole of the metadata, replacing what the database held. The admin rules change
+// the Meta in memory, check it with Validate, and then call this, so the database never holds a set
+// that does not hang together. The metadata is a hundred rows or so; writing all of it is cheap.
+func (m *Meta) Save(ctx context.Context, tx *sql.Tx) error {
+	for _, table := range []string{"field_def", "view_def", "vocab_option", "vocab", "setting"} {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM `+table); err != nil { //nolint:gosec // G202: the table names are the five written just above
+			return err
+		}
+	}
+	keys := make([]string, 0, len(m.Vocabs))
+	for k := range m.Vocabs {
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
 	for _, k := range keys {
-		v := s.Vocabs[k]
+		v := m.Vocabs[k]
 		if _, err := tx.ExecContext(ctx, `INSERT INTO vocab (key, label, system) VALUES (?, ?, ?)`, v.Key, v.Label, v.System); err != nil {
 			return err
 		}
@@ -377,24 +394,29 @@ func Seed(ctx context.Context, tx *sql.Tx) error {
 			}
 		}
 	}
-	for _, f := range s.Fields {
+	for _, f := range m.Fields {
 		var vocab any
 		if f.VocabKey != "" {
 			vocab = f.VocabKey
 		}
-		if _, err := tx.ExecContext(ctx, `INSERT INTO field_def (key, label, type, layer, vocab_key, on_merge, agent_access, searchable, system, rank, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			f.Key, f.Label, f.Type, f.Layer, vocab, f.OnMerge, f.AgentAccess, f.Searchable, f.System, f.Rank, f.Active); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO field_def (key, label, type, layer, vocab_key, on_merge, agent_access, searchable, system, rank, active, on_card, exported) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			f.Key, f.Label, f.Type, f.Layer, vocab, f.OnMerge, f.AgentAccess, f.Searchable, f.System, f.Rank, f.Active, f.OnCard, f.Exported); err != nil {
 			return err
 		}
 	}
-	for _, v := range s.Views {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO view_def (key, label, filter, sort, rank, system) VALUES (?, ?, ?, ?, ?, ?)`,
-			v.Key, v.Label, string(v.Filter), v.Sort, v.Rank, v.System); err != nil {
+	for _, v := range m.Views {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO view_def (key, label, filter, sort, rank, system, active) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			v.Key, v.Label, string(v.Filter), v.Sort, v.Rank, v.System, v.Active); err != nil {
 			return err
 		}
 	}
-	for k, v := range s.Settings {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO setting (key, value) VALUES (?, ?)`, k, v); err != nil {
+	names := make([]string, 0, len(m.Settings))
+	for k := range m.Settings {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	for _, k := range names {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO setting (key, value) VALUES (?, ?)`, k, m.Settings[k]); err != nil {
 			return err
 		}
 	}
@@ -529,42 +551,6 @@ func (m *Meta) SetSetting(ctx context.Context, tx *sql.Tx, key, value string) er
 	return nil
 }
 
-// The tests a view's filter may use. The web app works them out in build step 4; here they are only
-// checked, so a view that nothing can evaluate is never stored.
-var filterTests = map[string][]string{
-	"all":             nil,
-	"known":           nil,
-	"evidence_level":  {"key"},
-	"has_interaction": nil,
-	"invite_ready":    nil,
-	"status_flag":     {"flag"},
-	"closeness_flag":  {"flag"},
-	"marked":          nil,
-	"edited":          nil,
-	"duplicates":      nil,
-	"hidden":          nil,
-	"field":           {"field", "op"},
-}
-
-// ValidateFilter checks a view's filter: {"test": "<name>", ...its arguments}.
-func ValidateFilter(raw json.RawMessage) error {
-	var f map[string]any
-	if err := json.Unmarshal(raw, &f); err != nil {
-		return fmt.Errorf("the filter is not valid JSON: %w", err)
-	}
-	name, _ := f["test"].(string)
-	args, ok := filterTests[name]
-	if !ok {
-		return fmt.Errorf("the filter uses an unknown test %q", name)
-	}
-	for _, a := range args {
-		if s, _ := f[a].(string); s == "" {
-			return fmt.Errorf("the filter test %q needs %q", name, a)
-		}
-	}
-	return nil
-}
-
 // Validate checks that the metadata hangs together: every field points at a list that exists, every
 // list that needs a default has exactly one, and every view's filter can be understood.
 func (m *Meta) Validate() error {
@@ -616,8 +602,13 @@ func (m *Meta) Validate() error {
 			return fmt.Errorf("the built-in field %q is missing", key)
 		}
 	}
+	views := map[string]bool{}
 	for _, v := range m.Views {
-		if err := ValidateFilter(v.Filter); err != nil {
+		if views[v.Key] {
+			return fmt.Errorf("the view %q is defined twice", v.Key)
+		}
+		views[v.Key] = true
+		if err := m.ValidateFilter(v.Filter); err != nil {
 			return fmt.Errorf("view %q: %w", v.Key, err)
 		}
 	}

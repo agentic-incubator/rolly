@@ -135,7 +135,8 @@ func Starter() *Meta {
 
 	field := func(key, label, typ, layer, vocab, onMerge, access string, searchable bool) {
 		m.Fields = append(m.Fields, Field{Key: key, Label: label, Type: typ, Layer: layer, VocabKey: vocab,
-			OnMerge: onMerge, AgentAccess: access, Searchable: searchable, System: true, Rank: len(m.Fields) + 1, Active: true})
+			OnMerge: onMerge, AgentAccess: access, Searchable: searchable, System: true, Rank: len(m.Fields) + 1, Active: true,
+			OnCard: true, Exported: true})
 	}
 	// The six searchable fields come first, in the order the page searched them.
 	field(FieldName, "Name", TypeText, LayerRecord, "", MergeAlias, AccessWrite, true)
@@ -160,7 +161,7 @@ func Starter() *Meta {
 	field(FieldNote, "Other notes", TypeLongText, LayerMine, "", MergeKeep, AccessWrite, false)
 
 	view := func(key, label, filter string) {
-		m.Views = append(m.Views, View{Key: key, Label: label, Filter: json.RawMessage(filter), Rank: len(m.Views) + 1, System: true})
+		m.Views = append(m.Views, View{Key: key, Label: label, Filter: json.RawMessage(filter), Rank: len(m.Views) + 1, System: true, Active: true})
 	}
 	view("everyone", "Everyone", `{"test":"all"}`)
 	view("known", "Known to me", `{"test":"known"}`)

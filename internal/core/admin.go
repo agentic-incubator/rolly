@@ -99,6 +99,13 @@ func (s *Service) MoveOption(ctx context.Context, actor Actor, vocab, choice str
 				return fmt.Errorf("%w: the list %q has no choice %q", ErrNotFound, vocab, choice)
 			}
 		}
+		if !meta.RulesFor(vocab).Reorder {
+			return fmt.Errorf("%w: the order of %q is fixed", ErrInvalid, v.Label)
+		}
+		// Closeness runs from "not rated" upwards, and the rest of rolly counts on that first place.
+		if vocab == meta.VocabCloseness && len(v.Options) > 0 && v.Options[0].Flag(meta.FlagUnrated) && (opt.Key == v.Options[0].Key) != (position == 1) {
+			return fmt.Errorf("%w: %q stays first in this list", ErrInvalid, v.Options[0].Label)
+		}
 		order := func() []string {
 			keys := make([]string, len(v.Options))
 			for i, o := range v.Options {

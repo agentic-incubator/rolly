@@ -39,8 +39,9 @@ func sameEntry(a, b Interaction) bool {
 	return a.Date == b.Date && a.Type == b.Type && a.Text == b.Text && a.At == b.At
 }
 
-// entry checks what was given and fills the gaps.
-func (w *writer) entry(in EntryInput) (EntryInput, error) {
+// entry checks what was given and fills the gaps. held is the kind an entry being corrected already
+// has: it may keep that kind even after the owner has switched the kind off.
+func (w *writer) entry(in EntryInput, held string) (EntryInput, error) {
 	in.Text = pagerules.Trim(in.Text)
 	if in.Text == "" {
 		return in, fmt.Errorf("%w: say what happened", ErrInvalid)
@@ -54,7 +55,7 @@ func (w *writer) entry(in EntryInput) (EntryInput, error) {
 	if in.Type == "" {
 		in.Type = w.m.Default(meta.VocabType)
 	}
-	if o, ok := w.m.Option(meta.VocabType, in.Type); !ok || !o.Active {
+	if o, ok := w.m.Option(meta.VocabType, in.Type); !ok || (!o.Active && in.Type != held) {
 		return in, fmt.Errorf("%w: %q is not a kind of interaction", ErrInvalid, in.Type)
 	}
 	return in, nil
@@ -130,7 +131,7 @@ func (w *writer) logEntry(contactID string, in EntryInput) (Interaction, int64, 
 	if _, err := w.contact(contactID); err != nil {
 		return it, 0, err
 	}
-	in, err := w.entry(in)
+	in, err := w.entry(in, "")
 	if err != nil {
 		return it, 0, err
 	}
@@ -173,7 +174,7 @@ func (s *Service) UpdateInteraction(ctx context.Context, actor Actor, contactID,
 		if old.RemovedAt != 0 {
 			return fmt.Errorf("%w: this history entry was removed", ErrNotFound)
 		}
-		in, err := w.entry(in)
+		in, err := w.entry(in, old.Type)
 		if err != nil {
 			return err
 		}

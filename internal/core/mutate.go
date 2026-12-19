@@ -25,7 +25,14 @@ func validDate(s string) bool {
 // normalize checks a value against a field's type and returns it in the form rolly stores: texts
 // trimmed, emails in lower case, choices as keys from the field's list. An empty text comes back as
 // nil, which means "clear this field".
-func normalize(m *meta.Meta, fd meta.Field, value any) (any, error) {
+func normalize(m *meta.Meta, fd meta.Field, value, held any) (any, error) {
+	// A choice the owner has switched off is no longer offered, but a person who already has it keeps
+	// it: otherwise ticking one more channel would fail because of an old one.
+	stillHeld := func(key string) bool { return str(held) == key || contains(list(held), key) }
+	usable := func(key string) bool {
+		o, found := m.Option(fd.VocabKey, key)
+		return found && (o.Active || stillHeld(key))
+	}
 	bad := func(want string) (any, error) {
 		return nil, fmt.Errorf("%w: the field %q takes %s", ErrInvalid, fd.Key, want)
 	}
@@ -79,7 +86,7 @@ func normalize(m *meta.Meta, fd meta.Field, value any) (any, error) {
 		if s == "" {
 			return nil, nil
 		}
-		if o, found := m.Option(fd.VocabKey, s); !found || !o.Active {
+		if !usable(s) {
 			return nil, fmt.Errorf("%w: %q is not a choice in the %s list", ErrInvalid, s, fd.VocabKey)
 		}
 		return s, nil
@@ -90,7 +97,7 @@ func normalize(m *meta.Meta, fd meta.Field, value any) (any, error) {
 		}
 		items = uniq(items)
 		for _, s := range items {
-			if o, found := m.Option(fd.VocabKey, s); !found || !o.Active {
+			if !usable(s) {
 				return nil, fmt.Errorf("%w: %q is not a choice in the %s list", ErrInvalid, s, fd.VocabKey)
 			}
 		}
@@ -162,18 +169,18 @@ func (s *Service) SetMine(ctx context.Context, actor Actor, contactID, field str
 		if err != nil {
 			return err
 		}
-		v, err := normalize(w.m, fd, value)
-		if err != nil {
-			return err
-		}
-		if empty(v) {
-			v = nil
-		}
 		mine, err := w.mine(contactID)
 		if err != nil {
 			return err
 		}
 		before := mine.Fields[field]
+		v, err := normalize(w.m, fd, value, before)
+		if err != nil {
+			return err
+		}
+		if empty(v) && fd.Type != meta.TypeNumber { // a number may be 0
+			v = nil
+		}
 		if sameJSON(before, v) {
 			return nil
 		}
@@ -249,7 +256,7 @@ func (s *Service) SaveEdit(ctx context.Context, actor Actor, contactID string, p
 			if err != nil {
 				return err
 			}
-			v, err := normalize(w.m, fd, value)
+			v, err := normalize(w.m, fd, value, base.fields[key])
 			if err != nil {
 				return err
 			}

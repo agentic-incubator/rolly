@@ -35,7 +35,7 @@ const DefaultName = ".rolly"
 const (
 	PhotosDir  = "photos"
 	ImportsDir = "imports"
-	BackupsDir = "backups"
+	BackupsDir = store.BackupsDir
 )
 
 // Env is what the lookup reads from the outside world. Tests fill it in by hand, so they never touch

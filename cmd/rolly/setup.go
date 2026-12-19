@@ -72,6 +72,7 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 		if db, err = store.Open(ctx, found.DB()); err != nil {
 			return err
 		}
+		a.sayUpgrade(db)
 		a.out("There is already a rolodex in %s. It was left as it is.\n", found.Dir)
 	case err != nil:
 		return err
@@ -168,6 +169,9 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 			say(false, "The database cannot be opened: %v", err)
 		}
 		return done()
+	}
+	if from, copyPath := db.Upgraded(); from != 0 {
+		say(true, "The database was upgraded to work with this rolly (from format %d to %d). A copy from just before is at %s", from, store.SchemaVersion(), copyPath)
 	}
 	defer db.Close()
 	v, err := db.Version(ctx)

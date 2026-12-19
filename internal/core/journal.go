@@ -315,8 +315,10 @@ func (w *writer) undo(c Change, d changeDetail) error {
 		return fmt.Errorf("%w: to take back an unmerge, merge the two people again", ErrInvalid)
 	case actImport:
 		return fmt.Errorf("%w: an import cannot be undone from here. Restore the backup made just before it", ErrInvalid)
-	case actMetaOption, actMetaSetting:
-		return fmt.Errorf("%w: a change to a list or a setting is not undone from here. Set it back the way it was", ErrInvalid)
+	case actMetaOption, actMetaSetting, actMetaList, actMetaField, actMetaView, actMetaFile:
+		return fmt.Errorf("%w: a change to a list, a field, a view or a setting is not undone from here. Set it back the way it was in the admin screens", ErrInvalid)
+	case actTokenCreate, actTokenRevoke:
+		return fmt.Errorf("%w: a token is not undone from here. Revoke it, or make a new one, in the admin screens", ErrInvalid)
 	case actUndo:
 		return fmt.Errorf("%w: an undo cannot itself be undone. Make the change again", ErrInvalid)
 	}

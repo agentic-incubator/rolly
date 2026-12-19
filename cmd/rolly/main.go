@@ -58,6 +58,13 @@ type app struct {
 
 func (a *app) out(format string, args ...any) { fmt.Fprintf(a.stdout, format, args...) }
 
+// sayUpgrade tells the owner when opening the database upgraded it, and where the copy from before is.
+func (a *app) sayUpgrade(db *store.DB) {
+	if from, copyPath := db.Upgraded(); from != 0 {
+		fmt.Fprintf(a.stderr, "rolly upgraded your database to work with this version (from format %d to %d). A copy from just before is at %s\n", from, store.SchemaVersion(), copyPath)
+	}
+}
+
 // usageError is a command line that was not understood.
 type usageError struct{ msg string }
 
@@ -229,6 +236,7 @@ func (a *app) open(ctx context.Context) (*opened, error) {
 	if err != nil {
 		return nil, err
 	}
+	a.sayUpgrade(db)
 	svc := core.New(db, found.Photos())
 	svc.Now = a.now
 	return &opened{found: found, db: db, core: svc}, nil

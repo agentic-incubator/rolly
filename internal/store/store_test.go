@@ -195,3 +195,110 @@ func TestDataVersionMovesOnEveryCommit(t *testing.T) {
 		t.Fatal("the number did not move after another rolly's change")
 	}
 }
+
+// An upgrade changes the owner's file, so a copy is saved first, and the copy is the file as it was.
+func TestAnUpgradeCopiesTheDatabaseFirst(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	path := filepath.Join(dir, FileName)
+
+	// A version 1 database, made the way version 1 of rolly made it, holding one row.
+	ms, err := migrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ms) < 2 {
+		t.Skip("there is only one schema version, so there is nothing to upgrade from")
+	}
+	raw, err := sql.Open("sqlite", dsn(path, false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, stmt := range []string{ms[0].sql, `PRAGMA user_version = 1`, `INSERT INTO setting (key, value) VALUES ('title', 'kept')`} {
+		if _, err := raw.ExecContext(ctx, stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := raw.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	db, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	if v, _ := db.Version(ctx); v != SchemaVersion() {
+		t.Fatalf("after Open the file is version %d, want %d", v, SchemaVersion())
+	}
+	from, copyPath := db.Upgraded()
+	if from != 1 || copyPath == "" {
+		t.Fatalf("Upgraded() = %d, %q; want 1 and the copy's path", from, copyPath)
+	}
+	if filepath.Dir(copyPath) != filepath.Join(dir, BackupsDir) {
+		t.Errorf("the copy went to %s, want the backups folder", copyPath)
+	}
+	if runtime.GOOS != "windows" {
+		info, err := os.Stat(copyPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Mode().Perm() != 0o600 {
+			t.Errorf("the copy's permissions are %v, want only the owner", info.Mode().Perm())
+		}
+	}
+	old, err := sql.Open("sqlite", dsn(copyPath, true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = old.Close() }()
+	var v int
+	var title string
+	if err := old.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&v); err != nil {
+		t.Fatal(err)
+	}
+	if err := old.QueryRowContext(ctx, `SELECT value FROM setting WHERE key = 'title'`).Scan(&title); err != nil {
+		t.Fatal(err)
+	}
+	if v != 1 || title != "kept" {
+		t.Errorf("the copy is version %d with title %q, want version 1 and the row that was there", v, title)
+	}
+	// The upgraded file has what version 2 added, and still has the row.
+	if _, err := db.Reader().ExecContext(ctx, `SELECT id FROM token LIMIT 1`); err != nil {
+		t.Errorf("the upgraded file has no token table: %v", err)
+	}
+
+	// Opening again upgrades nothing and copies nothing.
+	_ = db.Close()
+	again, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = again.Close() }()
+	if from, copyPath := again.Upgraded(); from != 0 || copyPath != "" {
+		t.Errorf("a second Open says it upgraded: %d, %q", from, copyPath)
+	}
+	entries, err := os.ReadDir(filepath.Join(dir, BackupsDir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Errorf("the backups folder holds %d files, want the one copy", len(entries))
+	}
+}
+
+// A brand new database has nothing to lose, so no copy is made.
+func TestANewDatabaseMakesNoCopy(t *testing.T) {
+	dir := t.TempDir()
+	db, err := Create(context.Background(), filepath.Join(dir, FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = db.Close() }()
+	if from, copyPath := db.Upgraded(); from != 0 || copyPath != "" {
+		t.Errorf("a new database says it was upgraded: %d, %q", from, copyPath)
+	}
+	if _, err := os.Stat(filepath.Join(dir, BackupsDir)); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a new database made a backups folder: %v", err)
+	}
+}

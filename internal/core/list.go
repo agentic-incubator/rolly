@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -203,22 +204,11 @@ func (sn *snapshot) inviteReady(p *person) bool {
 		(sn.m.HasFlag(meta.VocabCloseness, c.Str(meta.FieldCloseness), meta.FlagWarm) || c.Interactions > 0)
 }
 
-// viewFilter is a view's filter, as stored: {"test": "<name>", ...its arguments}.
-type viewFilter struct {
-	Test  string `json:"test"`
-	Key   string `json:"key"`
-	Flag  string `json:"flag"`
-	Field string `json:"field"`
-	Op    string `json:"op"`
-	Value string `json:"value"`
-}
-
 // viewTest turns a view into a test on one person. The hidden view is the only one that shows hidden
 // people; onlyHidden says so.
 func (sn *snapshot) viewTest(key string) (test func(*person) bool, onlyHidden bool, err error) {
-	everyone := func(*person) bool { return true }
 	if key == "" {
-		return everyone, false, nil
+		return func(*person) bool { return true }, false, nil
 	}
 	var view *meta.View
 	for i := range sn.m.Views {
@@ -229,62 +219,135 @@ func (sn *snapshot) viewTest(key string) (test func(*person) bool, onlyHidden bo
 	if view == nil {
 		return nil, false, fmt.Errorf("%w: there is no view %q", ErrInvalid, key)
 	}
-	var f viewFilter
-	if err := json.Unmarshal(view.Filter, &f); err != nil {
+	f, err := meta.ParseFilter(view.Filter)
+	if err != nil {
 		return nil, false, fmt.Errorf("the view %q has a filter rolly cannot read: %w", key, err)
 	}
+	test, err = sn.filterTest(key, f)
+	return test, f.Test == "hidden", err
+}
+
+// filterTest turns one filter into a test on one person.
+func (sn *snapshot) filterTest(view string, f meta.Filter) (func(*person) bool, error) {
+	everyone := func(*person) bool { return true }
 	switch f.Test {
-	case "all":
-		return everyone, false, nil
+	case "all", "hidden":
+		return everyone, nil
 	case "known":
-		return sn.known, false, nil
+		return sn.known, nil
 	case "evidence_level":
-		return func(p *person) bool { return p.c.Str(meta.FieldEvidenceLvl) == f.Key }, false, nil
+		return func(p *person) bool { return p.c.Str(meta.FieldEvidenceLvl) == f.Key }, nil
 	case "has_interaction":
-		return func(p *person) bool { return p.c.Interactions > 0 }, false, nil
+		return func(p *person) bool { return p.c.Interactions > 0 }, nil
 	case "invite_ready":
-		return sn.inviteReady, false, nil
+		return sn.inviteReady, nil
 	case "status_flag":
-		return func(p *person) bool { return sn.m.HasFlag(meta.VocabStatus, p.c.Str(meta.FieldStatus), f.Flag) }, false, nil
+		return func(p *person) bool { return sn.m.HasFlag(meta.VocabStatus, p.c.Str(meta.FieldStatus), f.Flag) }, nil
 	case "closeness_flag":
-		return func(p *person) bool { return sn.m.HasFlag(meta.VocabCloseness, p.c.Str(meta.FieldCloseness), f.Flag) }, false, nil
+		return func(p *person) bool { return sn.m.HasFlag(meta.VocabCloseness, p.c.Str(meta.FieldCloseness), f.Flag) }, nil
 	case "marked":
-		return func(p *person) bool { return p.c.Marked }, false, nil
+		return func(p *person) bool { return p.c.Marked }, nil
 	case "edited":
-		return func(p *person) bool { return p.c.Edited || p.c.AddedByOwner }, false, nil
+		return func(p *person) bool { return p.c.Edited || p.c.AddedByOwner }, nil
 	case "duplicates":
 		dups := sn.duplicates()
-		return func(p *person) bool { _, ok := dups[p.c.ID]; return ok }, false, nil
-	case "hidden":
-		return everyone, true, nil
+		return func(p *person) bool { _, ok := dups[p.c.ID]; return ok }, nil
+	case meta.TestAllOf:
+		tests := make([]func(*person) bool, 0, len(f.Of))
+		for _, sub := range f.Of {
+			t, err := sn.filterTest(view, sub)
+			if err != nil {
+				return nil, err
+			}
+			tests = append(tests, t)
+		}
+		return func(p *person) bool {
+			for _, t := range tests {
+				if !t(p) {
+					return false
+				}
+			}
+			return true
+		}, nil
 	case "field":
-		if _, ok := sn.m.Field(f.Field); !ok {
-			return nil, false, fmt.Errorf("the view %q tests a field that does not exist: %q", key, f.Field)
+		fd, ok := sn.m.Field(f.Field)
+		if !ok {
+			return nil, fmt.Errorf("the view %q tests a field that does not exist: %q", view, f.Field)
 		}
-		switch f.Op {
-		case "set":
-			return func(p *person) bool { return !empty(p.c.Fields[f.Field]) }, false, nil
-		case "empty":
-			return func(p *person) bool { return empty(p.c.Fields[f.Field]) }, false, nil
-		case "is":
-			return func(p *person) bool { return p.c.Str(f.Field) == f.Value || contains(p.c.List(f.Field), f.Value) }, false, nil
-		case "contains":
-			want := pagerules.Lower(f.Value)
-			return func(p *person) bool {
-				return strings.Contains(pagerules.Lower(p.c.Str(f.Field)+" "+strings.Join(p.c.List(f.Field), " ")), want)
-			}, false, nil
-		}
-		return nil, false, fmt.Errorf("the view %q uses a comparison rolly does not know: %q", key, f.Op)
+		return fieldTest(view, fd, f)
 	}
-	return nil, false, fmt.Errorf("the view %q uses a test rolly cannot work out: %q", key, f.Test)
+	return nil, fmt.Errorf("the view %q uses a test rolly cannot work out: %q", view, f.Test)
+}
+
+// fieldTest compares one field of a person with a value. A field the owner has switched off still
+// holds its values, so a view on it keeps working.
+func fieldTest(view string, fd meta.Field, f meta.Filter) (func(*person) bool, error) {
+	key := fd.Key
+	switch f.Op {
+	case meta.OpSet, meta.OpEmpty:
+		want := f.Op == meta.OpSet
+		if fd.Type == meta.TypeNumber { // 0 is a value
+			return func(p *person) bool { _, ok := number(p.c.Fields[key]); return ok == want }, nil
+		}
+		return func(p *person) bool { return !empty(p.c.Fields[key]) == want }, nil
+	case meta.OpIs:
+		switch fd.Type {
+		case meta.TypeBool:
+			want := f.Value == "true"
+			return func(p *person) bool { b, _ := p.c.Fields[key].(bool); return b == want }, nil
+		case meta.TypeNumber:
+			want, err := strconv.ParseFloat(strings.TrimSpace(f.Value), 64)
+			if err != nil {
+				return nil, fmt.Errorf("the view %q compares a number with %q", view, f.Value)
+			}
+			return func(p *person) bool { n, ok := number(p.c.Fields[key]); return ok && n == want }, nil
+		}
+		return func(p *person) bool { return p.c.Str(key) == f.Value || contains(p.c.List(key), f.Value) }, nil
+	case meta.OpContains:
+		want := pagerules.Lower(f.Value)
+		return func(p *person) bool {
+			return strings.Contains(pagerules.Lower(p.c.Str(key)+" "+strings.Join(p.c.List(key), " ")), want)
+		}, nil
+	case meta.OpBefore, meta.OpAfter:
+		if !validDate(f.Value) {
+			return nil, fmt.Errorf("the view %q compares a date with %q, which is not written as YYYY-MM-DD", view, f.Value)
+		}
+		before := f.Op == meta.OpBefore
+		return func(p *person) bool {
+			d := p.c.Str(key)
+			return d != "" && ((before && d < f.Value) || (!before && d > f.Value))
+		}, nil
+	case meta.OpAtLeast, meta.OpAtMost:
+		want, err := strconv.ParseFloat(strings.TrimSpace(f.Value), 64)
+		if err != nil {
+			return nil, fmt.Errorf("the view %q compares a number with %q", view, f.Value)
+		}
+		least := f.Op == meta.OpAtLeast
+		return func(p *person) bool {
+			n, ok := number(p.c.Fields[key])
+			return ok && ((least && n >= want) || (!least && n <= want))
+		}, nil
+	}
+	return nil, fmt.Errorf("the view %q uses a comparison rolly does not know: %q", view, f.Op)
+}
+
+// number reads a number field's value.
+func number(v any) (float64, bool) {
+	switch n := v.(type) {
+	case float64:
+		return n, true
+	case int:
+		return float64(n), true
+	}
+	return 0, false
 }
 
 // isDuplicatesView reports whether a view is the duplicate finder, which has an order of its own.
 func (sn *snapshot) isDuplicatesView(key string) bool {
 	for _, v := range sn.m.Views {
 		if v.Key == key {
-			var f viewFilter
-			return json.Unmarshal(v.Filter, &f) == nil && f.Test == "duplicates"
+			f, err := meta.ParseFilter(v.Filter)
+			return err == nil && f.Test == "duplicates"
 		}
 	}
 	return false

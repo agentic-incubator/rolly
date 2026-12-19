@@ -519,7 +519,7 @@ func finish(m *meta.Meta, p *picture, root string, h historySummary, photos *pho
 		Edited: p.edited, AddedByOwner: p.isNew, Hidden: p.row.hidden, Merged: receipts,
 		Interactions: h.count, LastInteraction: h.last}
 	for k, v := range p.fields {
-		if !empty(v) {
+		if !empty(v) || (v != nil && isNumber(v)) { // a number may be 0
 			c.Fields[k] = v
 		}
 	}

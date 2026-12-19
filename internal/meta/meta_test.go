@@ -177,7 +177,7 @@ func TestValidate(t *testing.T) {
 		t.Error("an interaction type that implies an unknown channel passed")
 	}
 	for _, f := range []string{`{"test":"nope"}`, `{"test":"status_flag"}`, `not json`} {
-		if err := ValidateFilter(json.RawMessage(f)); err == nil {
+		if err := Starter().ValidateFilter(json.RawMessage(f)); err == nil {
 			t.Errorf("filter %s passed", f)
 		}
 	}

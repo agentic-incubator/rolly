@@ -20,12 +20,17 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	_ "modernc.org/sqlite" // the pure-Go SQLite driver
 )
 
 //go:embed migrations/*.sql
 var migrationFiles embed.FS
+
+// BackupsDir is the folder, beside the database, where backups go. The copy made before an upgrade
+// goes there too.
+const BackupsDir = "backups"
 
 // FileName is the database's name inside the data folder.
 const FileName = "rolly.db"
@@ -44,7 +49,14 @@ type DB struct {
 
 	watchMu sync.Mutex
 	watch   *sql.Conn // one read-only connection kept for DataVersion
+
+	upgradedFrom int    // the version the file had before this Open upgraded it; 0 when it did not
+	upgradeCopy  string // the copy of the database made just before that upgrade
 }
+
+// Upgraded reports whether opening the database upgraded it. from is the version the file had, and
+// copyPath is the copy rolly saved just before changing anything. from is 0 when nothing was upgraded.
+func (d *DB) Upgraded() (from int, copyPath string) { return d.upgradedFrom, d.upgradeCopy }
 
 // How long, in milliseconds, a statement waits for a lock another rolly holds before it fails.
 const (
@@ -280,7 +292,19 @@ func (d *DB) migrate(ctx context.Context) error {
 		return err
 	}
 	if v > len(ms) {
-		return fmt.Errorf("the database was written by a newer rolly (version %d, this rolly knows %d)", v, len(ms))
+		return fmt.Errorf("the database was written by a newer rolly (version %d, this rolly knows %d). Use that newer rolly, or put back a backup made by this one", v, len(ms))
+	}
+	// A database that already holds data is copied before it is changed. No copy, no upgrade.
+	if v > 0 && v < len(ms) {
+		dir := filepath.Join(filepath.Dir(d.path), BackupsDir)
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return fmt.Errorf("make the folder for the copy that comes before an upgrade: %w", err)
+		}
+		copyPath := filepath.Join(dir, fmt.Sprintf("rolly-before-upgrade-v%d-%s.db", v, time.Now().Format("20060102-150405.000")))
+		if err := d.SnapshotTo(ctx, copyPath); err != nil {
+			return fmt.Errorf("copy the database before upgrading it (nothing was changed): %w", err)
+		}
+		d.upgradedFrom, d.upgradeCopy = v, copyPath
 	}
 	for _, m := range ms[v:] {
 		err := d.Write(ctx, func(tx *sql.Tx) error {
