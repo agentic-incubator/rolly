@@ -470,6 +470,7 @@ sequenceDiagram
   participant Door as Remote door (its own port)
   participant Setup as Set-up screens (main port)
   Note over App,Door: Everything from outside reaches the door through your tunnel
+  Setup->>Door: You press Connect an app (ten minutes start)
   App->>Door: Who signs me in?
   Door-->>App: Two small files with the addresses
   App->>Door: I am an app, and I return to claude.ai
@@ -502,18 +503,23 @@ What keeps it safe:
   swapped each time it is used, and using an old one ends the connection. A token made for one
   address is refused after the address changes. Local and remote tokens never work at each other's
   door.
+- **New apps only when the owner asks.** The door takes an app's introduction, or a new sign-in,
+  only in the ten minutes after the owner presses "Connect an app" in set-up. It starts closed, a
+  restart closes it, and approving a sign-in closes it. Apps already approved are not touched.
 - **Only known sites.** An app may introduce itself only if it returns the owner's browser to
   Claude's or ChatGPT's published address. rolly never downloads a file about an app. Any account
   on those sites can ask; the owner's approval decides who gets in.
 - **Off means off.** Switching off, or changing the address, ends every connection and deletes every
   remote token.
 
-What it does not stop, said plainly: a stranger who knows the public address can fill the ten
-waiting places or the forty app places, and so block **new** sign-ins for a while. And a link sent
-to the owner can open a real sign-in page; the page warns against going on. ADR-007 records the
-security review, what it found, and one more guard that was offered and not built.
+What it does not stop, said plainly: in the ten minutes after the owner presses "Connect an app",
+a stranger who knows the public address can fill the ten waiting places or the forty app places,
+and so turn the owner's own app away. And a link that reaches the owner in those minutes can open a
+real sign-in page; the page warns against going on. ADR-007 records the security review, what it
+found, and what each guard does and does not do.
 
-Sign-ins in progress are kept in memory, so restarting rolly drops them. Connections and tokens are
+Sign-ins in progress, and the ten minutes for a new app, are kept in memory, so restarting rolly
+drops them. Connections and tokens are
 in the database (version 5): `remote_client`, `remote_grant` and `remote_token`.
 
 ## Safety

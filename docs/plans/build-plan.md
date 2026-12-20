@@ -409,8 +409,8 @@ tried with Claude or ChatGPT.
 - **No new dependency.** The sign-in is written with the standard library.
 - **Tested in-process, with nothing exposed.** Every test uses a made-up address and a pretend app.
   The tests cover a whole sign-in, a look-up and a change that is then undone, and each refusal the
-  decision record lists. After the review's fixes, 37 guards were each switched off in turn, and
-  each time at least one test failed. `rolly serve` is tested to open the second port only when the
+  decision record lists. After the review's fixes and the "Connect an app" button, 48 guards were each
+  switched off in turn on a copy of the committed code, and each time at least one test failed. `rolly serve` is tested to open the second port only when the
   door is on, and on `127.0.0.1` only. A browser check on made-up people showed four waiting
   requests with no code among them, a wrong code refused, the right code approved, the connections
   table, and no sideways scrolling at phone width. One whole sign-in was then run by hand against
@@ -424,10 +424,19 @@ tried with Claude or ChatGPT.
   junk could stop an approved app from collecting its tokens (fixed). The same reader then looked
   at the fixes: it agreed both were closed, and found two small leftovers, fixed since. ADR-007 also
   lists the few guards that still have no test of their own.
-- **Still open after the review.** A stranger who knows the address can block new sign-ins for a
-  while. A link sent to the owner opens a real sign-in page, which warns against going on. A
-  "Connect an app" button that would close both was offered and is not built: it adds a step to the
-  flow the owner picked, so it is the owner's to choose.
+- **The "Connect an app" button** was the review's last suggestion. It was put to the owner, who
+  chose on 2026-12-20 to build it. The door now takes a new app, or a new sign-in, only in the ten
+  minutes after the owner presses the button in set-up. A browser check on made-up people showed
+  the door refusing before the press, taking an app after it, keeping a half-typed code through a
+  redraw, and refusing again once the sign-in was approved.
+- **Still open, and narrower.** Inside those ten minutes a stranger who is already knocking can
+  still fill the waiting places, and a link that reaches the owner then still opens a real sign-in
+  page, which warns against going on. Outside them neither can happen. The question put to the
+  owner said the button "would close" both; ADR-007 gives the accurate version. The reviewer read
+  the button's code and agreed it does what it says. It also said plainly that a stranger who keeps
+  knocking can still turn a new app away during those minutes, and that a tunnel address nobody can
+  guess is the real defence. Two small changes followed: a full list of apps now makes room for a
+  new one, and the closed page gives its warning first.
 - **Not done, and said plainly.** No tunnel was started and no real app connected. Three things in
   the apps' own documents could not be confirmed (they are listed in ADR-007). The owner's own
   rolodex has not been opened by this build; the first time it is, rolly copies the database and
@@ -449,10 +458,13 @@ tried with Claude or ChatGPT.
 7. The main port refuses requests that carry a proxy's marks. Someone who puts their own proxy in
    front of rolly's screens on purpose would have to stop.
 8. A connection is named after the site it returns to: "claude.ai (remote)", then "(remote 2)".
-9. At most 40 apps may have introduced themselves at once, and 10 sign-ins may wait at once. A
-   stranger who knows the address can fill those. That blocks new sign-ins for a while and touches
-   nothing else.
+9. At most 40 apps may be recorded at once (a full list forgets the oldest with no working
+   connection to make room), and 10 sign-ins may wait at once. A
+   stranger who knows the address can fill those, but only in the ten minutes after the owner
+   presses "Connect an app". That turns a new app away for a while and touches nothing else.
 10. Sign-ins in progress are kept in memory. Restarting rolly drops them; approved connections stay.
+11. Approving a sign-in ends the ten minutes for a new app, so one press of "Connect an app" is for
+    one app. The owner chose the button; ending it on approval is the builder's addition.
 
 ## Step 9: Packaging and releases
 

@@ -273,8 +273,13 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
   your browser back to one of those two sites. That does not mean only you can ask: anyone who
   learns your public address can ask from their own account there. Asking gets them nothing. A
   request is approved only by typing its code, and only the browser that asked can see the code.
-- **A stranger can get in the way, not in.** Someone who knows the address can fill the short
-  waiting list, so that a new app cannot connect for a while. Apps already connected keep working.
+- **New apps connect only when you say so.** The door takes a new app only in the ten minutes
+  after you press **Connect an app** in rolly. At any other time a stranger who knows the address
+  can start nothing.
+- **A stranger can get in the way, not in.** In those ten minutes, someone who knows the address
+  and keeps knocking can fill the short waiting list, so that your app is turned away. Apps already
+  connected keep working throughout. The real defence is a tunnel address nobody can guess: do not
+  share it, and get a new one from your tunnel if it gets out.
 
 **The steps**
 
@@ -287,15 +292,21 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
 4. **Point your tunnel at that address, and at nothing else.** Never point a tunnel at the address in
    your browser's bar: that one is your rolodex itself. As a second guard, rolly's own screens refuse
    a request that carries a tunnel's marks.
-5. **Add rolly in the chat app** as a connector, with your public address followed by `/mcp`.
-6. **Approve it on this computer.** The app opens a page in your browser that shows a short code.
+5. **Press Connect an app.** In rolly's **Agents** screen, under **Remote door**. You now have ten
+   minutes. Do this first each time you connect an app, or connect one again.
+6. **Add rolly in the chat app** as a connector, with your public address followed by `/mcp`, and
+   press Connect there.
+7. **Approve it on this computer.** The app opens a page in your browser that shows a short code.
    Open rolly's **Agents** screen and type that code under **Remote door**. Choose what the app may
    do ("Look people up" is already picked) and press **Approve**. Nothing is typed on the public
-   page, and a request nobody answers ends after five minutes.
+   page, and a request nobody answers ends after five minutes. Approving ends the ten minutes: to
+   connect a second app, press **Connect an app** again.
 
 **One rule to keep.** Type a code only if you pressed Connect in the chat app yourself, a moment
 ago. If a link, an email or a message brought you to a page with a code, close it and approve
-nothing: someone may be trying to connect their own account to your rolodex.
+nothing: someone may be trying to connect their own account to your rolodex. The same goes for a
+page that says rolly is not taking new connections: press **Connect an app** only when you are the
+one connecting an app.
 
 **Afterwards**
 
@@ -305,8 +316,9 @@ nothing: someone may be trying to connect their own account to your rolodex.
 - A connection gets the same tools as an agent on this computer with the same choice, and no more.
 - Switching the door off, or changing the address, ends every connection at once. A connection
   nobody has used for 30 days ends too, and the list says why.
-- If a connection stops working by itself, connect the app again and approve it again. rolly ends a
-  connection when it sees the same renewal twice, because it cannot tell a retry from a copy.
+- If a connection stops working by itself, press **Connect an app**, connect the app again and
+  approve it again. rolly ends a connection when it sees the same renewal twice, because it cannot
+  tell a retry from a copy.
 - The remote door stays on between runs until you switch it off. `rolly serve` says so each time.
 
 ## Read more

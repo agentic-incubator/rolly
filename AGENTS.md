@@ -65,7 +65,9 @@ before changing anything.
   against the fixed list in `internal/core/remote.go`, and rolly never fetches a file about an app.
   A sign-in's short code goes to the public page of the browser that started it and nowhere else:
   never send it to the set-up screens, a log or a list. A limit on a remote address is a limit for
-  everybody, so put none where a stranger using it up would stop an approved app.
+  everybody, so put none where a stranger using it up would stop an approved app. The door takes a
+  new app or a new sign-in only in the ten minutes after the owner presses "Connect an app": it
+  starts closed, only the set-up screens open it, and that check comes first in both handlers.
 - An agent you run while building gets a throwaway set-up of its own, a token from a practice
   folder, and `--data-dir` and `ROLLY_CONFIG` both pointing at scratch. An agent that starts
   `rolly mcp` with neither would open the owner's real data. Ask the owner before the first run with

@@ -1,9 +1,11 @@
 # ADR-007: The remote door: its own port, and a sign-in approved on this computer
 
-**Status:** Accepted in part (2026-12-20). The owner made the three choices marked **Owner's
-choice** below. Everything else is the builder's proposal, and is the owner's to change. Built,
-tested in-process and reviewed on 2026-12-20; the review changed parts of sections 3, 5, 6 and 8,
-and each change is marked. Not approved by the owner yet, and **not tried with Claude or ChatGPT**.
+**Status:** Accepted in part (2026-12-20). The owner made the four choices marked **Owner's
+choice** below: three before the build, and one after the security review (the "Connect an app"
+button). Everything else is the builder's proposal, and is the owner's to change. Built, tested
+in-process and reviewed on 2026-12-20; the review changed parts of sections 3, 5, 6 and 8, and each
+change is marked. Step 8 is not approved by the owner yet, and it is **not tried with Claude or
+ChatGPT**.
 
 ## Context
 
@@ -89,7 +91,8 @@ the sender's own account. The page then opens in the owner's own browser, and it
 one. So the page says, in bold, to go on only if you pressed Connect in the app yourself a moment
 ago, and to approve nothing if a link or a message brought you there. Whether the sender's account
 would end up connected then depends on a check inside Claude and ChatGPT that rolly cannot see.
-See "Offered, not built" below for the guard that would close this.
+The "Connect an app" button, below, shrinks this to the few minutes in which the owner is
+connecting an app.
 
 ### 4. The owner picks what each connection may do  (**Owner's choice, 2026-12-20**)
 
@@ -159,8 +162,10 @@ connection with the app's name, when it was approved and when it was last used, 
   able to stop an approved app from collecting its tokens; nothing there can be guessed, since each
   secret is 256 random bits). An app introducing itself is counted only when its return address is
   on the list. Starting a sign-in is counted, and at most 10 may wait and 40 apps may be recorded.
-  **A stranger can still fill those and block new sign-ins for a while.** That touches no data and
-  no connection already made.
+  Outside the ten minutes after the owner presses "Connect an app" none of these can be touched at
+  all. **Inside those minutes a stranger who is already knocking can still fill them** and turn the
+  owner's own app away. That touches no data and no connection already made, and the owner can
+  press the button again.
 - Errors say what went wrong without saying whether a token, code or app exists.
 - Nothing secret is written to the log: no tokens, no codes.
 - The public pages have no scripts from elsewhere and cannot be shown inside another site's page.
@@ -196,8 +201,8 @@ list, or to give a look-up-only connection a tool that changes things.
 | # | Finding | How bad | What was done |
 |---|---|---|---|
 | 1 | Approval was one click on a list a stranger could fill and shuffle | High if it happened | Fixed: approval is by typing the code from your own browser (section 3) |
-| 2 | Limits shared by everybody let a stranger jam the door | Medium | Partly fixed: junk can no longer stop an approved app collecting or renewing tokens. A stranger can still block **new** sign-ins for a while (section 8) |
-| 3 | A link sent to the owner opens a real sign-in page with a real code | Medium, and depends on the hosted app | A bold warning on the page and on the set-up screen. Not closed (see below) |
+| 2 | Limits shared by everybody let a stranger jam the door | Medium | Fixed for approved apps: junk can no longer stop one collecting or renewing tokens. For new sign-ins, narrowed by the "Connect an app" button to the minutes after the owner presses it (section 8) |
+| 3 | A link sent to the owner opens a real sign-in page with a real code | Medium, and depends on the hosted app | A bold warning on the page and on the set-up screen, and the "Connect an app" button: such a link now works only in the minutes after the owner presses it. Narrowed, not closed |
 | 4 | Connections that could no longer work stayed listed as working | Low | Fixed: they are ended, with the reason shown (section 5) |
 | 5 | One lost renewal answer ends the connection | Low | Left as designed, and said plainly (section 5) |
 | 6 | An app's name could carry hidden characters | Low | Fixed: they are stripped |
@@ -208,8 +213,9 @@ One note was not followed: the review said to delete the short list of sites all
 not written down whether the hosted apps' own servers send that header, and the review itself
 found that the list opens nothing to a web page.
 
-**Tests.** The review listed guards that no test would miss. After the fixes, the builder switched
-37 guards off one at a time, and each time at least one test failed.
+**Tests.** The review listed guards that no test would miss. After the fixes, and again after the
+"Connect an app" button was built, the builder switched guards off one at a time on a copy of the
+committed code: 48 in the end, and each time at least one test failed.
 
 **The fixes were looked at again** by the same reader, on the committed code. Its answer: typing the
 code closes finding 1 and opens nothing new, and the tidy-up of dead connections cannot end a
@@ -230,13 +236,66 @@ The two leftovers were fixed after the second look and are covered by tests, but
 read those two fixes. The picture of a sign-in in `docs/architecture.md` has not been drawn out and
 looked at.
 
-## Offered, not built
+## The "Connect an app" button
 
-The review suggested one more guard, and it is the owner's to choose because it adds a step to the
-flow the owner picked: a **"Connect an app" button** in set-up. The remote door would let an app
-introduce itself or start a sign-in only for about ten minutes after the owner presses it. Outside
-that window a stranger could not start a request at all. That would close finding 3 and the rest of
-finding 2. The cost is one more click each time an app is connected.
+**Owner's choice (2026-12-20):** build it. The review suggested this guard, and it was put to the
+owner as a question because it adds a step to the flow the owner had picked.
+
+The remote door takes an app's introduction, or a new sign-in, only in the **ten minutes after the
+owner presses "Connect an app"** in set-up. At every other time it turns both away, first of all:
+before anything is read, counted, kept or sent to the browser. A browser that arrives then is shown
+a plain page that says what to do, and to close the page if a link or a message brought it there.
+
+- The door starts closed, and the ten minutes are kept in memory, so restarting rolly ends them.
+- Only the set-up screens, on the main port, can start them. Nothing on the remote port can.
+- Apps already approved are not touched: collecting tokens, renewing them and looking people up
+  work as before. A sign-in that started inside the ten minutes can be approved and collected after
+  them.
+- The ten minutes end early when the address changes, when the door is switched off, when the
+  switch is saved, or when the owner presses **Stop**. One small gap: the door notices a change
+  made from outside the set-up screens (the command line) only when something next looks. A change
+  made and undone from there within the same ten minutes, with nothing looking in between, would
+  leave them running. The change itself still ends every connection and forgets every app.
+
+**Builder's choice:** approving a sign-in ends the ten minutes too, so one press is for one app.
+It is tighter than what was asked, and costs one more press when two apps are connected in a row.
+
+**What it does and does not do.** The question put to the owner said the button "would close"
+findings 2 and 3. That was too strong, and this is the accurate version:
+
+- Outside the ten minutes, both are closed: a stranger cannot start a request, fill a waiting
+  place, or send the owner to a sign-in page.
+- Inside them, both remain. A stranger who keeps knocking will be inside the ten minutes when the
+  owner opens them, and can still fill the ten waiting places. A link that reaches the owner in
+  those minutes still opens a real page with a real code, and the typed code and the warning are
+  what stand in the way.
+- The page a browser sees when the door is closed tells the owner how to open it. So a link sent at
+  any time can still lead an owner who follows every instruction to press the button and try again.
+  The page puts the warning first and says to start again from inside the chat app, never from the
+  page or a link; it cannot stop someone who does otherwise. A lure now needs two deliberate acts on
+  this computer inside ten minutes: the press, and the typed code.
+
+**The reader's third look (2026-12-20)** was at this change. Its answer: only the signed-in owner on
+the main port can start the ten minutes; the check does come first in both handlers; nothing an
+approved app needs is behind it. It also spelled out what a stranger who keeps knocking can still
+do, and that is recorded here as a limit, not hidden:
+
+- A knock costs nothing and tells the stranger the moment the owner presses the button.
+- Inside the ten minutes the stranger can use up the count of introductions for a minute at a time,
+  or take all ten waiting places, and so turn the owner's own app away for as long as they keep at
+  it. They cannot be approved, read anything, or touch an app already connected.
+- This cannot be fixed without knowing who is calling, and through a tunnel rolly does not.
+  **A tunnel address that nobody can guess, and that is not shared, is the real defence.**
+
+Two things were changed after that look. A full list of apps used to turn a new app away for up to
+an hour, which outlasted the ten minutes; now it makes room by forgetting the app that introduced
+itself longest ago and has no working connection. And the closed page's wording was put in the
+order above. The reader has not read these two changes; both have tests.
+
+**What it costs the owner.** One press before adding the connector in the chat app, and again
+before reconnecting an app whose connection ended. Whether Claude and ChatGPT introduce themselves
+when the connector is added or when Connect is pressed is not written down, so the button goes
+first.
 
 ## Consequences
 
@@ -253,8 +312,9 @@ finding 2. The cost is one more click each time an app is connected.
 - A connection allowed to make changes can be talked into making wrong ones by text a hosted app
   read somewhere. Each can be undone, but someone has to notice.
 - The owner has to be at this computer to approve a new connection, and types a six-character code.
-- Anyone who learns the public address can ask to connect and can block new sign-ins for a while.
-  Neither gets them in.
+- The owner presses "Connect an app" before connecting or reconnecting one.
+- Anyone who learns the public address can ask to connect, and can block new sign-ins, only in the
+  ten minutes after that press. Neither gets them in.
 - The owner runs and trusts a tunnel. Its company can see the traffic that passes through it.
 - When a hosted app looks someone up, that person's details go to that app's company. No design
   removes that.
