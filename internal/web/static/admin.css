@@ -66,3 +66,5 @@ code{font-family:var(--mono);font-size:.92em;padding:1px 5px;border-radius:4px;b
 .secret{display:grid;gap:8px;padding:12px;border-radius:8px;border:2px solid var(--warm);background:var(--warm-soft)}
 .secret p{margin:0}
 .secret input{font-size:12.5px}
+ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.secret input.mono{font-size:15px;letter-spacing:.08em;text-transform:uppercase}

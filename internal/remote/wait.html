@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+{{if not .Gone}}<meta http-equiv="refresh" content="3">
+{{end}}<title>Connect to rolly</title>
+<link rel="stylesheet" href="/authorize/style.css">
+</head>
+<body>
+<main>
+{{if .Gone}}
+<h1>This request has ended</h1>
+<p>It ran out of time, or it was started in another browser.</p>
+<p>Go back to the app and connect again.</p>
+{{else}}
+<h1>An app wants to connect to this rolodex</h1>
+<dl>
+<dt>It calls itself</dt><dd>{{if .App}}{{.App}}{{else}}(no name given){{end}}</dd>
+<dt>It will send you back to</dt><dd><b>{{.Site}}</b></dd>
+</dl>
+<p class="label">Your code</p>
+<p class="code">{{.Code}}</p>
+<h2>To approve</h2>
+<ol>
+<li>Open rolly on the computer it runs on.</li>
+<li>Go to set-up (the lock), then <b>Agents</b>.</li>
+<li>Under <b>Remote door</b>, type <b>this code</b>, choose what the app may do, and press <b>Approve</b>.</li>
+</ol>
+<p><b>Only do this if you pressed Connect in the app yourself, a moment ago.</b> If a link, an email or a message brought you here, close this page and approve nothing: someone else may be trying to connect their own account to your rolodex.</p>
+<p class="note">Nothing is typed on this page. It checks again every few seconds, and the request ends in about {{.Minutes}} minute{{if ne .Minutes 1}}s{{end}}.</p>
+{{end}}
+</main>
+</body>
+</html>

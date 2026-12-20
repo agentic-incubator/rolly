@@ -459,3 +459,91 @@ func TestUpgradeToVersion4AddsTheIndexForMeaningSearch(t *testing.T) {
 		t.Errorf("settings in a database with no set-up: %v", got)
 	}
 }
+
+func TestUpgradeToVersion5AddsTheRemoteDoorSwitchedOff(t *testing.T) {
+	ctx := context.Background()
+	ms, err := migrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ms) < 5 {
+		t.Fatal("version 5 is missing")
+	}
+	make4 := func(t *testing.T, extra ...string) string {
+		t.Helper()
+		path := filepath.Join(t.TempDir(), FileName)
+		raw, err := sql.Open("sqlite", dsn(path, false))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, stmt := range append([]string{ms[0].sql, ms[1].sql, ms[2].sql, ms[3].sql, `PRAGMA user_version = 4`}, extra...) {
+			if _, err := raw.ExecContext(ctx, stmt); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := raw.Close(); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	settings := func(db *DB) map[string]string {
+		t.Helper()
+		rows, err := db.Reader().QueryContext(ctx, `SELECT key, value FROM setting WHERE key LIKE 'remote_%'`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = rows.Close() }()
+		out := map[string]string{}
+		for rows.Next() {
+			var k, v string
+			if err := rows.Scan(&k, &v); err != nil {
+				t.Fatal(err)
+			}
+			out[k] = v
+		}
+		return out
+	}
+
+	// A rolodex in use: the door arrives switched off, with no address.
+	used, err := Open(ctx, make4(t, `INSERT INTO setting (key, value) VALUES ('title', 'kept')`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = used.Close() }()
+	if v, err := used.Version(ctx); err != nil || v != len(ms) {
+		t.Fatalf("the version after the upgrade: %d, %v", v, err)
+	}
+	if got := settings(used); len(got) != 2 || got["remote_on"] != "0" || got["remote_address"] != "" {
+		t.Errorf("the settings after the upgrade: %v", got)
+	}
+	for _, table := range []string{"remote_client", "remote_grant", "remote_token"} {
+		var n int
+		if err := used.Reader().QueryRowContext(ctx, `SELECT count(*) FROM `+table).Scan(&n); err != nil || n != 0 {
+			t.Errorf("%s: %d rows, %v", table, n, err)
+		}
+	}
+	// A token belongs to a connection, and a connection may only read, or read and write.
+	for name, stmt := range map[string]string{
+		"a token for no connection":  `INSERT INTO remote_token (hash, grant_id, kind, expires_at) VALUES ('h', 'nobody', 'access', 1)`,
+		"a connection that may all":  `INSERT INTO remote_grant (id, client_id, name, site, scope, resource, created_at) VALUES ('g', 'c', 'n', 's', 'admin', 'r', 1)`,
+		"a token of an unknown kind": `INSERT INTO remote_token (hash, grant_id, kind, expires_at) VALUES ('h', 'g', 'master', 1)`,
+	} {
+		err := used.Write(ctx, func(tx *sql.Tx) error {
+			_, err := tx.ExecContext(ctx, stmt)
+			return err
+		})
+		if err == nil {
+			t.Errorf("%s was stored", name)
+		}
+	}
+
+	// A database with no set-up yet gets none here: the starter set brings its own.
+	empty, err := Open(ctx, make4(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = empty.Close() }()
+	if got := settings(empty); len(got) != 0 {
+		t.Errorf("settings in a database with no set-up: %v", got)
+	}
+}

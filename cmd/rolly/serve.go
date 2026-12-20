@@ -17,6 +17,7 @@ import (
 	"github.com/pacphi/rolly/internal/intake"
 	"github.com/pacphi/rolly/internal/mcp"
 	"github.com/pacphi/rolly/internal/meta"
+	"github.com/pacphi/rolly/internal/remote"
 	"github.com/pacphi/rolly/internal/store"
 	"github.com/pacphi/rolly/internal/web"
 )
@@ -31,15 +32,19 @@ const defaultPort = 7655
 func cmdServe(ctx context.Context, a *app, args []string) error {
 	fs := a.flags("serve")
 	port := fs.Int("port", defaultPort, "")
+	remotePort := fs.Int("remote-port", -1, "")
 	words, err := parse(fs, args)
 	if err != nil {
 		return err
 	}
 	if len(words) > 0 {
-		return usagef("serve takes no words after it, only --port <number>")
+		return usagef("serve takes no words after it, only --port <number> and --remote-port <number>")
 	}
 	if *port < 0 || *port > 65535 {
 		return usagef("--port must be a number from 1 to 65535 (or 0 to let the computer pick one)")
+	}
+	if *remotePort < -1 || *remotePort > 65535 {
+		return usagef("--remote-port must be a number from 1 to 65535 (or 0 to let the computer pick one)")
 	}
 	o, err := a.open(ctx)
 	if err != nil {
@@ -47,18 +52,49 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 	}
 	defer o.close()
 
-	srv, err := web.New(web.Config{
-		Core: o.core, DB: o.db, Now: a.now, Log: a.stderr, Version: version,
-		Folders: intake.Folders{Photos: o.found.Photos(), Backups: o.found.Backups(), Imports: o.found.Imports()},
-	})
-	if err != nil {
-		return err
-	}
 	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(*port)))
 	if err != nil {
 		return fmt.Errorf("rolly could not start on port %d (%w). Another program, or another rolly, may be using it. Try another: rolly serve --port %d", *port, err, *port+1)
 	}
+	defer func() { _ = ln.Close() }()
 	actual := ln.Addr().(*net.TCPAddr).Port
+
+	// The remote door (ADR-007) has a port of its own, on this computer only like the first. It is
+	// opened only if the owner switched the door on in set-up. rolly never makes the port public:
+	// that takes a tunnel the owner runs.
+	door := remote.New(o.core, mcp.New(o.core, version, a.stderr), a.now, a.stderr)
+	// A connection approved just before rolly was last stopped may never have been collected.
+	door.Tidy(ctx)
+	state, err := o.core.Remote(ctx)
+	if err != nil {
+		return err
+	}
+	var remoteLn net.Listener
+	remoteLocal := ""
+	if state.Open() {
+		want := *remotePort
+		if want < 0 {
+			want = 0
+			if actual < 65535 {
+				want = actual + 1
+			}
+		}
+		remoteLn, err = (&net.ListenConfig{}).Listen(ctx, "tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(want)))
+		if err != nil {
+			return fmt.Errorf("the remote door is switched on, but rolly could not open its port %d (%w). Try another: rolly serve --remote-port %d", want, err, want+1)
+		}
+		defer func() { _ = remoteLn.Close() }()
+		remoteLocal = "http://" + remoteLn.Addr().String()
+	}
+
+	srv, err := web.New(web.Config{
+		Core: o.core, DB: o.db, Now: a.now, Log: a.stderr, Version: version,
+		Folders: intake.Folders{Photos: o.found.Photos(), Backups: o.found.Backups(), Imports: o.found.Imports()},
+		Remote:  door, RemoteLocal: remoteLocal,
+	})
+	if err != nil {
+		return err
+	}
 	server := &http.Server{
 		Handler:           srv.Handler(actual),
 		ReadHeaderTimeout: 10 * time.Second,
@@ -71,8 +107,27 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 		"To stop rolly, press Ctrl+C in this window.\n",
 		o.found.Dir, web.SignInURL(actual, srv.Code()), agentsURL(actual))
 
-	failed := make(chan error, 1)
+	failed := make(chan error, 2)
 	go func() { failed <- server.Serve(ln) }()
+	var remoteServer *http.Server
+	if remoteLn != nil {
+		// Strangers can reach this one through the tunnel, so it gives each request little time
+		// and little room.
+		remoteServer = &http.Server{
+			Handler:           door.Handler(),
+			ReadHeaderTimeout: 10 * time.Second,
+			ReadTimeout:       30 * time.Second,
+			WriteTimeout:      60 * time.Second,
+			IdleTimeout:       time.Minute,
+			MaxHeaderBytes:    32 << 10,
+		}
+		go func() { failed <- remoteServer.Serve(remoteLn) }()
+		a.out("\nThe remote door is switched ON. It is open on this computer at %s and answers for %s.\n"+
+			"It reaches the internet only while a tunnel you run points at that address. Point a tunnel at nothing else.\n"+
+			"To switch it off: set-up (the lock), under Agents.\n", remoteLocal, state.Address)
+	} else if state.On {
+		a.out("\nThe remote door is switched on but has no public address, so it is closed.\n")
+	}
 	select {
 	case err := <-failed:
 		return err
@@ -80,6 +135,11 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 	}
 	stop, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
+	if remoteServer != nil {
+		if err := remoteServer.Shutdown(stop); err != nil {
+			_ = remoteServer.Close()
+		}
+	}
 	if err := server.Shutdown(stop); err != nil {
 		_ = server.Close()
 	}

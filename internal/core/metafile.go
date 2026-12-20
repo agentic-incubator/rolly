@@ -30,6 +30,10 @@ type SetupFile struct {
 	Meta    *meta.Meta `json:"meta"`
 }
 
+// settingsThatStay are never written to the set-up file and never read from one. The remote door
+// belongs to one computer and one tunnel: copying a file must not open it somewhere else.
+var settingsThatStay = map[string]bool{meta.SettingRemoteOn: true, meta.SettingRemoteAddress: true}
+
 // ExportSetup writes the lists, fields, views and settings as a file. Tokens are not part of it.
 func (s *Service) ExportSetup(ctx context.Context) (data []byte, fileName string, err error) {
 	m, err := s.Meta(ctx)
@@ -37,6 +41,9 @@ func (s *Service) ExportSetup(ctx context.Context) (data []byte, fileName string
 		return nil, "", err
 	}
 	day := s.today()
+	for key := range settingsThatStay {
+		delete(m.Settings, key)
+	}
 	data, err = json.MarshalIndent(SetupFile{Format: SetupFormat, Version: 1, SavedOn: day, Meta: m}, "", "  ")
 	if err != nil {
 		return nil, "", err
@@ -314,6 +321,10 @@ func (s *Service) ImportSetup(ctx context.Context, actor Actor, data []byte) (Se
 		}
 		sort.Strings(names)
 		for _, key := range names {
+			if settingsThatStay[key] {
+				skip("the setting %q: it belongs to one computer, so it is not copied", key)
+				continue
+			}
 			have, known := m.Settings[key]
 			if !known {
 				skip("the setting %q: this rolly has no setting of that name", key)

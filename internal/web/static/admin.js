@@ -60,6 +60,9 @@
   let olderMore = null;    // whether there are more below those; null until "Show older" is used
   let fileResult = null;   // what reading a set-up file did
   let busy = false;
+  let doorDraft = null;    // the remote door's address and switch as typed, until saved
+  let doorCode = '';       // the code the owner is typing to approve a sign-in
+  let doorMay = 'read';    // what the owner picked for it
 
   function showGate() {
     boot = null; secret = null; fill($('pane'));
@@ -76,7 +79,7 @@
 
   async function load() {
     boot = await json('GET', '/api/admin');
-    older = []; olderMore = null;
+    older = []; olderMore = null; doorDraft = null;
     $('gate').hidden = true; $('app').hidden = false;
     draw();
   }
@@ -422,7 +425,7 @@
         h('p', null, h('b', null, 'How an agent connects. '), 'It has to run on this computer, and it needs a token. There are two ways, and the agent\u2019s own settings say which it uses:'),
         h('p', null, 'It starts rolly itself. The command is ', h('code', null, 'rolly mcp'), ', with the token in a setting named ', h('code', null, 'ROLLY_TOKEN'), '.'),
         h('p', null, 'Or it connects to this address while rolly is open: ', h('code', null, location.origin + '/mcp'), ', sending the token as a bearer token.'),
-        h('p', {class: 'note'}, 'The README has the steps for each agent. Agents that run on the web, not on this computer, cannot connect yet.')),
+        h('p', {class: 'note'}, 'The README has the steps for each agent. Agents that run on the web, not on this computer, connect through the remote door, further down.')),
       secret && h('div', {class: 'secret', role: 'alert'},
         h('b', null, 'Copy this token now. rolly does not keep it and cannot show it again.'),
         h('div', {class: 'line'}, h('input', {type: 'text', id: 'secretBox', readonly: true, class: 'grow mono', value: secret, 'aria-label': 'The new token', on: {focus: e => e.target.select()}}),
@@ -446,8 +449,86 @@
           h('td', {class: 'note nowrap'}, t.last_used_at ? day(t.last_used_at) : 'Never'),
           h('td', {class: 'nowrap'}, t.revoked_at ? h('span', {class: 'note'}, 'Revoked ' + day(t.revoked_at))
             : h('button', {type: 'button', class: 'danger', 'aria-label': 'Revoke the token for ' + t.name, on: {click: () => { if (confirm('Revoke the token for "' + t.name + '"? It stops working at once and cannot be switched back on.')) act(post('/api/admin/tokens/' + enc(t.id) + '/revoke'), 'Revoked. It no longer works.'); }}}, 'Revoke'))))))) : h('p', {class: 'empty'}, 'No tokens yet.'),
+      h('div', {id: 'doorBox', class: 'stack'}, doorBlock()),
       activityBlock());
   }
+
+  // ---- the remote door ----
+
+  // The remote door lets a chat app that runs on the web reach this rolodex, through a tunnel the
+  // owner runs. This block is the owner's side of it: the switch, the sign-ins waiting for an
+  // answer, and the connections already approved.
+  function doorBlock() {
+    const d = boot.remote || {on: false, address: '', waiting: [], connections: []};
+    const draft = doorDraft || {on: d.on, address: d.address};
+    const waiting = d.waiting || [], made = d.connections || [];
+    const edit = change => { doorDraft = Object.assign({}, draft, change); };
+    let status;
+    if (!d.on) status = h('p', null, h('b', null, 'The remote door is off. '), 'Nothing outside this computer can reach rolly.');
+    else if (!d.listening) status = h('p', null, h('b', null, 'Switched on, but not open yet. '), 'It opens the next time rolly starts: stop rolly and start it again.');
+    else status = [
+      h('p', null, h('b', null, 'The remote door is open on this computer. '), 'It reaches the internet only while your tunnel is running.'),
+      h('p', null, 'Point your tunnel at ', h('code', null, d.listening), ' and at nothing else. Never point a tunnel at the address in this browser\u2019s bar.'),
+      h('p', null, 'In the chat app, add a connector with this address: ', h('code', null, d.link))];
+    return [h('h3', null, 'Remote door'),
+      h('p', {class: 'note'}, 'For chat apps that run on the web, such as Claude or ChatGPT. They cannot reach this computer by themselves. You run a tunnel, a program that gives this computer a public address, and rolly lets in only the apps you approve here. When such an app looks someone up, that person\u2019s details go to the app\u2019s company.'),
+      h('div', {class: 'callout'}, status),
+      waiting.length ? h('div', {class: 'secret', role: 'alert'},
+        h('b', null, waiting.length === 1 ? 'An app is asking to connect.' : waiting.length + ' requests to connect are waiting.'),
+        h('p', null, 'If you pressed Connect in a chat app a moment ago, your browser is showing a page with a code. Type that code here to approve your own request.'),
+        h('form', {class: 'line wrapline', on: {submit: e => {
+          e.preventDefault();
+          const sent = doorCode, may = doorMay;
+          doorCode = ''; doorMay = 'read';
+          act(post('/api/admin/remote/approve', {code: sent, scope: may}), 'Approved. Go back to your browser: it will carry on by itself.')
+            .then(done => { if (!done) { doorCode = sent; doorMay = may; draw(); } });
+        }}},
+          h('label', {class: 'pk'}, h('span', null, 'Code from your browser'),
+            h('input', {type: 'text', class: 'mono', id: 'doorCode', 'data-f': 'door:code', value: doorCode, maxlength: 12, size: 9, placeholder: 'ABC-DEF', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', required: true, on: {input: e => { doorCode = e.target.value; }}})),
+          h('label', {class: 'pk'}, h('span', null, 'It may'),
+            h('select', {'aria-label': 'What the app may do', 'data-f': 'door:may', on: {change: e => { doorMay = e.target.value; }}},
+              ['read', 'write'].map(s => h('option', Object.assign({value: s}, doorMay === s ? {selected: true} : {}), SCOPE[s])))),
+          h('button', {type: 'submit', class: 'primary'}, 'Approve')),
+        h('p', {class: 'note'}, 'No code in your browser? Then a request here is not yours. Anyone who learns your public address can ask, from their own Claude or ChatGPT account. Asking gets them nothing: only the code approves, and only the browser that asked can see it. If a link or a message sent you to a page with a code, approve nothing.'),
+        h('ul', {class: 'plain'}, waiting.map(w => h('li', {class: 'line wrapline'},
+          h('span', null, 'Returns to ', h('b', null, w.site), '. Calls itself: ' + (w.app || '(no name given)') + ' (its own words). Ends at ' + moment(w.expires) + '.'),
+          h('button', {type: 'button', class: 'danger', 'aria-label': 'Refuse the request that returns to ' + w.site + ' and ends at ' + moment(w.expires), on: {click: () => act(post('/api/admin/remote/requests/' + enc(w.id) + '/refuse'), 'Refused.')}}, 'Refuse'))))) : null,
+      h('form', {class: 'addform', on: {submit: e => {
+        e.preventDefault();
+        const ending = made.some(c => !c.ended_at) && (!draft.on || draft.address.trim().replace(/\/+$/, '').toLowerCase() !== d.address);
+        if (ending && !confirm('This ends every remote connection below, at once. Each app will have to connect again and be approved again. Go on?')) return;
+        act(post('/api/admin/remote', {on: draft.on, address: draft.address}), draft.on ? (d.listening ? 'Saved.' : 'Saved. Stop rolly and start it again to open the remote door.') : 'Saved. The remote door is off.');
+      }}},
+        h('div', {class: 'line wrapline'},
+          h('label', {class: 'pk grow'}, h('span', null, 'Public address, from your tunnel'),
+            h('input', {type: 'text', id: 'doorAddress', 'data-f': 'door:address', value: draft.address, maxlength: 300, placeholder: 'https://rolly.example.com', autocomplete: 'off', spellcheck: 'false', on: {input: e => edit({address: e.target.value})}})),
+          h('label', {class: 'ck'}, h('input', Object.assign({type: 'checkbox', id: 'doorOn', 'data-f': 'door:on', on: {change: e => edit({on: e.target.checked})}}, draft.on ? {checked: true} : {})), 'Switch the remote door on'),
+          h('button', {type: 'submit', class: 'primary'}, 'Save')),
+        h('p', {class: 'note'}, 'Switching it off, or changing the address, ends every remote connection at once. rolly never starts a tunnel and never makes itself public: that is yours to do, and to stop.')),
+      made.length ? h('div', {class: 'tablewrap'}, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Connection'), h('th', null, 'It may'), h('th', null, 'Approved'), h('th', null, 'Last used'), h('th', null, ''))),
+        h('tbody', null, made.map(c => h('tr', {class: c.ended_at ? 'off' : ''},
+          h('td', null, h('b', null, c.name)), h('td', {class: 'note'}, SCOPE[c.scope] || c.scope), h('td', {class: 'note nowrap'}, day(c.created_at)),
+          h('td', {class: 'note nowrap'}, c.last_used_at ? day(c.last_used_at) : 'Never'),
+          h('td', null, c.ended_at ? h('span', {class: 'note'}, 'Ended ' + day(c.ended_at) + '. ' + (c.ended_why || ''))
+            : h('button', {type: 'button', class: 'danger', 'aria-label': 'End the connection ' + c.name, on: {click: () => { if (confirm('End the connection "' + c.name + '"? It stops working at once. The app would have to connect again and be approved again.')) act(post('/api/admin/remote/connections/' + enc(c.id) + '/end'), 'Ended. It no longer works.'); }}}, 'End'))))))) : h('p', {class: 'empty'}, 'No remote connections yet.')];
+  }
+
+  // While the remote door is on and its screen is showing, ask every few seconds whether an app is
+  // waiting. Only the door's own block is redrawn, so nothing typed elsewhere is lost.
+  setInterval(async () => {
+    if (!boot || busy || tab !== 'agents' || !(boot.remote && boot.remote.on) || document.visibilityState !== 'visible') return;
+    let now;
+    try { now = await json('GET', '/api/admin/remote'); } catch { return; }
+    if (!boot || busy || tab !== 'agents' || JSON.stringify(now) === JSON.stringify(boot.remote)) return;
+    boot.remote = now;
+    const box = $('doorBox');
+    if (!box) return;
+    const active = document.activeElement, mark = active && active.dataset ? active.dataset.f : '';
+    fill(box, doorBlock());
+    const again = mark && [...box.querySelectorAll('[data-f]')].find(el => el.dataset.f === mark);
+    if (again) again.focus();
+  }, 3000);
 
   // What agents changed, newest first, each with a way to take it back.
   function activityBlock() {

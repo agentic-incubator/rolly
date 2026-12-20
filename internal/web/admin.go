@@ -42,6 +42,7 @@ func (h *handler) adminRoutes(mux *http.ServeMux, api func(pattern string, fn fu
 	api("POST /api/admin/setup", h.setupUpload)
 	api("POST /api/admin/tokens", h.tokenAdd)
 	api("POST /api/admin/tokens/{id}/revoke", h.tokenRevoke)
+	h.remoteRoutes(api)
 	api("GET /api/admin/activity", h.activity)
 }
 
@@ -104,6 +105,10 @@ func (h *handler) adminBoot(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	door, err := h.remoteView(ctx)
+	if err != nil {
+		return err
+	}
 	rules := map[string]meta.ListRules{}
 	for key := range m.Vocabs {
 		rules[key] = meta.RulesFor(key)
@@ -119,7 +124,7 @@ func (h *handler) adminBoot(w http.ResponseWriter, r *http.Request) error {
 	}
 	return send(w, map[string]any{
 		"meta": m, "usage": usage, "rules": rules, "field_types": meta.FieldTypes, "ops": ops,
-		"settings": core.SettingInfos, "tokens": tokens, "max_conditions": meta.MaxConditions, "activity": activity,
+		"settings": core.SettingInfos, "tokens": tokens, "max_conditions": meta.MaxConditions, "activity": activity, "remote": door,
 	})
 }
 

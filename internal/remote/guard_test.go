@@ -1,0 +1,280 @@
+package remote
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/pacphi/rolly/internal/core"
+	"github.com/pacphi/rolly/internal/mcp"
+)
+
+// These tests came out of the security review of the remote door (ADR-007). Each one is something
+// a stranger who knows the public address could try.
+
+// A stranger can ask to connect, from their own account at Claude or ChatGPT, as often as they
+// like. The owner's screens must not let one of those be approved by mistake.
+func TestAStrangersRequestCannotBeApprovedByMistake(t *testing.T) {
+	r := newRig(t)
+	// Nine requests from a stranger, each named like the owner's own app.
+	stranger := r.register(claudeReturn)
+	type started struct{ wait, cookie, code string }
+	var decoys []started
+	for i := 0; i < maxWaiting-1; i++ {
+		wait, cookie := r.start(stranger, claudeReturn)
+		decoys = append(decoys, started{wait, cookie, r.codeOn(wait, cookie)})
+	}
+	// Then the owner's own.
+	mine := r.register(claudeReturn)
+	wait, cookie := r.start(mine, claudeReturn)
+	code := r.codeOn(wait, cookie)
+
+	// The owner's screens list all ten, and show no code for any of them.
+	list := r.door.Waiting()
+	raw, _ := json.Marshal(list)
+	if len(list) != maxWaiting {
+		t.Fatalf("waiting: %d", len(list))
+	}
+	seen := map[string]bool{code: true}
+	for _, d := range append(decoys, started{code: code}) {
+		if strings.Contains(string(raw), d.code) || strings.Contains(string(raw), strings.ReplaceAll(d.code, "-", "")) {
+			t.Fatal("the owner's screens are told a request's code")
+		}
+		seen[d.code] = true
+	}
+	if len(seen) != maxWaiting {
+		t.Fatalf("two waiting requests share a code: %d codes for %d requests", len(seen), maxWaiting)
+	}
+	// What the screens call a request opens nothing at the remote port.
+	for _, w := range list {
+		if got := r.get(pathWait+"?r="+url.QueryEscape(w.ID), map[string]string{"Cookie": cookie}); got.status != 410 {
+			t.Fatalf("the screens' name for a request worked as its id: %d", got.status)
+		}
+		if _, err := r.door.Approve(r.ctx, w.ID, core.ScopeRead); !errors.Is(err, ErrWrongCode) {
+			t.Fatalf("a request was approved by its place in the list: %v", err)
+		}
+	}
+
+	// A code that is wrong, empty or half typed approves nothing and uses nothing up.
+	for _, typed := range []string{"", "AAA-AAA", code[:3], code + "A", "-", strings.Repeat("A", 500)} {
+		if typed == code {
+			continue
+		}
+		if _, err := r.door.Approve(r.ctx, typed, core.ScopeRead); !errors.Is(err, ErrWrongCode) || !errors.Is(err, core.ErrInvalid) {
+			t.Fatalf("the code %q: %v", typed, err)
+		}
+	}
+	if n := len(r.door.Waiting()); n != maxWaiting {
+		t.Fatalf("wrong codes used up requests: %d left", n)
+	}
+	if grants, _ := r.svc.RemoteGrants(r.ctx); len(grants) != 0 {
+		t.Fatalf("wrong codes made connections: %+v", grants)
+	}
+
+	// The owner types their own code, the way a person types: small letters, a space, no dash.
+	typed := " " + strings.ToLower(code[:3]) + " " + strings.ToLower(code[4:]) + " "
+	grant, err := r.door.Approve(r.ctx, typed, core.ScopeRead)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// It cannot be approved twice.
+	if _, err := r.door.Approve(r.ctx, code, core.ScopeRead); !errors.Is(err, ErrWrongCode) {
+		t.Fatalf("approving the same request again: %v", err)
+	}
+	// Only the owner's browser is sent on. Every stranger's is still waiting, with nothing.
+	if got := r.get(wait, map[string]string{"Cookie": cookie}); got.status != 303 || got.at().Query().Get("code") == "" {
+		t.Fatalf("the owner's browser after approval: %d", got.status)
+	}
+	for _, d := range decoys {
+		if got := r.get(d.wait, map[string]string{"Cookie": d.cookie}); got.status != 200 || got.header.Get("Location") != "" {
+			t.Fatalf("a stranger's browser after the owner approved their own: %d %q", got.status, got.header.Get("Location"))
+		}
+	}
+	if grants, _ := r.svc.RemoteGrants(r.ctx); len(grants) != 1 || grants[0].ID != grant.ID {
+		t.Fatalf("connections: %+v", grants)
+	}
+}
+
+// Every caller arrives through the tunnel, so a limit on an address is a limit for everybody.
+// Junk must not use one up and shut a real app out.
+func TestJunkDoesNotShutARealAppOut(t *testing.T) {
+	r := newRig(t)
+	clientID := r.register(claudeReturn)
+	wait, cookie := r.start(clientID, claudeReturn)
+	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
+		t.Fatal(err)
+	}
+	code := r.get(wait, map[string]string{"Cookie": cookie}).at().Query().Get("code")
+
+	// A stranger hammers the token address and the registration address with junk.
+	for i := 0; i < 300; i++ {
+		if got := r.form(pathToken, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {"junk"}}); got.status == 429 {
+			t.Fatalf("junk request %d at the token address was counted", i)
+		}
+		got := r.do("POST", pathRegister, map[string]string{"Content-Type": "application/json"}, `{"client_name":"x","redirect_uris":["https://evil.example.com/cb"]}`)
+		if got.status != 400 {
+			t.Fatalf("junk registration %d: %d", i, got.status)
+		}
+	}
+	// The approved app still collects its tokens, renews them, and a new app can still introduce itself.
+	got := r.form(pathToken, url.Values{"grant_type": {"authorization_code"}, "code": {code}, "code_verifier": {verifier}, "client_id": {clientID}, "redirect_uri": {claudeReturn}})
+	if got.status != 200 {
+		t.Fatalf("the approved app after the junk: %d %s", got.status, got.body)
+	}
+	again := r.form(pathToken, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {got.json["refresh_token"].(string)}, "client_id": {clientID}})
+	if again.status != 200 {
+		t.Fatalf("renewing after the junk: %d %s", again.status, again.body)
+	}
+	r.register(gptReturn)
+	if grants := mustGrants(t, r); len(grants) != 1 || grants[0].EndedAt != 0 {
+		t.Fatalf("the connection: %+v", grants)
+	}
+}
+
+// A connection that can no longer work must not stay on the owner's list as a working one.
+func TestDeadConnectionsAreEnded(t *testing.T) {
+	r := newRig(t)
+	clientID := r.register(claudeReturn)
+
+	// Approved, and then rolly is stopped before the app collects. The new door has forgotten the
+	// sign-in, so nothing would ever end the connection it made.
+	wait, cookie := r.start(clientID, claudeReturn)
+	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
+		t.Fatal(err)
+	}
+	restarted := New(r.svc, mcp.New(r.svc, "test", r.log), r.svc.Now, r.log)
+	restarted.Tidy(r.ctx)
+	if g := mustGrants(t, r); len(g) != 1 || g[0].EndedAt != 0 {
+		t.Fatalf("a connection approved a moment ago was ended: %+v", g)
+	}
+	*r.clock = r.clock.Add(11 * time.Minute)
+	restarted.Tidy(r.ctx)
+	if g := mustGrants(t, r); len(g) != 1 || g[0].EndedAt == 0 || !strings.Contains(g[0].EndedWhy, "never finished") {
+		t.Fatalf("a connection nobody collected, after a restart: %+v", g)
+	}
+
+	// The caller hangs up while the door is tidying. The connection is ended all the same.
+	wait, cookie = r.start(clientID, claudeReturn)
+	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
+		t.Fatal(err)
+	}
+	*r.clock = r.clock.Add(codeLife + time.Second)
+	gone, hangUp := context.WithCancel(r.ctx)
+	hangUp()
+	r.door.sweep(gone)
+	for _, g := range mustGrants(t, r) {
+		if g.EndedAt == 0 {
+			t.Fatalf("a caller that hung up left a connection open: %+v", g)
+		}
+	}
+
+	// Connected, used, then left alone for 31 days: it is ended, and says why.
+	_, tokens := r.connect(gptReturn, core.ScopeRead)
+	if got := r.mcp(tokens["access_token"].(string), rpc("tools/list", nil), nil); got.status != 200 {
+		t.Fatalf("a fresh token: %d", got.status)
+	}
+	*r.clock = r.clock.Add(31 * 24 * time.Hour)
+	r.get(pathServerMeta, nil) // any request tidies up
+	open := 0
+	for _, g := range mustGrants(t, r) {
+		if g.EndedAt == 0 {
+			open++
+		}
+		if g.Site == "chatgpt.com" && !strings.Contains(g.EndedWhy, "30 days") {
+			t.Fatalf("a connection left for 31 days: %+v", g)
+		}
+	}
+	if open != 0 {
+		t.Fatalf("%d connections still listed as working", open)
+	}
+}
+
+// What a real app may do a little differently from the tests above, without being turned away.
+func TestSmallDifferencesBetweenApps(t *testing.T) {
+	r := newRig(t)
+	clientID := r.register(claudeReturn)
+	wait, cookie := r.start(clientID, claudeReturn)
+	// The app names this door with a slash on the end.
+	if got := r.get(ask(clientID, claudeReturn, map[string]string{"resource": public + "/mcp/"}), nil); got.status != 303 || !strings.HasPrefix(got.header.Get("Location"), pathWait) {
+		t.Fatalf("a resource with a trailing slash: %d %q", got.status, got.header.Get("Location"))
+	}
+	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
+		t.Fatal(err)
+	}
+	code := r.get(wait, map[string]string{"Cookie": cookie}).at().Query().Get("code")
+	// The newer rules leave the return address out of the swap. The proof is still checked.
+	swap := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "client_id": {clientID}, "resource": {public + "/mcp/"}}
+	swap.Set("code_verifier", "another-verifier-made-up-for-this-test-0123456789")
+	if got := r.form(pathToken, swap); got.status != 400 {
+		t.Fatalf("a swap with no return address and the wrong proof: %d", got.status)
+	}
+	swap.Set("code_verifier", verifier)
+	got := r.form(pathToken, swap)
+	if got.status != 200 {
+		t.Fatalf("a swap with no return address: %d %s", got.status, got.body)
+	}
+	access := got.json["access_token"].(string)
+	// The word before the token, in any case.
+	for _, word := range []string{"Bearer", "bearer", "BEARER"} {
+		head := map[string]string{"Content-Type": "application/json", "Accept": "application/json, text/event-stream", "Authorization": word + " " + access}
+		if got := r.do("POST", core.RemotePath, head, rpc("tools/list", nil)); got.status != 200 {
+			t.Errorf("%s: %d %s", word, got.status, got.body)
+		}
+	}
+	for _, bad := range []string{access, "Basic " + access, "Bearer", "Bearer" + access} {
+		head := map[string]string{"Content-Type": "application/json", "Authorization": bad}
+		if got := r.do("POST", core.RemotePath, head, rpc("tools/list", nil)); got.status != 401 {
+			t.Errorf("an Authorization of another shape was taken: %d", got.status)
+		}
+	}
+}
+
+// The checks on time, tried without the tidy-up that usually runs first and hides them.
+func TestTimeLimitsHoldWithoutTheTidyUp(t *testing.T) {
+	r := newRig(t)
+	clientID := r.register(claudeReturn)
+	wait, cookie := r.start(clientID, claudeReturn)
+	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
+		t.Fatal(err)
+	}
+	code := r.get(wait, map[string]string{"Cookie": cookie}).at().Query().Get("code")
+	*r.clock = r.clock.Add(codeLife + time.Second)
+	if _, err := r.door.swapCode(r.ctx, clientID, code, verifier, claudeReturn, true); !errors.Is(err, core.ErrNotAllowed) {
+		t.Fatalf("a one-time code after its minute: %v", err)
+	}
+	if grants := mustGrants(t, r); len(grants) != 1 {
+		t.Fatalf("connections: %+v", grants)
+	}
+	if list, _ := r.svc.RemoteGrants(r.ctx); list[0].LastUsedAt != 0 {
+		t.Fatal("a late code was given tokens")
+	}
+}
+
+// The answers every page and file carries.
+func TestTheRemoteDoorsHeaders(t *testing.T) {
+	r := newRig(t)
+	for _, path := range []string{pathServerMeta, pathResourceMeta, pathStyle, pathWait, "/nothing"} {
+		got := r.get(path, nil)
+		h := got.header
+		csp := h.Get("Content-Security-Policy")
+		if h.Get("Cache-Control") != "no-store" || h.Get("X-Content-Type-Options") != "nosniff" || h.Get("Referrer-Policy") != "no-referrer" || h.Get("X-Frame-Options") != "DENY" {
+			t.Errorf("%s: headers %v", path, h)
+		}
+		for _, part := range []string{"default-src 'none'", "frame-ancestors 'none'", "base-uri 'none'", "form-action 'none'"} {
+			if !strings.Contains(csp, part) {
+				t.Errorf("%s: the content rules lack %q", path, part)
+			}
+		}
+		if h.Get("Access-Control-Allow-Origin") != "" {
+			t.Errorf("%s: the door lets other sites read its answers", path)
+		}
+	}
+	// A browser asks first before a page on another site may call with a token. The door says no.
+	if got := r.do("OPTIONS", core.RemotePath, map[string]string{"Origin": "https://claude.ai", "Access-Control-Request-Method": "POST"}, ""); got.status != 405 || got.header.Get("Access-Control-Allow-Origin") != "" {
+		t.Errorf("the question a browser asks first: %d", got.status)
+	}
+}

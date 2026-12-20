@@ -52,6 +52,8 @@ const (
 	SettingColdDays       = "cold_after_days" // how long with nothing logged before someone is "going cold"
 	SettingMeaningURL     = "meaning_url"     // where the model for meaning-based search listens, on this computer
 	SettingMeaningModel   = "meaning_model"   // its name; empty means meaning-based search is off
+	SettingRemoteOn       = "remote_on"       // "1" when the remote door is switched on (ADR-007)
+	SettingRemoteAddress  = "remote_address"  // the public address the owner's tunnel gives this computer
 )
 
 func opts(items ...Option) []Option {
@@ -195,5 +197,7 @@ func Starter() *Meta {
 	m.Settings[SettingColdDays] = strconv.Itoa(DefaultColdDays)
 	m.Settings[SettingMeaningURL] = DefaultMeaningURL
 	m.Settings[SettingMeaningModel] = ""
+	m.Settings[SettingRemoteOn] = "0"
+	m.Settings[SettingRemoteAddress] = ""
 	return m
 }

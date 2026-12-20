@@ -75,7 +75,8 @@ func (s *Service) CreateToken(ctx context.Context, actor Actor, name, scope stri
 			return fmt.Errorf("%w: pick what the token may do: read, or read and everyday changes", ErrInvalid)
 		}
 		var clash int
-		if err := w.tx.QueryRowContext(w.ctx, `SELECT count(*) FROM token WHERE revoked_at IS NULL AND lower(name) = lower(?)`, name).Scan(&clash); err != nil {
+		if err := w.tx.QueryRowContext(w.ctx, `SELECT (SELECT count(*) FROM token WHERE revoked_at IS NULL AND lower(name) = lower(?)) +
+			(SELECT count(*) FROM remote_grant WHERE ended_at IS NULL AND lower(name) = lower(?))`, name, name).Scan(&clash); err != nil {
 			return err
 		}
 		if clash > 0 {

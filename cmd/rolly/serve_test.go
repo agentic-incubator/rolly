@@ -87,6 +87,9 @@ func TestServeAnswersOnThisComputerOnlyAndStopsCleanly(t *testing.T) {
 		t.Fatalf("rolly serve printed no sign-in link:\n%s%s", out.String(), errOut.String())
 	}
 	wantAll(t, out.String(), "this computer only", dir, "Ctrl+C")
+	if strings.Contains(strings.ToLower(out.String()), "remote door") {
+		t.Errorf("the remote door is off, and rolly serve mentions it:\n%s", out.String())
+	}
 	base := "http://127.0.0.1:" + m[1]
 	// It says where agents connect, and that address wants a token.
 	wantAll(t, out.String(), "AI agents on this computer can connect at "+base+"/mcp with a token")
@@ -143,6 +146,103 @@ func TestServeAnswersOnThisComputerOnlyAndStopsCleanly(t *testing.T) {
 		t.Error("rolly still answers after it was stopped")
 	}
 	wantAll(t, out.String(), "rolly has stopped")
+}
+
+func TestServeOpensTheRemoteDoorOnlyWhenItIsSwitchedOn(t *testing.T) {
+	w := newWorld(t)
+	dir := filepath.Join(w.cwd, "practice")
+	w.ok("demo", "practice")
+	// The switch needs an address first, and a plain one.
+	if _, errOut, code := w.rolly("meta", "set", "--data-dir", dir, "remote_on", "1"); code != exitFailure || !strings.Contains(errOut, "public address") {
+		t.Fatalf("switching on with no address: exit %d, %s", code, errOut)
+	}
+	if _, errOut, code := w.rolly("meta", "set", "--data-dir", dir, "remote_address", "http://rolly.example.com"); code != exitFailure || !strings.Contains(errOut, "https") {
+		t.Fatalf("an address that is not https: exit %d, %s", code, errOut)
+	}
+	w.ok("meta", "set", "--data-dir", dir, "remote_address", "https://rolly.example.com")
+	w.ok("meta", "set", "--data-dir", dir, "remote_on", "1")
+	if _, _, code := w.rolly("serve", "--data-dir", dir, "--remote-port", "99999"); code != exitUsage {
+		t.Error("a remote port that is not a port should be a usage error")
+	}
+
+	ctx, stop := context.WithCancel(context.Background())
+	defer stop()
+	var out, errOut lockedBuffer
+	done := make(chan int, 1)
+	go func() {
+		done <- run(ctx, []string{"serve", "--data-dir", dir, "--port", "0", "--remote-port", "0"}, &out, &errOut, w.env)
+	}()
+	said := regexp.MustCompile(`open on this computer at (http://127\.0\.0\.1:(\d+)) and answers for https://rolly\.example\.com\.`)
+	link := regexp.MustCompile(`http://127\.0\.0\.1:(\d+)/#key=`)
+	var m, main []string
+	for i := 0; i < 200 && (m == nil || main == nil); i++ {
+		time.Sleep(25 * time.Millisecond)
+		m, main = said.FindStringSubmatch(out.String()), link.FindStringSubmatch(out.String())
+	}
+	if m == nil || main == nil {
+		t.Fatalf("rolly serve did not say where the remote door is:\n%s%s", out.String(), errOut.String())
+	}
+	wantAll(t, out.String(), "The remote door is switched ON", "only while a tunnel you run points at that address", "To switch it off")
+	if m[2] == main[1] {
+		t.Fatal("the remote door shares the main port")
+	}
+	get := func(url string, head map[string]string) (int, string) {
+		t.Helper()
+		req, _ := http.NewRequest("GET", url, nil)
+		for k, v := range head {
+			req.Header.Set(k, v)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, _ := io.ReadAll(res.Body)
+		_ = res.Body.Close()
+		return res.StatusCode, string(body)
+	}
+	// The remote port serves the sign-in files, and none of rolly's screens.
+	if code, body := get(m[1]+"/.well-known/oauth-authorization-server", nil); code != 200 || !strings.Contains(body, `"issuer":"https://rolly.example.com"`) {
+		t.Errorf("the sign-in file: %d %s", code, body)
+	}
+	for _, path := range []string{"/", "/admin", "/api/people", "/api/boot", "/static/app.js"} {
+		if code, _ := get(m[1]+path, nil); code != http.StatusNotFound {
+			t.Errorf("the remote port answers %s: %d", path, code)
+		}
+	}
+	// The main port still works directly, and refuses what came through a tunnel.
+	base := "http://127.0.0.1:" + main[1]
+	if code, _ := get(base+"/", nil); code != 200 {
+		t.Errorf("the main port, directly: %d", code)
+	}
+	if code, body := get(base+"/", map[string]string{"X-Forwarded-For": "203.0.113.9"}); code != http.StatusForbidden || !strings.Contains(body, "tunnel") {
+		t.Errorf("the main port through a tunnel: %d %s", code, body)
+	}
+	// Like the main port, it listens on 127.0.0.1 and nowhere else.
+	addrs, _ := net.InterfaceAddrs()
+	for _, a := range addrs {
+		ipn, ok := a.(*net.IPNet)
+		if !ok || ipn.IP.IsLoopback() || ipn.IP.To4() == nil {
+			continue
+		}
+		conn, err := net.DialTimeout("tcp4", net.JoinHostPort(ipn.IP.String(), m[2]), 300*time.Millisecond)
+		if err == nil {
+			_ = conn.Close()
+			t.Errorf("the remote door answers on %s, which other computers can reach", ipn.IP)
+		}
+	}
+	stop()
+	select {
+	case code := <-done:
+		if code != exitOK {
+			t.Errorf("rolly serve stopped with exit %d: %s", code, errOut.String())
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("rolly serve did not stop")
+	}
+	if res, err := http.Get(m[1] + "/.well-known/oauth-authorization-server"); err == nil {
+		_ = res.Body.Close()
+		t.Error("the remote door still answers after rolly was stopped")
+	}
 }
 
 func TestServeNeedsARolodex(t *testing.T) {

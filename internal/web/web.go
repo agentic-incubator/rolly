@@ -38,6 +38,7 @@ import (
 	"github.com/pacphi/rolly/internal/mcp"
 	"github.com/pacphi/rolly/internal/meta"
 	"github.com/pacphi/rolly/internal/pagedata"
+	"github.com/pacphi/rolly/internal/remote"
 	"github.com/pacphi/rolly/internal/store"
 )
 
@@ -59,6 +60,11 @@ type Config struct {
 	Now     func() time.Time
 	Log     io.Writer // failures are noted here; contact details never are
 	Version string    // this rolly's version, told to agents that connect
+
+	// The remote door (ADR-007). Remote is nil when this rolly has none. RemoteLocal is where its
+	// port is open on this computer, or "" when the door was off as rolly started.
+	Remote      *remote.Door
+	RemoteLocal string
 }
 
 // Server is the web app.
@@ -155,6 +161,11 @@ func (s *Server) Handler(port int) http.Handler {
 	agents := mcp.HTTP{Server: mcp.New(s.cfg.Core, s.cfg.Version, s.cfg.Log), Hosts: h.hosts}
 	pages := h.guard(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if throughProxy(r) {
+			w.Header().Set("Cache-Control", "no-store")
+			fail(w, http.StatusForbidden, "This address is for this computer only, and that request came through a proxy or a tunnel. If you run a tunnel, point it at the remote door's own port: rolly's set-up screens, under Agents, say which.")
+			return
+		}
 		if r.URL.Path == mcp.Path {
 			agents.ServeHTTP(w, r)
 			return

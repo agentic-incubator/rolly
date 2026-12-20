@@ -143,10 +143,13 @@ func (s *Service) SetSetting(ctx context.Context, actor Actor, key, value string
 		if err != nil {
 			return err
 		}
+		door := remoteState(w.m)
 		if err := w.m.SetSetting(ctx, w.tx, key, value); err != nil {
 			return err
 		}
-		_, err = w.journal("", actMetaSetting, changeDetail{Field: key, Before: rawJSON(before), After: rawJSON(value)})
-		return err
+		if _, err := w.journal("", actMetaSetting, changeDetail{Field: key, Before: rawJSON(before), After: rawJSON(value)}); err != nil {
+			return err
+		}
+		return settleRemote(w, door)
 	})
 }

@@ -39,6 +39,9 @@ type httpError struct {
 	Error string `json:"error"`
 }
 
+// Refuse writes a short JSON error, the way both HTTP doors do.
+func Refuse(w http.ResponseWriter, status int, msg string) { refuse(w, status, msg) }
+
 func refuse(w http.ResponseWriter, status int, msg string) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
@@ -87,6 +90,14 @@ func (h HTTP) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		refuse(w, http.StatusUnauthorized, "This address needs a token. Make one in rolly's set-up screens, under Agents, and send it as: Authorization: Bearer <token>")
 		return
 	}
+	h.Server.ServeFor(w, r, actor)
+}
+
+// ServeFor answers one MCP request for a caller a door has already let in. Both doors that speak
+// HTTP end here: the local one above, and the remote one (internal/remote), which has its own way
+// of deciding who is calling.
+func (s *Server) ServeFor(w http.ResponseWriter, r *http.Request, actor core.Actor) {
+	head := w.Header()
 	if kind, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || kind != "application/json" {
 		refuse(w, http.StatusUnsupportedMediaType, "Send the request as JSON, with Content-Type: application/json.")
 		return
@@ -109,7 +120,7 @@ func (h HTTP) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		hdr.name, hdr.hasName = v[0], true
 	}
 	who := func(context.Context) (core.Actor, error) { return actor, nil }
-	resp, status := h.Server.handle(r.Context(), &state{}, who, body, hdr)
+	resp, status := s.handle(r.Context(), &state{}, who, body, hdr)
 	if resp == nil {
 		// A notification, or a reply from the client: "202 Accepted with no body".
 		w.WriteHeader(http.StatusAccepted)

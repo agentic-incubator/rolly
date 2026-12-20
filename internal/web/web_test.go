@@ -25,7 +25,9 @@ import (
 	"github.com/pacphi/rolly/internal/core"
 	"github.com/pacphi/rolly/internal/demo"
 	"github.com/pacphi/rolly/internal/intake"
+	"github.com/pacphi/rolly/internal/mcp"
 	"github.com/pacphi/rolly/internal/meta"
+	"github.com/pacphi/rolly/internal/remote"
 	"github.com/pacphi/rolly/internal/store"
 )
 
@@ -36,6 +38,7 @@ type site struct {
 	srv     *Server
 	core    *core.Service
 	folders intake.Folders
+	door    *remote.Door
 	in      *http.Client // signed in
 	out     *http.Client // not signed in
 }
@@ -62,7 +65,8 @@ func newSite(t *testing.T) *site {
 	if err := demo.Fill(ctx, svc, t.TempDir()); err != nil {
 		t.Fatal(err)
 	}
-	srv, err := New(Config{Core: svc, DB: db, Folders: f, Now: time.Now})
+	door := remote.New(svc, mcp.New(svc, "test", io.Discard), time.Now, io.Discard)
+	srv, err := New(Config{Core: svc, DB: db, Folders: f, Now: time.Now, Remote: door, RemoteLocal: "http://127.0.0.1:1"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +75,7 @@ func newSite(t *testing.T) *site {
 	ts.Config.Handler = srv.Handler(port)
 	ts.Start()
 	t.Cleanup(ts.Close)
-	s := &site{t: t, url: "http://127.0.0.1:" + strconv.Itoa(port), srv: srv, core: svc, folders: f, out: &http.Client{}}
+	s := &site{t: t, url: "http://127.0.0.1:" + strconv.Itoa(port), srv: srv, core: svc, folders: f, door: door, out: &http.Client{}}
 	jar, _ := cookiejar.New(nil)
 	s.in = &http.Client{Jar: jar}
 	if res := s.send(s.in, "POST", "/api/signin", `{"code":"`+srv.Code()+`"}`, nil); res.StatusCode != 200 {

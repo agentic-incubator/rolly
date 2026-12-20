@@ -855,6 +855,16 @@ func checkSetting(key, value string) (string, error) {
 			return "", fmt.Errorf("%w: the model's address must be on this computer, like %s. Other people's details are in the text it is sent", ErrInvalid, meta.DefaultMeaningURL)
 		}
 		return strings.TrimRight(value, "/"), nil
+	case meta.SettingRemoteOn:
+		switch strings.ToLower(strings.TrimSpace(value)) {
+		case "1", "on", "true", "yes":
+			return "1", nil
+		case "", "0", "off", "false", "no":
+			return "0", nil
+		}
+		return "", fmt.Errorf("%w: the remote door is either on or off", ErrInvalid)
+	case meta.SettingRemoteAddress:
+		return checkRemoteAddress(value)
 	case meta.SettingSignupURL:
 		value = strings.TrimSpace(value)
 		if value != "" && !strings.HasPrefix(value, "https://") && !strings.HasPrefix(value, "http://") {
@@ -883,6 +893,7 @@ func (s *Service) SetSettings(ctx context.Context, actor Actor, values map[strin
 			keys = append(keys, k)
 		}
 		sort.Strings(keys)
+		door := remoteState(w.m)
 		for _, key := range keys {
 			before, known := w.m.Settings[key]
 			if !known {
@@ -902,7 +913,7 @@ func (s *Service) SetSettings(ctx context.Context, actor Actor, values map[strin
 				return err
 			}
 		}
-		return nil
+		return settleRemote(w, door)
 	})
 }
 
