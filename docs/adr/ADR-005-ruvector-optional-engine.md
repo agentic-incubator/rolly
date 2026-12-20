@@ -1,9 +1,13 @@
-# ADR-005: SQLite is the source of truth; vectors are optional and RuVector is tried first
+# ADR-005: SQLite is the source of truth; vectors are optional; RuVector was tried and left out
 
 **Status:** Accepted (2026-12-18). The RuVector trial ran on 2026-12-19 and its report is at the end.
 The owner read it and asked for a second trial, of RuVector's grouping features. That ran the same
-day and follows the first. The built-in engine is built. RuVector is tried, not wired: the owner has
-not yet decided how far to take it.
+day and follows the first.
+
+**Decided by the owner (2026-12-19), after both trials:** leave RuVector out. rolly has one engine,
+the built-in one. Grouping people into themes is parked as a later idea, and is not tied to
+RuVector. The decision below is kept as it was written, so the reasoning can be followed. Points 3
+and 4 are where it changed: there is one engine, not two, and the trial is done.
 
 ## Context
 
@@ -47,7 +51,7 @@ What works with what installed:
 |---|---|---|---|
 | rolly alone | Yes | Yes | No, and it says why |
 | rolly + a local model server | Yes | Yes | Yes (built-in engine) |
-| rolly + RuVector | Yes | Yes | Not yet: tried in step 7, not wired (see the trial report) |
+| rolly + RuVector | Yes | Yes | No: tried in step 7 and left out by the owner (see the trial reports) |
 
 ## Consequences
 
@@ -65,6 +69,8 @@ What works with what installed:
 
 ## Alternatives considered
 
+- **RuVector as a second engine.** The first plan. Left out on 2026-12-19: on the same model it
+  gave the same answers as the built-in engine, more slowly, and it needs Node.
 - **RuVector required.** Rejected: every user would need Node and RuVector, and rolly's smart
   features would break whenever RuVector changed.
 - **No vectors in version 1.** Lowest cost. Not chosen: the owner wants to explore what can be

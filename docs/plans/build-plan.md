@@ -353,6 +353,8 @@ waits for the owner's yes, and for their word on how far to take RuVector.
   (only the pretend server has seen those). Text in languages other than English. More than 56
   people with a real model. RuVector's graph learning and its own vector store. Grouping on real,
   messy notes. The `similar_contacts` tool with a real agent.
+- **Decided by the owner (2026-12-19), after both trials.** Leave RuVector out: rolly has one
+  engine, the built-in one. Grouping people into themes is parked as a later idea.
 - **Not built.** Grouping people into themes. A RuVector engine.
 
 Ten choices were made while building. They are the builder's, not the owner's, and any of them can
@@ -441,6 +443,9 @@ Not decided yet. Each will be put to the owner when its step needs it.
 - **Licence.** willy and sully are MIT.
 - **Public or private repo,** and when to create it on GitHub under `pacphi`. Step 9 needs both this and
   the licence.
+- **Themes.** Sorting people into groups by what is known about them. Parked by the owner on
+  2026-12-19. The second trial in ADR-005 says what it would take: vectors made for grouping, a way
+  to choose how many groups, names for them, and a try on real notes.
 - **Links between contacts** ("introduced by", "works with"). Useful for learning from the network.
   Not in the page today, so not in the first ten steps.
 

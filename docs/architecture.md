@@ -514,8 +514,8 @@ flowchart LR
   can be thrown away and made again. Hidden people are never sent to the model. Someone hidden after
   the index was made is left out of every answer at once, and dropped from the index the next time
   it is made.
-- **Not built:** grouping people into themes. RuVector was tried and is not wired; the trial report
-  is in ADR-005.
+- **Not built:** grouping people into themes (parked by the owner). RuVector was tried twice and
+  left out; both trial reports are in ADR-005.
 
 ## What rolly borrows
 
