@@ -342,7 +342,9 @@ waits for the owner's yes, and for their word on how far to take RuVector.
   same model it gave the same answers as the built-in engine, more slowly, and it needs Node. A
   larger model did better than either. The full report is in
   [ADR-005](../adr/ADR-005-ruvector-optional-engine.md).
-- **Not tried.** LM Studio. The two other families of model the built-in engine knows how to label
+- **Not tried.** LM Studio. The new picture in the architecture page has not been drawn by a
+  viewer yet (it is written the same way as the others). A search over thousands of people end to
+  end (only the comparing was timed). The two other families of model the built-in engine knows how to label
   (only the pretend server has seen those). Text in languages other than English. More than 56
   people with a real model. RuVector's clustering, graph learning and its own vector store. The
   `similar_contacts` tool with a real agent.

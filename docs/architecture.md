@@ -510,8 +510,10 @@ flowchart LR
   vectors are kept, never the text.
 - **Nothing is swapped in.** With no model named, the server not running or no index yet, rolly says
   what is missing and what to do. It never answers with a keyword search instead.
-- **The index is a copy.** It is made on request (`rolly embed`, or the button on the screen), holds
-  nobody who is hidden, and can be thrown away and made again.
+- **The index is a copy.** It is made on request (`rolly embed`, or the button on the screen) and
+  can be thrown away and made again. Hidden people are never sent to the model. Someone hidden after
+  the index was made is left out of every answer at once, and dropped from the index the next time
+  it is made.
 - **Not built:** grouping people into themes. RuVector was tried and is not wired; the trial report
   is in ADR-005.
 

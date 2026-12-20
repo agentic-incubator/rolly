@@ -105,6 +105,8 @@ global toolchain was not changed.
 
 - **A keyword search found nobody** for any of the seven questions. That is the gap meaning-based
   search fills.
+- **This is a small test.** Seven questions, written by the builder, on made-up people. It shows
+  the direction, not a score to quote.
 - **The engine did not change the answers. The model did.** RuVector and the built-in engine, on
   the same model, agreed on all 35 of 35 top-five places, and one text through both gave the same
   vector (alike to 1.0000). The larger model was the only thing that did better.
@@ -117,7 +119,8 @@ global toolchain was not changed.
 - **"Who is like this person" needs no model at all.** The person's vector is already in the index:
   0.1 to 0.2 ms.
 - **Search speed is not a problem at this size.** rolly compares the question with every stored
-  vector, with no special index. For 5,000 people that takes 0.9 ms. RuVector's fast index is built
+  vector, with no special index. For 5,000 people the comparing alone takes 0.9 ms (reading the
+  vectors from the database comes on top and was not timed at that size). RuVector's fast index is built
   for millions of items and adds nothing here.
 
 ### What RuVector adds
