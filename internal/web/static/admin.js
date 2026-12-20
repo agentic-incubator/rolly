@@ -460,9 +460,12 @@
   // answer, and the connections already approved.
   function doorBlock() {
     const d = boot.remote || {on: false, address: '', waiting: [], connections: []};
-    const draft = doorDraft || {on: d.on, address: d.address};
+    // typed() is what the owner has typed so far, read afresh each time. A copy taken when the
+    // block was drawn goes stale as soon as they change a second thing, and Save would send that.
+    const typed = () => doorDraft || {on: d.on, address: d.address};
+    const draft = typed();
     const waiting = d.waiting || [], made = d.connections || [];
-    const edit = change => { doorDraft = Object.assign({}, draft, change); };
+    const edit = change => { doorDraft = Object.assign({}, typed(), change); };
     let status;
     if (!d.on) status = h('p', null, h('b', null, 'The remote door is off. '), 'Nothing outside this computer can reach rolly.');
     else if (!d.listening) status = h('p', null, h('b', null, 'Switched on, but not open yet. '), 'It opens the next time rolly starts: stop rolly and start it again.');
@@ -502,9 +505,10 @@
           h('button', {type: 'button', class: 'danger', 'aria-label': 'Refuse the request that returns to ' + w.site + ' and ends at ' + moment(w.expires), on: {click: () => act(post('/api/admin/remote/requests/' + enc(w.id) + '/refuse'), 'Refused.')}}, 'Refuse'))))) : null,
       h('form', {class: 'addform', on: {submit: e => {
         e.preventDefault();
-        const ending = made.some(c => !c.ended_at) && (!draft.on || draft.address.trim().replace(/\/+$/, '').toLowerCase() !== d.address);
+        const now = typed();
+        const ending = made.some(c => !c.ended_at) && (!now.on || now.address.trim().replace(/\/+$/, '').toLowerCase() !== d.address);
         if (ending && !confirm('This ends every remote connection below, at once. Each app will have to connect again and be approved again. Go on?')) return;
-        act(post('/api/admin/remote', {on: draft.on, address: draft.address}), draft.on ? (d.listening ? 'Saved.' : 'Saved. Stop rolly and start it again to open the remote door.') : 'Saved. The remote door is off.');
+        act(post('/api/admin/remote', {on: now.on, address: now.address}), now.on ? (d.listening ? 'Saved.' : 'Saved. Stop rolly and start it again to open the remote door.') : 'Saved. The remote door is off.');
       }}},
         h('div', {class: 'line wrapline'},
           h('label', {class: 'pk grow'}, h('span', null, 'Public address, from your tunnel'),
