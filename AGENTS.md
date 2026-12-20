@@ -5,8 +5,9 @@ relationship history in one local folder, shows them in a browser, and lets AI a
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
 **Where things stand:** build step 7 of 10 (pattern reports, meaning-based search and the RuVector
-trial) is built and waits for the owner's yes. The owner has the trial report (ADR-005) and has not
-yet said how far to take RuVector: it is tried, not wired. Step 6 (the local door for agents) was
+trial) is built and waits for the owner's yes. The owner has the trial report (ADR-005), asked for a
+second trial of RuVector's grouping (done, in the same ADR), and has not yet said how far to take
+RuVector: it is tried, not wired. Grouping people into themes is not built. Step 6 (the local door for agents) was
 approved on 2026-12-19. Step 4 is built and every line of its
 checklist is ticked: the owner tested the last one, "Copy invite", on 2026-12-19. The database, the
 metadata, the rulebook, the importers, backups, a small command line, the rolodex screens

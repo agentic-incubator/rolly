@@ -342,12 +342,17 @@ waits for the owner's yes, and for their word on how far to take RuVector.
   same model it gave the same answers as the built-in engine, more slowly, and it needs Node. A
   larger model did better than either. The full report is in
   [ADR-005](../adr/ADR-005-ruvector-optional-engine.md).
+- **A second trial, asked for by the owner (2026-12-19).** Can RuVector sort people into themes? On
+  54 made-up people with six known themes, its grouping was a little better than textbook k-means
+  but swung with luck, and a plain luck-free method in Go matched or beat it. How the vectors are
+  made mattered more than the method. No method names the groups or chooses how many. This report
+  is in ADR-005 too.
 - **Not tried.** LM Studio. The new picture in the architecture page has not been drawn by a
   viewer yet (it is written the same way as the others). A search over thousands of people end to
   end (only the comparing was timed). The two other families of model the built-in engine knows how to label
   (only the pretend server has seen those). Text in languages other than English. More than 56
-  people with a real model. RuVector's clustering, graph learning and its own vector store. The
-  `similar_contacts` tool with a real agent.
+  people with a real model. RuVector's graph learning and its own vector store. Grouping on real,
+  messy notes. The `similar_contacts` tool with a real agent.
 - **Not built.** Grouping people into themes. A RuVector engine.
 
 Ten choices were made while building. They are the builder's, not the owner's, and any of them can

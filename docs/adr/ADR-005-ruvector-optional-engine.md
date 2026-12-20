@@ -1,8 +1,9 @@
 # ADR-005: SQLite is the source of truth; vectors are optional and RuVector is tried first
 
 **Status:** Accepted (2026-12-18). The RuVector trial ran on 2026-12-19 and its report is at the end.
-The built-in engine is built. RuVector is tried, not wired: the owner has not yet decided how far to
-take it.
+The owner read it and asked for a second trial, of RuVector's grouping features. That ran the same
+day and follows the first. The built-in engine is built. RuVector is tried, not wired: the owner has
+not yet decided how far to take it.
 
 ## Context
 
@@ -128,8 +129,8 @@ global toolchain was not changed.
 - **Meaning-based search with no model server.** Node and RuVector are enough. This is its one real
   advantage for rolly: a person who does not want to install Ollama or LM Studio could still search
   by meaning.
-- **Not tried:** its clustering, its graph learning, its "self-learning" hooks and its own vector
-  store. So this report says nothing about grouping people into themes.
+- **Not tried here:** its graph learning, its "self-learning" hooks and its own vector store. Its
+  clustering was tried afterwards: see the second trial below.
 
 ### What it costs
 
@@ -149,3 +150,72 @@ This is a reading of the numbers, not a decision. For the same model the two eng
 and the built-in one is faster and needs no Node. RuVector is worth wiring only if people who use
 rolly will not have a model server. Step 9 (packaging) is where that becomes clear. How far to take
 it is the owner's call.
+
+## Second trial: grouping people into themes (2026-12-19)
+
+The owner chose this after reading the first report. The question: can RuVector sort people into
+themes, such as "the people in health care" and "the people in publishing", without being told the
+themes?
+
+Again everyone was made up, nothing was downloaded or installed, and RuVector ran with the network
+blocked.
+
+### What was run
+
+- **The people.** 54 made-up people, each with a one-line note. 48 belong to six themes of eight
+  (money, health, books, software, music, food). Six fit none, as some people in a real list would.
+- **RuVector's grouping.** Its clustering part is called e-means. It is a faster relative of
+  k-means, the textbook way to split points into a set number of groups. It ships inside the copy of
+  RuVector already on the computer, and needs no model and no download.
+- **Two plain methods, written in Go for the trial.** Textbook k-means, and "joining": start with
+  everyone alone, and keep joining the two groups that are most alike.
+- **Three sets of vectors.** The larger model's vectors as rolly keeps them for search. The same
+  model asked "for grouping", a label its makers suggest. And RuVector's own small model.
+- **The score.** "Match" compares the groups found with the six real themes: 1.00 is a perfect
+  match and 0.00 is what chance gives. Methods that depend on a lucky start were run 20 times each.
+  The table shows the average, with the worst and best run in brackets.
+
+### What came back
+
+Six groups asked for. Before grouping, the part every vector has in common was taken away (a
+one-line fix that helps every method):
+
+| How the vectors were made | RuVector e-means, 50 passes | Plain k-means, best of 10 | Plain joining |
+|---|---|---|---|
+| Larger model, as kept for search | 0.24 (0.04 to 0.46) | 0.31 (0.21 to 0.44) | 0.36 |
+| Larger model, asked for grouping | 0.68 (0.34 to 1.00) | 0.56 (0.43 to 0.69) | 0.75 |
+| RuVector's small model | 0.60 (0.35 to 0.95) | 0.56 (0.40 to 0.77) | 0.71 |
+
+- **How the vectors are made matters most.** Vectors made for search group badly, whatever the
+  method. The same model asked for grouping does roughly twice as well, or better.
+- **RuVector's method is a good k-means.** Without the one-line fix it came first in every row
+  (0.64 against 0.50 and 0.44 on the grouping vectors). It beats textbook k-means on average. That
+  is with 50 passes over the people. With its settings as they come (3 passes) it scored lower:
+  0.43 and 0.48 in the last two rows of the table.
+- **But it depends on luck.** The same people came out anywhere from 0.34 to a perfect 1.00,
+  depending on the start. With a fixed start it always gives the same answer for the same people,
+  but there is no way to know whether that answer is one of the good ones.
+- **A plain method with no luck in it did as well or better.** Joining scored 0.71 to 0.75 on the
+  last two rows, and put between eight and nine people in ten into a group mostly of their own
+  theme. It is about forty lines of Go.
+- **Speed does not matter here.** Every method took under 20 ms.
+- **Asking for eight groups instead of six** gave much the same picture.
+
+### What no method gives
+
+- **Names.** The methods return "group 3", not "health care". Something has to name each group.
+- **The number of groups.** It has to be chosen first. Nothing here chooses it.
+- **People who belong in two themes,** or in none. Everyone is put in exactly one group.
+
+### Limits of this trial
+
+54 made-up people with tidy one-line notes and six clean themes. Real notes are longer, patchier
+and overlap. Expect real results to be worse than these, for every method.
+
+### The builder's reading
+
+Again a reading, not a decision. RuVector's grouping works, and it is a little better than the
+textbook method. It is not needed: a plain method matched or beat it here, with no Node and no
+luck. If the owner wants themes in rolly, the work is the same with or without RuVector. rolly would
+need vectors made for grouping, a way to choose how many groups, and names for them, and it should
+be tried on real notes before anyone trusts it.
