@@ -240,8 +240,19 @@ func (s *Service) RegisterRemoteClient(ctx context.Context, name string, redirec
 		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM remote_client`).Scan(&n); err != nil {
 			return err
 		}
+		// The list is full. Room is made by forgetting the app that introduced itself longest ago
+		// and has no working connection, so that a stranger who filled the list cannot keep a real
+		// app out for an hour. An app with a working connection is never forgotten here.
 		if n >= MaxRemoteClients {
-			return fmt.Errorf("%w: too many apps have introduced themselves. Try again in an hour", ErrUnavailable)
+			res, err := tx.ExecContext(ctx, `DELETE FROM remote_client WHERE id IN (
+				SELECT id FROM remote_client WHERE id NOT IN (SELECT client_id FROM remote_grant WHERE ended_at IS NULL)
+				ORDER BY created_at, id LIMIT ?)`, n-MaxRemoteClients+1)
+			if err != nil {
+				return err
+			}
+			if gone, _ := res.RowsAffected(); gone == 0 {
+				return fmt.Errorf("%w: too many apps are connected. End one in set-up first", ErrUnavailable)
+			}
 		}
 		_, err = tx.ExecContext(ctx, `INSERT INTO remote_client (id, name, redirect_uris, created_at) VALUES (?, ?, ?, ?)`, out.ID, out.Name, string(raw), out.CreatedAt)
 		return err

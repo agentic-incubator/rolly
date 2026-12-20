@@ -141,20 +141,24 @@ func TestOnlyAppsThatReturnToAKnownSiteMayIntroduceThemselves(t *testing.T) {
 
 func TestStrangersCannotFillTheDatabaseWithApps(t *testing.T) {
 	s, ctx, clock := remoteService(t)
+	count := func() (n int) {
+		t.Helper()
+		if err := s.db.Reader().QueryRowContext(ctx, `SELECT count(*) FROM remote_client`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	var made []RemoteClient
 	for i := 0; i < MaxRemoteClients; i++ {
-		if _, err := s.RegisterRemoteClient(ctx, "A chat app", []string{claudeReturn}); err != nil {
+		c, err := s.RegisterRemoteClient(ctx, "A chat app", []string{claudeReturn})
+		if err != nil {
 			t.Fatalf("app %d: %v", i, err)
 		}
+		made = append(made, c)
+		*clock = clock.Add(time.Second)
 	}
-	kept, err := s.RegisterRemoteClient(ctx, "A chat app", []string{claudeReturn})
-	if !errors.Is(err, ErrUnavailable) {
-		t.Fatalf("one too many: %+v, %v", kept, err)
-	}
-	// An hour later the unapproved ones are forgotten, and an approved one is not.
-	first, err := s.RemoteClientByID(ctx, mustOneClient(t, s, ctx))
-	if err != nil {
-		t.Fatal(err)
-	}
+	// The oldest of them is connected and working; the rest only introduced themselves.
+	first := made[0]
 	g, err := s.ApproveRemote(ctx, Owner, first.ID, claudeReturn, ScopeRead)
 	if err != nil {
 		t.Fatal(err)
@@ -162,23 +166,84 @@ func TestStrangersCannotFillTheDatabaseWithApps(t *testing.T) {
 	if _, err := s.OpenRemoteTokens(ctx, g.ID, first.ID); err != nil {
 		t.Fatal(err)
 	}
+	// The list is full, and one more app arrives. It is not kept out: room is made by forgetting
+	// the app that introduced itself longest ago and has no working connection.
+	if _, err := s.RegisterRemoteClient(ctx, "A chat app", []string{claudeReturn}); err != nil {
+		t.Fatalf("one more than the list holds: %v", err)
+	}
+	if n := count(); n != MaxRemoteClients {
+		t.Fatalf("apps recorded: %d", n)
+	}
+	if _, err := s.RemoteClientByID(ctx, first.ID); err != nil {
+		t.Fatalf("the connected app was forgotten to make room: %v", err)
+	}
+	if _, err := s.RemoteClientByID(ctx, made[1].ID); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("the oldest app with no connection: %v", err)
+	}
+	if _, err := s.RemoteClientByID(ctx, made[2].ID); err != nil {
+		t.Fatalf("more than one app was forgotten: %v", err)
+	}
+	// Only when every place is held by a working connection is a new app turned away.
+	list, err := s.RemoteGrants(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range made[2:] {
+		g, err := s.ApproveRemote(ctx, Owner, c.ID, claudeReturn, ScopeRead)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.OpenRemoteTokens(ctx, g.ID, c.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.RegisterRemoteClient(ctx, "A chat app", []string{claudeReturn}); err != nil {
+		t.Fatalf("with one place still held by an app with no connection: %v", err)
+	}
+	if n := count(); n != MaxRemoteClients {
+		t.Fatalf("apps recorded: %d", n)
+	}
+	last := mustIdleClient(t, s, ctx)
+	g, err = s.ApproveRemote(ctx, Owner, last, claudeReturn, ScopeRead)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.OpenRemoteTokens(ctx, g.ID, last); err != nil {
+		t.Fatal(err)
+	}
+	if kept, err := s.RegisterRemoteClient(ctx, "A chat app", []string{claudeReturn}); !errors.Is(err, ErrUnavailable) {
+		t.Fatalf("with every place held by a working connection: %+v, %v", kept, err)
+	}
+	// End all but the first, so that an hour later only it is left.
+	now, err := s.RemoteGrants(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, other := range now {
+		if other.ID != list[0].ID {
+			if err := s.EndRemoteGrant(ctx, Owner, other.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	// An hour later the unapproved ones are forgotten, and an approved one is not.
 	*clock = clock.Add(61 * time.Minute)
 	if _, err := s.RegisterRemoteClient(ctx, "A chat app", []string{claudeReturn}); err != nil {
 		t.Fatalf("after an hour: %v", err)
 	}
-	var n int
-	if err := s.db.Reader().QueryRowContext(ctx, `SELECT count(*) FROM remote_client`).Scan(&n); err != nil || n != 2 {
-		t.Fatalf("apps left: %d, %v", n, err)
+	if n := count(); n != 2 {
+		t.Fatalf("apps left: %d", n)
 	}
 	if _, err := s.RemoteClientByID(ctx, first.ID); err != nil {
 		t.Fatalf("the approved app was forgotten: %v", err)
 	}
 }
 
-func mustOneClient(t *testing.T, s *Service, ctx context.Context) string {
+// mustIdleClient names the one recorded app that has no working connection.
+func mustIdleClient(t *testing.T, s *Service, ctx context.Context) string {
 	t.Helper()
 	var id string
-	if err := s.db.Reader().QueryRowContext(ctx, `SELECT id FROM remote_client ORDER BY id LIMIT 1`).Scan(&id); err != nil {
+	if err := s.db.Reader().QueryRowContext(ctx, `SELECT id FROM remote_client WHERE id NOT IN (SELECT client_id FROM remote_grant WHERE ended_at IS NULL)`).Scan(&id); err != nil {
 		t.Fatal(err)
 	}
 	return id

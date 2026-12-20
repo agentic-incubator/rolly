@@ -256,9 +256,9 @@ func (d *Door) TakingNewUntil(st core.RemoteState) time.Time {
 // What a browser is told when it arrives to start a sign-in and the owner has not asked for one.
 const notTaking = `rolly is not taking new connections right now.
 
-If you are connecting a chat app yourself: on the computer that runs rolly, open Agents, press "Connect an app" under Remote door, and then press Connect in the app again.
+If a link, an email or a message brought you here, close this page. Someone else may be trying to connect their own account to your rolodex.
 
-If a link, an email or a message brought you here, close this page. Someone else may be trying to connect their own account to your rolodex.`
+If you are connecting a chat app yourself: on the computer that runs rolly, open Agents and press "Connect an app" under Remote door. Then start again from inside the chat app, not from this page and not from a link.`
 
 // Handler is everything the remote port serves.
 func (d *Door) Handler() http.Handler {
@@ -474,7 +474,7 @@ func (d *Door) register(w http.ResponseWriter, r *http.Request) {
 		oauthError(w, http.StatusBadRequest, "invalid_redirect_uri", "rolly only signs in apps that return to an address on its list.")
 		return
 	case errors.Is(err, core.ErrUnavailable):
-		oauthError(w, http.StatusTooManyRequests, "temporarily_unavailable", "Too many apps have introduced themselves. Try again in an hour.")
+		oauthError(w, http.StatusTooManyRequests, "temporarily_unavailable", "Too many apps are connected to this rolodex. Its owner has to end one first.")
 		return
 	case err != nil:
 		d.logf("an app could not be recorded")
