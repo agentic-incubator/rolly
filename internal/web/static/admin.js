@@ -50,7 +50,7 @@
 
   // ---- state ----
 
-  const TABS = ['settings', 'fields', 'lists', 'views', 'agents', 'file'];   // the first is where the page opens
+  const TABS = ['settings', 'fields', 'lists', 'views', 'file', 'agents'];   // the first is where the page opens
   let boot = null;         // everything rolly sent: metadata, usage, rules, tokens
   let tab = TABS[0];
   let listKey = 'closeness';

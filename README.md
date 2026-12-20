@@ -114,8 +114,8 @@ and shows. Nothing here needs code.
 | **Fields** | Add your own: a birthday, a tier, a "met at". Pick the kind (text, date, number, yes or no, a choice from a list, links and more) and whether it is your own mark or a fact about the person. A new field shows on every card, can be used in a view, and gets a column in the Excel file. |
 | **Lists** | Rename, reorder, add and switch off the choices in each list, and say what a choice means (for example, which closeness levels count as warm). Make lists of your own for your fields. |
 | **Views** | Save a filter under a name, built from up to eight conditions. It joins the rolodex's filter menu. |
-| **Agents** | Make an access token for each AI agent and revoke it later. The secret is shown once. See every change an agent made, and undo any of them. |
 | **Export / import settings** | Export your settings, lists, fields and views to one file (no people in it), or import one by dropping it on the page. Importing only adds and updates, and a backup is saved first. |
+| **Agents** | Make an access token for each AI agent and revoke it later. The secret is shown once. See every change an agent made, and undo any of them. |
 
 rolly guards what it cannot safely undo. A choice or a field that someone already uses can be
 switched off but not deleted: it stays on the people who have it and is no longer offered. The
