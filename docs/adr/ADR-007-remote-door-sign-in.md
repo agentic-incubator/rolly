@@ -1,6 +1,8 @@
-# ADR-007: The remote door: its own port, a sign-in approved on this computer, read-only
+# ADR-007: The remote door: its own port, and a sign-in approved on this computer
 
-**Status:** Proposed (2026-12-19). Not built. The choices marked **Open** wait for the owner.
+**Status:** Accepted in part (2026-12-20). The owner made the three choices marked **Owner's
+choice** below. Everything else is the builder's proposal, and is the owner's to change. Not yet
+built, and not tried with Claude or ChatGPT.
 
 ## Context
 
@@ -62,7 +64,10 @@ The owner types the tunnel's address into set-up once, for example `https://roll
 must be `https`, with no port and no path. Every address rolly publishes is built from this setting,
 never from what a request claims. With no address set, the remote door does not open.
 
-### 3. Sign-in is approved on this computer  (**Open: the owner chooses how**)
+### 3. Sign-in is approved on this computer  (**Owner's choice, 2026-12-20**)
+
+The owner was offered three ways: approve in rolly on this computer, type a one-time code, or a
+password. They chose the first.
 
 When an app asks to connect, the public page says who is asking and shows a short code. It does not
 ask for a password. The owner opens rolly's set-up screens on this computer, sees the same request
@@ -72,10 +77,19 @@ The risk to name: someone who learns the tunnel address can start a request of t
 nothing unless the owner approves it, and the code on both pages is how the owner tells their own
 request from a stranger's.
 
-### 4. Remote connections are read-only  (**Open: for now, or for good**)
+### 4. The owner picks what each connection may do  (**Owner's choice, 2026-12-20**)
 
-A connection made through the remote door can look people up and nothing else. It is offered only
-the read tools, each marked read-only. Fields the owner holds back from agents stay held back.
+The owner was offered three ways: read-only with no exceptions (the builder's recommendation),
+read-only with a way to raise one later, or the same as local agents. They chose the last: when the
+owner approves a connection they pick **look up only**, or **look up and make everyday changes**.
+
+This changes one line of ADR-002 and ADR-003, which said remote access starts read-only. What stays
+of it: "look up only" is the choice already selected on the approval screen (a builder's choice).
+
+A remote connection gets what a local agent with the same choice gets, and no more. The heavy tools
+stay with the owner (ADR-003). Fields the owner holds back from agents stay held back. Every change
+is journalled under the connection's name and can be undone. Read tools are marked read-only, so an
+app can ask before it runs any other.
 
 ### 5. Tokens of rolly's own, kept as fingerprints
 
@@ -100,10 +114,15 @@ The newest rules mark this way as on its way out, in favour of the download way,
 at least a year. Both apps still support it today. This is a trade: a little less future-proof, for
 no outbound calls.
 
-### 7. On and off  (**Open: the owner chooses the switch**)
+### 7. On and off: a switch in set-up  (**Owner's choice, 2026-12-20**)
 
-Off by default. Turning it on takes two things: the public address, and a switch. Turning it off
-refuses every remote request at once and ends every remote connection. The set-up screens list each
+The owner was offered three ways: a switch in set-up, an extra word each time rolly starts, or both.
+They chose the switch.
+
+Off by default. Turning it on takes the public address and the switch, and takes effect the next
+time rolly starts. It stays on between runs, and rolly says so each time it starts. Turning it off
+refuses every remote request at once and ends every remote connection. Changing the address ends
+them too, because each was made for the old one. The set-up screens list each
 connection with the app's name, when it was approved and when it was last used, and can end one.
 
 ### 8. Guards on the public side
@@ -120,7 +139,7 @@ All in-process, with nothing listening beyond this computer:
 - a wrong return address, a missing or weak PKCE guard, a sign-in code used twice;
 - a token made for another address, an expired token, a renewal token used twice;
 - each kind of token at the wrong door;
-- a write tool asked for with a remote token;
+- a write tool asked for with a look-up-only connection, and a heavy tool with any connection;
 - the door switched off, and the main port asked through a proxy;
 - the 401 answer carries the pointer the rules require.
 
@@ -130,7 +149,7 @@ Then a security review by a fresh reader who is given the code and not the build
 
 **Good**
 
-- Hosted apps can reach the rolodex when the owner chooses, and only to read.
+- Hosted apps can reach the rolodex when the owner chooses, with what the owner allows each one.
 - With the door off, or with no tunnel running, nothing changes: data is reachable only from here.
 - No password exists to be guessed, and no secret is typed into a public page.
 
@@ -138,6 +157,8 @@ Then a security review by a fresh reader who is given the code and not the build
 
 - The largest and riskiest piece of rolly. A mistake here could show other people's details to a
   stranger.
+- A connection allowed to make changes can be talked into making wrong ones by text a hosted app
+  read somewhere. Each can be undone, but someone has to notice.
 - The owner has to be at this computer to approve a new connection.
 - The owner runs and trusts a tunnel. Its company can see the traffic that passes through it.
 - When a hosted app looks someone up, that person's details go to that app's company. No design

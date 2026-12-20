@@ -31,7 +31,9 @@ follow from "log an interaction" and "every change can be undone". The owner was
 Rules that go with it:
 
 - **Every access token has a scope:** read-only, or read and write. Tokens made for the remote door
-  start read-only.
+  start read-only. (Changed by the owner on 2026-12-20: the owner picks what each remote connection
+  may do when they approve it, as they do for a local token. See
+  [ADR-007](ADR-007-remote-door-sign-in.md).)
 - **Every change is recorded** in one change journal with who made it (which token), when, and the
   before and after. Any entry can be undone. See ADR-006.
 - **Fields can be held back.** Each field says whether agents may see it or change it.
