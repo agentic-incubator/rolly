@@ -115,9 +115,10 @@ func TestJunkDoesNotShutARealAppOut(t *testing.T) {
 		if got := r.form(pathToken, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {"junk"}}); got.status == 429 {
 			t.Fatalf("junk request %d at the token address was counted", i)
 		}
-		got := r.do("POST", pathRegister, map[string]string{"Content-Type": "application/json"}, `{"client_name":"x","redirect_uris":["https://evil.example.com/cb"]}`)
-		if got.status != 400 {
-			t.Fatalf("junk registration %d: %d", i, got.status)
+		for _, junk := range []string{`{"client_name":"x","redirect_uris":["https://evil.example.com/cb"]}`, `{}`, `{"redirect_uris":[]}`, `not json`} {
+			if got := r.do("POST", pathRegister, map[string]string{"Content-Type": "application/json"}, junk); got.status != 400 {
+				t.Fatalf("junk registration %d, %s: %d", i, junk, got.status)
+			}
 		}
 	}
 	// The approved app still collects its tokens, renews them, and a new app can still introduce itself.
@@ -276,5 +277,31 @@ func TestTheRemoteDoorsHeaders(t *testing.T) {
 	// A browser asks first before a page on another site may call with a token. The door says no.
 	if got := r.do("OPTIONS", core.RemotePath, map[string]string{"Origin": "https://claude.ai", "Access-Control-Request-Method": "POST"}, ""); got.status != 405 || got.header.Get("Access-Control-Allow-Origin") != "" {
 		t.Errorf("the question a browser asks first: %d", got.status)
+	}
+}
+
+// The owner approves by typing a code, so two waiting sign-ins must never be given the same one.
+func TestTwoWaitingSignInsNeverShareACode(t *testing.T) {
+	r := newRig(t)
+	// The code maker is rigged to repeat itself three times before it moves on.
+	made := []string{"AAA-AAA", "AAA-AAA", "AAA-AAA", "AAA-AAA", "BBB-BBB"}
+	r.door.newCode = func() (string, error) {
+		next := made[0]
+		if len(made) > 1 {
+			made = made[1:]
+		}
+		return next, nil
+	}
+	clientID := r.register(claudeReturn)
+	wait1, cookie1 := r.start(clientID, claudeReturn)
+	wait2, cookie2 := r.start(clientID, claudeReturn)
+	first, second := r.codeOn(wait1, cookie1), r.codeOn(wait2, cookie2)
+	if first != "AAA-AAA" || second != "BBB-BBB" {
+		t.Fatalf("the two codes: %q and %q", first, second)
+	}
+	// With no code left to give, a third sign-in is turned away, not given a taken one.
+	got := r.get(ask(clientID, claudeReturn, nil), nil)
+	if q := got.at().Query(); got.status != 303 || q.Get("error") != "server_error" || len(r.door.Waiting()) != 2 {
+		t.Fatalf("a sign-in with no code free: %d %q", got.status, got.header.Get("Location"))
 	}
 }

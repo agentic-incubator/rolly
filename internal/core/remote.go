@@ -568,6 +568,16 @@ func (s *Service) RenewRemoteTokens(ctx context.Context, clientID, secret string
 	if !strings.HasPrefix(secret, RemoteRefreshPrefix) || len(secret) > 200 {
 		return RemoteTokens{}, errRemoteRefused
 	}
+	// Anyone can call this with junk, as often as they like. Junk is turned away here, by reading
+	// only, so it never takes the one place in line for writing that the owner's screens share.
+	hash := tokenHash(secret)
+	var known int
+	if err := s.db.Reader().QueryRowContext(ctx, `SELECT count(*) FROM remote_token WHERE hash = ? AND kind = ?`, hash, tokenRefresh).Scan(&known); err != nil {
+		return RemoteTokens{}, err
+	}
+	if known == 0 {
+		return RemoteTokens{}, errRemoteRefused
+	}
 	var out RemoteTokens
 	now := s.nowMS()
 	refused := false
@@ -576,7 +586,6 @@ func (s *Service) RenewRemoteTokens(ctx context.Context, clientID, secret string
 		if err != nil {
 			return err
 		}
-		hash := tokenHash(secret)
 		var grantID string
 		var expires, used int64
 		err = tx.QueryRowContext(ctx, `SELECT grant_id, expires_at, coalesce(used_at, 0) FROM remote_token WHERE hash = ? AND kind = ?`, hash, tokenRefresh).Scan(&grantID, &expires, &used)

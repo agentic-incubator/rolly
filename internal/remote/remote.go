@@ -88,6 +88,8 @@ type Door struct {
 	codes   map[string]*signIn  // by the fingerprint of the one-time code
 	counts  map[string]*window  // how busy each address has been
 	tidied  time.Time           // when dead connections were last looked for
+
+	newCode func() (string, error) // makes a short code; a test may swap it
 }
 
 // request is one sign-in waiting for the owner's answer.
@@ -129,7 +131,7 @@ func New(svc *core.Service, server *mcp.Server, now func() time.Time, log io.Wri
 	if now == nil {
 		now = time.Now
 	}
-	return &Door{core: svc, mcp: server, now: now, log: log,
+	return &Door{core: svc, mcp: server, now: now, log: log, newCode: shortCode,
 		waiting: map[string]*request{}, codes: map[string]*signIn{}, counts: map[string]*window{}}
 }
 
@@ -390,6 +392,10 @@ func (d *Door) register(w http.ResponseWriter, r *http.Request) {
 	}
 	// Only an introduction that could be recorded counts toward the limit, so a stranger's junk
 	// does not shut out a real app.
+	if len(in.Redirects) == 0 || len(in.Redirects) > 5 {
+		oauthError(w, http.StatusBadRequest, "invalid_redirect_uri", "Name between one and five addresses to return to.")
+		return
+	}
 	for _, uri := range in.Redirects {
 		if !core.RemoteRedirectAllowed(uri) {
 			oauthError(w, http.StatusBadRequest, "invalid_redirect_uri", "rolly only signs in apps that return to an address on its list.")
@@ -537,7 +543,7 @@ func (d *Door) authorize(w http.ResponseWriter, r *http.Request) {
 	full := len(d.waiting) >= maxWaiting
 	// The owner approves by typing the code, so no two waiting sign-ins may share one.
 	for try := 0; !full && rq.code == "" && try < 20; try++ {
-		code, err := shortCode()
+		code, err := d.newCode()
 		if err != nil {
 			break
 		}

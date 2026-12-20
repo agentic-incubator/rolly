@@ -483,6 +483,20 @@ func TestATokenMadeForAnotherAddressIsRefused(t *testing.T) {
 	}
 }
 
+func TestAnEndedConnectionsTokensAreRefused(t *testing.T) {
+	s, ctx, _ := remoteService(t)
+	c, g, tok := connect(t, s, ctx, claudeReturn, ScopeRead)
+	// Ending a connection deletes its tokens. Here it is marked ended with the tokens left in
+	// place, so only the check of "is it ended" stands between them and the rolodex.
+	sqlNow(t, s, ctx, `UPDATE remote_grant SET ended_at = 1, ended_why = 'for this test' WHERE id = ?`, g.ID)
+	if _, err := s.RemoteActor(ctx, tok.Access); !errors.Is(err, ErrNotAllowed) {
+		t.Fatalf("an access token of an ended connection: %v", err)
+	}
+	if _, err := s.RenewRemoteTokens(ctx, c.ID, tok.Refresh); !errors.Is(err, ErrNotAllowed) {
+		t.Fatalf("a renewal token of an ended connection: %v", err)
+	}
+}
+
 func TestNoTokenWorksWhileTheSwitchIsOff(t *testing.T) {
 	s, ctx, _ := remoteService(t)
 	c, g, tok := connect(t, s, ctx, claudeReturn, ScopeWrite)
