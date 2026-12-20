@@ -5,7 +5,7 @@ relationship history in one local folder, shows them in a browser, and lets AI a
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
 **Where things stand:** build step 7 of 10 (pattern reports, meaning-based search and the RuVector
-trial) is built and waits for the owner's yes. After two RuVector trials (ADR-005) the owner decided on
+trial) was approved by the owner on 2026-12-19. Step 8 (the opt-in remote door) is next. After two RuVector trials (ADR-005) the owner decided on
 2026-12-19 to leave RuVector out: rolly has one engine for meaning-based search, the built-in one.
 Grouping people into themes is parked as a later idea. Step 6 (the local door for agents) was
 approved on 2026-12-19. Step 4 is built and every line of its

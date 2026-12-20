@@ -18,8 +18,8 @@ Standing rules for every step:
 | 4 | Web app | Built, every checklist line ticked (the owner tested the last one on 2026-12-19) |
 | 5 | Admin screens | Done (approved 2026-12-19) |
 | 6 | Local MCP | Done (approved 2026-12-19) |
-| 7 | Insights and vectors | Built, waiting for the owner's yes. The owner has the trial report |
-| 8 | Remote door | Waiting |
+| 7 | Insights and vectors | Done (approved 2026-12-19) |
+| 8 | Remote door | Next |
 | 9 | Packaging and releases | Waiting |
 | 10 | Explainer and docs | Waiting |
 
@@ -312,8 +312,8 @@ be changed:
 **Done means:** the reports run with nothing extra installed, and the owner has the trial report.
 **Asks first:** yes, before RuVector downloads its model, and again on how far to take it.
 
-**How it went:** built on 2026-12-19, and both halves of "done means" are met on made-up people. It
-waits for the owner's yes, and for their word on how far to take RuVector.
+**How it went:** built on 2026-12-19, and both halves of "done means" were met on made-up people.
+The owner approved the step the same day, after deciding to leave RuVector out.
 
 - **Pattern reports.** Five of them: going cold, out of rhythm, where you talk, give and take,
   shared ground. They are on a new Patterns screen (`/patterns`, the chart icon beside the lock), in
