@@ -1,8 +1,9 @@
 # ADR-007: The remote door: its own port, and a sign-in approved on this computer
 
 **Status:** Accepted in part (2026-12-20). The owner made the three choices marked **Owner's
-choice** below. Everything else is the builder's proposal, and is the owner's to change. Not yet
-built, and not tried with Claude or ChatGPT.
+choice** below. Everything else is the builder's proposal, and is the owner's to change. Built,
+tested in-process and reviewed on 2026-12-20; the review changed parts of sections 3, 5, 6 and 8,
+and each change is marked. Not approved by the owner yet, and **not tried with Claude or ChatGPT**.
 
 ## Context
 
@@ -47,7 +48,7 @@ We read the rules on 2026-12-19. What they ask of rolly:
    download a file from an address the app names. That breaks a standing rule and lets a stranger
    make rolly call addresses of their choosing.
 
-## Decision (proposed)
+## Decision
 
 ### 1. A separate port that serves only the remote door
 
@@ -70,12 +71,25 @@ The owner was offered three ways: approve in rolly on this computer, type a one-
 password. They chose the first.
 
 When an app asks to connect, the public page says who is asking and shows a short code. It does not
-ask for a password. The owner opens rolly's set-up screens on this computer, sees the same request
-with the same code, and presses Approve or Refuse. A request nobody answers ends after five minutes.
+ask for a password. The owner opens rolly's set-up screens on this computer, **types that code**,
+picks what the app may do, and presses Approve. A request nobody answers ends after five minutes.
 
-The risk to name: someone who learns the tunnel address can start a request of their own. It does
-nothing unless the owner approves it, and the code on both pages is how the owner tells their own
-request from a stranger's.
+**Changed after the security review (a builder's change, not the owner's words).** As first built,
+the set-up screens showed each waiting request with its code and an Approve button, and the owner
+compared the two codes by eye. The review showed how a stranger could abuse that: anyone who knows
+the public address can ask to connect from their own Claude or ChatGPT account, as often as they
+like, so the owner's list could hold nine look-alike requests, and the list moved under the pointer
+as old ones ran out. One wrong click would have let a stranger in. Now the set-up screens are never
+told a request's code. The only place it appears is the page in the browser that started the
+sign-in, and typing it is what ties the owner's yes to their own request. A wrong code changes
+nothing. The screens still list who is waiting, each with a Refuse button.
+
+The risk that remains: someone can send the owner a link straight to rolly's sign-in page, made for
+the sender's own account. The page then opens in the owner's own browser, and its code is a real
+one. So the page says, in bold, to go on only if you pressed Connect in the app yourself a moment
+ago, and to approve nothing if a link or a message brought you there. Whether the sender's account
+would end up connected then depends on a check inside Claude and ChatGPT that rolly cannot see.
+See "Offered, not built" below for the guard that would close this.
 
 ### 4. The owner picks what each connection may do  (**Owner's choice, 2026-12-20**)
 
@@ -98,7 +112,13 @@ app can ask before it runs any other.
 - Each renewal swaps the renewal token for a new one. If an old one is ever used again, rolly ends
   that connection: it means a copy leaked.
 - A sign-in code works once, for one minute.
-- A connection unused for 30 days ends.
+- A connection unused for 30 days ends. rolly also ends one that was approved but never collected
+  its tokens. (After the review: before, such connections could no longer be used but stayed on the
+  owner's list as working.)
+- A renewal that arrives twice ends the connection, even when the second is the app trying again
+  after a lost answer. The review confirmed this is safe and noted the cost: if an app ever sends
+  two renewals at once, the connection ends and must be approved again. Nobody knows yet whether
+  Claude or ChatGPT do that. A trial with a real app would show it.
 - **The two kinds of token never cross.** A local token is refused at the remote door. A remote
   token is refused at the local door and by `rolly mcp`.
 
@@ -109,6 +129,11 @@ This needs a database upgrade (version 5) and no new dependency.
 rolly lets an app register itself, but only if the address it wants the owner's browser sent back to
 is one of the known ones for Claude and ChatGPT listed above. Anything else is refused. rolly does
 not download a file about the app. The number of registered apps is capped, and unused ones expire.
+
+This list limits which **sites** the owner's browser can be sent back to. It does not limit **who**
+may ask: every account on those two sites uses the same return address. The owner's approval, by
+typed code, is what decides who gets in. An app's name is its own words; rolly strips characters
+that cannot be seen or that turn text around, and the screens say the name is not checked.
 
 The newest rules mark this way as on its way out, in favour of the download way, though it stays for
 at least a year. Both apps still support it today. This is a trade: a little less future-proof, for
@@ -127,7 +152,15 @@ connection with the app's name, when it was approved and when it was last used, 
 
 ### 8. Guards on the public side
 
-- Every request body is small and capped. Sign-in attempts and registrations are rate-limited.
+- Every request body is small and capped.
+- Limits by the minute, and why they are few. Every request arrives from the tunnel, so rolly
+  cannot count by caller: any limit is one for everybody, and a stranger can use it up. After the
+  review there is **no limit on swapping a code or renewing a token** (a stranger's junk used to be
+  able to stop an approved app from collecting its tokens; nothing there can be guessed, since each
+  secret is 256 random bits). An app introducing itself is counted only when its return address is
+  on the list. Starting a sign-in is counted, and at most 10 may wait and 40 apps may be recorded.
+  **A stranger can still fill those and block new sign-ins for a while.** That touches no data and
+  no connection already made.
 - Errors say what went wrong without saying whether a token, code or app exists.
 - Nothing secret is written to the log: no tokens, no codes.
 - The public pages have no scripts from elsewhere and cannot be shown inside another site's page.
@@ -145,6 +178,66 @@ All in-process, with nothing listening beyond this computer:
 
 Then a security review by a fresh reader who is given the code and not the builder's conclusions.
 
+## The security review (2026-12-20)
+
+**Who and how.** A second AI reader, started fresh, was given the code, the tests and this record,
+and was told to treat this record as a claim to check. It was not given the builder's conclusions.
+It read every file, wrote ten small attack tests of its own, and switched 41 guards off one at a
+time to see whether a test noticed. It worked in a copy, with no network. No person has reviewed
+the code, and no outside tool was run against a live copy. That is the limit of this review.
+
+**What it could not break.** It found no way to forge a token, to get a sign-in code as anyone but
+the browser that started the sign-in, to use a token at the wrong door or after the door is off, to
+reach the screens or set-up through the remote port, to send the owner's browser anywhere off the
+list, or to give a look-up-only connection a tool that changes things.
+
+**What it found, and what was done.**
+
+| # | Finding | How bad | What was done |
+|---|---|---|---|
+| 1 | Approval was one click on a list a stranger could fill and shuffle | High if it happened | Fixed: approval is by typing the code from your own browser (section 3) |
+| 2 | Limits shared by everybody let a stranger jam the door | Medium | Partly fixed: junk can no longer stop an approved app collecting or renewing tokens. A stranger can still block **new** sign-ins for a while (section 8) |
+| 3 | A link sent to the owner opens a real sign-in page with a real code | Medium, and depends on the hosted app | A bold warning on the page and on the set-up screen. Not closed (see below) |
+| 4 | Connections that could no longer work stayed listed as working | Low | Fixed: they are ended, with the reason shown (section 5) |
+| 5 | One lost renewal answer ends the connection | Low | Left as designed, and said plainly (section 5) |
+| 6 | An app's name could carry hidden characters | Low | Fixed: they are stripped |
+| 7 | Smaller notes | Note | The sign-in cookie can now be set only by this exact site. The screens' name for a waiting request is random. Three strict checks that could have turned a real app away were loosened without opening anything: the word "Bearer" in any case, a slash on the end of the address a token is for, and a code swap that leaves out the return address (the proof is still checked) |
+
+One note was not followed: the review said to delete the short list of sites allowed in the
+`Origin` header at `/mcp`, since it does nothing useful. It was kept, with a comment, because it is
+not written down whether the hosted apps' own servers send that header, and the review itself
+found that the list opens nothing to a web page.
+
+**Tests.** The review listed guards that no test would miss. After the fixes, the builder switched
+37 guards off one at a time, and each time at least one test failed.
+
+**The fixes were looked at again** by the same reader, on the committed code. Its answer: typing the
+code closes finding 1 and opens nothing new, and the tidy-up of dead connections cannot end a
+working one or one still signing in. It found two small leftovers, both fixed since: an
+introduction naming no return address was still counted toward the shared limit, and a junk renewal
+took the database's one place in line for writing (it is now turned away by reading only).
+
+**Still without a test that would notice it missing**, from the reader's second list: the count of
+sign-ins started per minute; the size limits on a token request; the waiting page's own check of a
+request's time (the tidy-up runs first and hides it); the mark that stops a request being answered
+twice at the same instant; the length limits on the cookie and on a request's id; and the time
+limits on a slow connection, set in `rolly serve`. Four more are each backed by a second guard
+that is tested: the door-open check when a token is read, the check of a token's first letters, the
+refusal of a change at the tool list for a look-up-only connection, and the second look at the
+fixed list of return addresses when a sign-in starts.
+
+The two leftovers were fixed after the second look and are covered by tests, but the reader has not
+read those two fixes. The picture of a sign-in in `docs/architecture.md` has not been drawn out and
+looked at.
+
+## Offered, not built
+
+The review suggested one more guard, and it is the owner's to choose because it adds a step to the
+flow the owner picked: a **"Connect an app" button** in set-up. The remote door would let an app
+introduce itself or start a sign-in only for about ten minutes after the owner presses it. Outside
+that window a stranger could not start a request at all. That would close finding 3 and the rest of
+finding 2. The cost is one more click each time an app is connected.
+
 ## Consequences
 
 **Good**
@@ -159,7 +252,9 @@ Then a security review by a fresh reader who is given the code and not the build
   stranger.
 - A connection allowed to make changes can be talked into making wrong ones by text a hosted app
   read somewhere. Each can be undone, but someone has to notice.
-- The owner has to be at this computer to approve a new connection.
+- The owner has to be at this computer to approve a new connection, and types a six-character code.
+- Anyone who learns the public address can ask to connect and can block new sign-ins for a while.
+  Neither gets them in.
 - The owner runs and trusts a tunnel. Its company can see the traffic that passes through it.
 - When a hosted app looks someone up, that person's details go to that app's company. No design
   removes that.

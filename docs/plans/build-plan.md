@@ -19,7 +19,7 @@ Standing rules for every step:
 | 5 | Admin screens | Done (approved 2026-12-19) |
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
-| 8 | Remote door | Next |
+| 8 | Remote door | Built and reviewed, not tried with a real app. Waiting for the owner's yes |
 | 9 | Packaging and releases | Waiting |
 | 10 | Explainer and docs | Waiting |
 
@@ -390,6 +390,69 @@ be changed:
 **Done means:** tests pass with nothing exposed, the review is written up, and the owner has decided
 whether to try it with a tunnel they run.
 **Asks first:** yes, before anything listens beyond this computer.
+
+**How it went (2026-12-20).** Built, tested and reviewed. Not yet approved by the owner, and not
+tried with Claude or ChatGPT.
+
+- **The decision record came first** ([ADR-007](../adr/ADR-007-remote-door-sign-in.md)). The owner
+  made three choices: a sign-in is approved in rolly on this computer; the owner picks what each
+  connection may do, the same two choices as for local agents; and the door is a switch in set-up
+  that takes effect the next time rolly starts.
+- **What was built.** A second port on `127.0.0.1` that `rolly serve` opens only when the door is
+  on (`--remote-port`, by default the main port plus one). It serves the sign-in addresses and
+  `/mcp`, and nothing else. A "Remote door" part on the **Agents** screen: the address, the switch,
+  sign-ins waiting, a box to type a sign-in's code into, and the connections with an **End** button.
+  The main port now refuses a request that carries a proxy's marks.
+- **The database is at version 5.** It added three tables (apps that introduced themselves,
+  connections, tokens) and two settings. The two settings stay out of the set-up file, so copying a
+  set-up to another computer never switches its door on.
+- **No new dependency.** The sign-in is written with the standard library.
+- **Tested in-process, with nothing exposed.** Every test uses a made-up address and a pretend app.
+  The tests cover a whole sign-in, a look-up and a change that is then undone, and each refusal the
+  decision record lists. After the review's fixes, 37 guards were each switched off in turn, and
+  each time at least one test failed. `rolly serve` is tested to open the second port only when the
+  door is on, and on `127.0.0.1` only. A browser check on made-up people showed four waiting
+  requests with no code among them, a wrong code refused, the right code approved, the connections
+  table, and no sideways scrolling at phone width. One whole sign-in was then run by hand against
+  that practice copy, on this computer: a look-up worked, a change was refused for a look-up-only
+  connection, and 200 junk requests did not stop a renewal.
+- **The security review** was done by a second AI reader, started fresh and given the code, not the
+  builder's conclusions. No person has reviewed it. It could not forge a token, steal a sign-in
+  code or reach the screens through the remote port. It found seven things; ADR-007 lists each and
+  what was done. The two that mattered: a stranger could crowd the approval list with look-alike
+  requests (fixed: you now approve by typing the code your own browser shows), and a stranger's
+  junk could stop an approved app from collecting its tokens (fixed). The same reader then looked
+  at the fixes: it agreed both were closed, and found two small leftovers, fixed since. ADR-007 also
+  lists the few guards that still have no test of their own.
+- **Still open after the review.** A stranger who knows the address can block new sign-ins for a
+  while. A link sent to the owner opens a real sign-in page, which warns against going on. A
+  "Connect an app" button that would close both was offered and is not built: it adds a step to the
+  flow the owner picked, so it is the owner's to choose.
+- **Not done, and said plainly.** No tunnel was started and no real app connected. Three things in
+  the apps' own documents could not be confirmed (they are listed in ADR-007). The owner's own
+  rolodex has not been opened by this build; the first time it is, rolly copies the database and
+  upgrades it to version 5.
+
+**Builder's choices the owner can change.** Each is small, and none was asked one by one:
+
+1. Only Claude and ChatGPT may connect: an app must return the browser to one of their published
+   addresses. Other hosted apps (Grok, for one) are refused until their address is added.
+2. A token lasts one hour, and a connection unused for 30 days ends.
+3. A renewal token works once. If a renewal's answer is lost on the way, the app must be approved
+   again. That is the price of ending a connection whose renewal token was copied.
+4. "Look people up" is already picked on the approval screen.
+   Also here: approval is by typing the code, not by pressing a button beside it. That came out of
+   the review, and is a tightening of the owner's choice, not a new one.
+5. A look-up-only connection is not shown the tools that change things, and is refused if it calls
+   one. rolly does not ask the app to come back for more permission.
+6. The remote port is the main port plus one.
+7. The main port refuses requests that carry a proxy's marks. Someone who puts their own proxy in
+   front of rolly's screens on purpose would have to stop.
+8. A connection is named after the site it returns to: "claude.ai (remote)", then "(remote 2)".
+9. At most 40 apps may have introduced themselves at once, and 10 sign-ins may wait at once. A
+   stranger who knows the address can fill those. That blocks new sign-ins for a while and touches
+   nothing else.
+10. Sign-ins in progress are kept in memory. Restarting rolly drops them; approved connections stay.
 
 ## Step 9: Packaging and releases
 

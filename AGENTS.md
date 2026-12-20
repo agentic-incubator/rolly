@@ -5,7 +5,8 @@ relationship history in one local folder, shows them in a browser, and lets AI a
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
 **Where things stand:** build step 7 of 10 (pattern reports, meaning-based search and the RuVector
-trial) was approved by the owner on 2026-12-19. Step 8 (the opt-in remote door) is next. After two RuVector trials (ADR-005) the owner decided on
+trial) was approved by the owner on 2026-12-19. Step 8 (the opt-in remote door, ADR-007) is built and
+reviewed, and waits for the owner's review; it has not been tried with Claude or ChatGPT. After two RuVector trials (ADR-005) the owner decided on
 2026-12-19 to leave RuVector out: rolly has one engine for meaning-based search, the built-in one.
 Grouping people into themes is parked as a later idea. Step 6 (the local door for agents) was
 approved on 2026-12-19. Step 4 is built and every line of its
@@ -57,6 +58,14 @@ before changing anything.
   checked, written whole and journalled. Keys of things the owner made start with `x_`.
 - A token's secret is shown once and stored only as a hash. Like the sign-in code, never print one
   into a log, a doc or a chat.
+- The remote door has a port of its own and a handler of its own (`internal/remote`). Never mount a
+  screen, the set-up API or the local door on it, and never build a public address from what a
+  request says: it comes from the one setting. Local tokens and remote tokens never work at each
+  other's door. Test it with `httptest` and made-up addresses; an app's return address is checked
+  against the fixed list in `internal/core/remote.go`, and rolly never fetches a file about an app.
+  A sign-in's short code goes to the public page of the browser that started it and nowhere else:
+  never send it to the set-up screens, a log or a list. A limit on a remote address is a limit for
+  everybody, so put none where a stranger using it up would stop an approved app.
 - An agent you run while building gets a throwaway set-up of its own, a token from a practice
   folder, and `--data-dir` and `ROLLY_CONFIG` both pointing at scratch. An agent that starts
   `rolly mcp` with neither would open the owner's real data. Ask the owner before the first run with
@@ -95,6 +104,7 @@ before changing anything.
 | `internal/web/` | The rolodex screens and the set-up screens (`static/`), and the small API they call (`web.go`, `admin.go`). Every request is checked: this computer's address, rolly's own page, a signed-in session |
 | `internal/web/FONTS.md` | Where each built-in font file came from, and its licence. Ask before adding or replacing a font |
 | `internal/demo/` | A practice rolodex of made-up people, for `rolly demo`, tests and screenshots |
+| `internal/remote/` | The remote door: the sign-in addresses a hosted chat app needs and `/mcp` for an approved app, on a port of its own. What a connection may do lives in `internal/core/remote.go`; the owner's side of it is `internal/web/remote.go` |
 | `internal/mcp/` | The door for agents. `mcp.go` is the protocol, `tools.go` the tools, `fence.go` the wrapping of other people's text, `stdio.go` and `http.go` the two ways in. A tool reads and changes only through `internal/core`'s agent methods (`agent.go`) |
 | `internal/repocheck/` | One test: git tracks no personal data |
 | `.githooks/pre-commit` | Refuses a commit that adds data files, a backup, a set-up file or a copy made before an upgrade. Each clone turns it on: `git config core.hooksPath .githooks` |

@@ -62,9 +62,9 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/mcp` | The door for agents: the protocol, the tools, the wrapping of other people's text, and the two ways in |
 | `internal/auth` | The sign-in code and the browser session. (Access tokens and their scopes live in `internal/core`, so the rulebook decides what a token may do.) |
 | `internal/vector` | Turns text into vectors and compares them, behind one small interface. Its built-in engine asks a model server on this computer and refuses any other address. (The pattern reports and the search itself are part of the rulebook: `insights.go` and `meaning.go` in `internal/core`.) |
-| `internal/remote` | The opt-in remote door and its sign-in flow |
+| `internal/remote` | The opt-in remote door: the sign-in addresses a hosted chat app needs, and `/mcp` for an app the owner approved. It keeps no rules of its own: what a connection may do is decided in `internal/core` (`remote.go`) |
 
-Built so far (build step 7): every part above except `internal/remote`, and the commands `init`,
+Built so far (build step 8, waiting for the owner's review): every part above, and the commands `init`,
 `doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `embed`, `similar`, `meta`
 and `demo`. The rest are planned.
 
@@ -456,6 +456,66 @@ rolly speaks two generations of the protocol: the 2026-07-28 revision, where eve
 alone, and the older revisions back to 2024-11-05 that begin with a handshake. The parts of the
 specification the code relies on are quoted beside it in `internal/mcp`.
 
+## The remote door
+
+A hosted chat app (Claude on the web, ChatGPT) runs on its company's computers, so it cannot call an
+address on yours. The remote door ([ADR-007](adr/ADR-007-remote-door-sign-in.md)) is how the owner
+lets one in. It is built to the published rules for both apps and passes rolly's tests. **It has not
+been tried with Claude or ChatGPT.**
+
+```mermaid
+sequenceDiagram
+  participant App as Chat app (its company's servers)
+  participant Br as Your browser
+  participant Door as Remote door (its own port)
+  participant Setup as Set-up screens (main port)
+  Note over App,Door: Everything from outside reaches the door through your tunnel
+  App->>Door: Who signs me in?
+  Door-->>App: Two small files with the addresses
+  App->>Door: I am an app, and I return to claude.ai
+  Br->>Door: This app asks to connect
+  Door-->>Br: A page with a short code, no form
+  Setup->>Setup: You type that code, pick what it may do, press Approve
+  Br->>Door: (the page checks again)
+  Door-->>Br: Go back to the app, with a one-time code
+  App->>Door: One-time code and my proof
+  Door-->>App: A token for one hour, and a renewal token
+  App->>Door: Look up Ada Example (with the token)
+```
+
+What keeps it safe:
+
+- **A port of its own.** `rolly serve` opens a second port on `127.0.0.1` only when the door is
+  switched on. It answers the sign-in addresses and `/mcp`, and "Nothing here" to everything else:
+  no screens, no set-up, no photos. The owner points the tunnel at that port.
+- **The main port refuses tunnelled requests.** A request that carries a proxy's marks
+  (`X-Forwarded-For`, `Forwarded`, `Via` and the like) gets a refusal from the screens and the local
+  door alike. This is a second guard, not the first: a tunnel that adds no marks would pass it.
+- **One setting holds the public address.** Every address rolly publishes is built from it, never
+  from what a request claims.
+- **Approval happens here, by typed code.** The public page shows who is asking and a short code.
+  It has no form and takes no password. The owner types that code in the set-up screens, which only
+  this computer can reach, and picks what the app may do. The set-up screens are never told the
+  code, so a request a stranger started cannot be approved by mistake. Only the browser that
+  started a sign-in can finish it.
+- **Tokens are rolly's own, kept as fingerprints.** One hour for the token; the renewal token is
+  swapped each time it is used, and using an old one ends the connection. A token made for one
+  address is refused after the address changes. Local and remote tokens never work at each other's
+  door.
+- **Only known sites.** An app may introduce itself only if it returns the owner's browser to
+  Claude's or ChatGPT's published address. rolly never downloads a file about an app. Any account
+  on those sites can ask; the owner's approval decides who gets in.
+- **Off means off.** Switching off, or changing the address, ends every connection and deletes every
+  remote token.
+
+What it does not stop, said plainly: a stranger who knows the public address can fill the ten
+waiting places or the forty app places, and so block **new** sign-ins for a while. And a link sent
+to the owner can open a real sign-in page; the page warns against going on. ADR-007 records the
+security review, what it found, and one more guard that was offered and not built.
+
+Sign-ins in progress are kept in memory, so restarting rolly drops them. Connections and tokens are
+in the database (version 5): `remote_client`, `remote_grant` and `remote_token`.
+
 ## Safety
 
 - **Local means local.** The web app and local MCP listen on `127.0.0.1` only.
@@ -468,7 +528,8 @@ specification the code relies on are quoted beside it in `internal/mcp`.
 - **Several programs, one file.** The browser server and each agent's `rolly mcp` share the database.
   SQLite's write-ahead mode and a wait-and-retry rule keep them from tripping over each other, and
   the open browser page picks up an agent's change by asking whether the database has changed.
-- **Remote is off** until you turn it on, needs a sign-in, and starts read-only.
+- **Remote is off** until you turn it on. It has a port of its own, serves only the sign-in and
+  `/mcp`, and lets in only an app you approved on this computer. See [The remote door](#the-remote-door).
 - **Nothing is fetched from the internet to run rolly.** The page's three typefaces are built in
   (their licences travel with them), and the Excel file is written by rolly itself.
 

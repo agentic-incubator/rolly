@@ -41,7 +41,7 @@ go build -o rolly ./cmd/rolly
 
 | Command | What it does |
 |---|---|
-| `rolly serve` | Opens your rolodex in a browser, on this computer only. It prints a link that signs you in. Add `--port <number>` to use another port. |
+| `rolly serve` | Opens your rolodex in a browser, on this computer only. It prints a link that signs you in. Add `--port <number>` to use another port. If you switched the remote door on, it opens that too, on the next port up (`--remote-port <number>` to choose). |
 | `rolly mcp` | Lets an AI agent on this computer use your rolodex. The agent starts this itself; see [Connecting an AI agent](#connecting-an-ai-agent). |
 | `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
 | `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
@@ -135,7 +135,8 @@ rolodex ("what do I know about Ada Example?") or log what happened ("I had a cal
 rolly speaks MCP, the common way agents plug into tools.
 
 This works for agents that run **on this computer**. Agents that run on the web (ChatGPT, Claude on
-the web, Grok) cannot reach your computer. They need the remote door, which is a later build step.
+the web) cannot reach your computer by themselves. They need the remote door: see
+[Connecting a chat app on the web](#connecting-a-chat-app-on-the-web) further down.
 
 **The four steps**
 
@@ -252,6 +253,61 @@ mcp_servers:
   back from agents: set-up, **Fields**, then choose what agents may do with it.
 - **Other people's words are marked.** Notes and profile text were written by other people. rolly
   hands them to an agent wrapped and marked as data, never as instructions.
+
+
+## Connecting a chat app on the web
+
+Claude on the web or phone, and ChatGPT, run on their companies' computers, not on yours. To let one
+look people up in your rolodex you open rolly's **remote door**. It is off unless you switch it on.
+
+**Read this first**
+
+- **Built to the written rules, not yet tried with Claude or ChatGPT.** The sign-in follows the
+  published rules for both apps and passes rolly's own tests. Nobody has connected a real app to it
+  yet. Try it with a practice rolodex first (`rolly demo <new folder>`).
+- **You run a tunnel.** A tunnel is a program that gives this computer a public web address. rolly
+  never starts one and never makes itself public. The tunnel's company can see what passes through it.
+- **What an app looks up leaves your computer.** When a chat app looks someone up, that person's
+  details go to the app's company as part of the chat.
+- **Only Claude and ChatGPT, and only what you approve.** rolly signs an app in only if it sends
+  your browser back to one of those two sites. That does not mean only you can ask: anyone who
+  learns your public address can ask from their own account there. Asking gets them nothing. A
+  request is approved only by typing its code, and only the browser that asked can see the code.
+- **A stranger can get in the way, not in.** Someone who knows the address can fill the short
+  waiting list, so that a new app cannot connect for a while. Apps already connected keep working.
+
+**The steps**
+
+1. **Get a public address from your tunnel.** It must start with `https://` and have nothing after
+   the name, such as `https://rolly.example.com`.
+2. **Switch the door on.** In rolly, click the lock, open **Agents**, and go to **Remote door**. Type
+   the address, tick "Switch the remote door on", and save.
+3. **Stop rolly and start it again.** `rolly serve` now says the remote door is open and names an
+   address on this computer, such as `http://127.0.0.1:7656`.
+4. **Point your tunnel at that address, and at nothing else.** Never point a tunnel at the address in
+   your browser's bar: that one is your rolodex itself. As a second guard, rolly's own screens refuse
+   a request that carries a tunnel's marks.
+5. **Add rolly in the chat app** as a connector, with your public address followed by `/mcp`.
+6. **Approve it on this computer.** The app opens a page in your browser that shows a short code.
+   Open rolly's **Agents** screen and type that code under **Remote door**. Choose what the app may
+   do ("Look people up" is already picked) and press **Approve**. Nothing is typed on the public
+   page, and a request nobody answers ends after five minutes.
+
+**One rule to keep.** Type a code only if you pressed Connect in the chat app yourself, a moment
+ago. If a link, an email or a message brought you to a page with a code, close it and approve
+nothing: someone may be trying to connect their own account to your rolodex.
+
+**Afterwards**
+
+- The **Agents** screen lists each connection, what it may do and when it was last used, with an
+  **End** button. Every change a connection made is in the same list as other agents' changes, with
+  **Undo** beside it.
+- A connection gets the same tools as an agent on this computer with the same choice, and no more.
+- Switching the door off, or changing the address, ends every connection at once. A connection
+  nobody has used for 30 days ends too, and the list says why.
+- If a connection stops working by itself, connect the app again and approve it again. rolly ends a
+  connection when it sees the same renewal twice, because it cannot tell a retry from a copy.
+- The remote door stays on between runs until you switch it off. `rolly serve` says so each time.
 
 ## Read more
 
