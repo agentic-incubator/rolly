@@ -421,3 +421,39 @@ func TestNewAppsAreTakenOnlyWhenTheOwnerAsks(t *testing.T) {
 	r.turn(true)
 	closed("after the door was switched off and on", second, 0)
 }
+
+// A full list of apps makes room for a new one by forgetting the oldest app that has no working
+// connection. A flood of introductions can therefore push out an app whose sign-in is still
+// waiting. That must end as a plain refusal, never as a half-made connection.
+func TestAnAppPushedOutMidSignInIsNotConnected(t *testing.T) {
+	r := newRig(t)
+	pushed := r.register(claudeReturn)
+	wait, cookie := r.start(pushed, claudeReturn)
+	code := r.codeOn(wait, cookie)
+	for i := 0; i < core.MaxRemoteClients; i++ {
+		if i%20 == 0 {
+			*r.clock = r.clock.Add(61 * time.Second) // stay under the count of introductions a minute
+		}
+		r.register(gptReturn)
+	}
+	if _, err := r.svc.RemoteClientByID(r.ctx, pushed); !errors.Is(err, core.ErrNotFound) {
+		t.Fatalf("the app that was pushed out: %v", err)
+	}
+	g, err := r.door.Approve(r.ctx, code, core.ScopeWrite)
+	if err == nil || !errors.Is(err, core.ErrNotFound) || !strings.Contains(err.Error(), "app") {
+		t.Fatalf("approving a sign-in whose app was pushed out: %+v, %v", g, err)
+	}
+	if list := mustGrants(t, r); len(list) != 0 {
+		t.Fatalf("a connection was made for an app rolly no longer knows: %+v", list)
+	}
+	// Its page does not go back to the app with a code, and a second try fares no better.
+	if got := r.get(wait, map[string]string{"Cookie": cookie}); got.status == 303 {
+		t.Fatalf("the waiting page sent the browser on: %q", got.header.Get("Location"))
+	}
+	if _, err := r.door.Approve(r.ctx, code, core.ScopeRead); err == nil {
+		t.Fatal("a second try was approved")
+	}
+	if list := mustGrants(t, r); len(list) != 0 {
+		t.Fatalf("a connection was made on the second try: %+v", list)
+	}
+}

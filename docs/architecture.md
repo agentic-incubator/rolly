@@ -513,8 +513,10 @@ What keeps it safe:
   remote token.
 
 What it does not stop, said plainly: in the ten minutes after the owner presses "Connect an app",
-a stranger who knows the public address can fill the ten waiting places or the forty app places,
-and so turn the owner's own app away. And a link that reaches the owner in those minutes can open a
+a stranger who knows the public address and keeps knocking can take the ten waiting places, or
+use up the count of introductions for a minute at a time, and so turn the owner's own app away. A
+flood of introductions can also push out an app that has introduced itself and is not yet
+approved; its sign-in then ends with a plain refusal. And a link that reaches the owner in those minutes can open a
 real sign-in page; the page warns against going on. ADR-007 records the security review, what it
 found, and what each guard does and does not do.
 

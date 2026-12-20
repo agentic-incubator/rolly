@@ -162,9 +162,12 @@ connection with the app's name, when it was approved and when it was last used, 
   able to stop an approved app from collecting its tokens; nothing there can be guessed, since each
   secret is 256 random bits). An app introducing itself is counted only when its return address is
   on the list. Starting a sign-in is counted, and at most 10 may wait and 40 apps may be recorded.
+  A full list of apps makes room for a new one by forgetting the oldest with no working connection.
   Outside the ten minutes after the owner presses "Connect an app" none of these can be touched at
-  all. **Inside those minutes a stranger who is already knocking can still fill them** and turn the
-  owner's own app away. That touches no data and no connection already made, and the owner can
+  all. **Inside those minutes a stranger who is already knocking can still take the waiting places,
+  or use up the count of introductions,** and turn the owner's own app away. About two minutes of
+  flooding can also push out an app that has introduced itself and is not yet approved; the owner
+  then sees that rolly does not know the app, and starts again. That touches no data and no connection already made, and the owner can
   press the button again.
 - Errors say what went wrong without saying whether a token, code or app exists.
 - Nothing secret is written to the log: no tokens, no codes.
@@ -290,7 +293,9 @@ do, and that is recorded here as a limit, not hidden:
 Two things were changed after that look. A full list of apps used to turn a new app away for up to
 an hour, which outlasted the ten minutes; now it makes room by forgetting the app that introduced
 itself longest ago and has no working connection. And the closed page's wording was put in the
-order above. The reader has not read these two changes; both have tests.
+order above. The reader has not read these two changes; both have tests, one of them for an app
+pushed out while its sign-in waits (it is refused, and no connection is made). The reader's other
+suggestion, that refusing a request should free its waiting place at once, was not done.
 
 **What it costs the owner.** One press before adding the connector in the chat app, and again
 before reconnecting an app whose connection ended. Whether Claude and ChatGPT introduce themselves
