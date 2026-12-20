@@ -18,6 +18,7 @@ import (
 func (h *handler) remoteRoutes(api func(string, func(http.ResponseWriter, *http.Request) error)) {
 	api("GET /api/admin/remote", h.remoteGet)
 	api("POST /api/admin/remote", h.remoteSet)
+	api("POST /api/admin/remote/connect", h.remoteConnect)
 	api("POST /api/admin/remote/approve", h.remoteApprove)
 	api("POST /api/admin/remote/requests/{id}/refuse", h.remoteRefuse)
 	api("POST /api/admin/remote/connections/{id}/end", h.remoteEnd)
@@ -30,10 +31,14 @@ func (h *handler) remoteView(ctx context.Context) (map[string]any, error) {
 		return nil, err
 	}
 	waiting := []remote.Waiting{}
+	var takingUntil int64 // until when a new app may connect; 0 means none may
 	if h.cfg.Remote != nil && st.Open() {
 		// The list of connections should not call one working that can no longer work.
 		h.cfg.Remote.Tidy(ctx)
 		waiting = h.cfg.Remote.Waiting()
+		if until := h.cfg.Remote.TakingNewUntil(st); !until.IsZero() {
+			takingUntil = until.UnixMilli()
+		}
 	}
 	grants, err := h.cfg.Core.RemoteGrants(ctx)
 	if err != nil {
@@ -46,7 +51,7 @@ func (h *handler) remoteView(ctx context.Context) (map[string]any, error) {
 	return map[string]any{
 		"on": st.On, "address": st.Address, "link": link,
 		"listening": h.cfg.RemoteLocal, // where the remote port is open on this computer, or ""
-		"waiting":   waiting, "connections": grants,
+		"waiting":   waiting, "connections": grants, "taking_until": takingUntil,
 	}, nil
 }
 
@@ -74,7 +79,34 @@ func (h *handler) remoteSet(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
+	// A change to the switch or the address also ends the time for connecting a new app.
+	if h.cfg.Remote != nil {
+		h.cfg.Remote.StopTakingNew()
+	}
 	return send(w, ok{})
+}
+
+// remoteConnect is the owner saying "I am about to connect an app", or taking that back. Until the
+// owner says so, the remote door takes no new app and starts no sign-in.
+func (h *handler) remoteConnect(w http.ResponseWriter, r *http.Request) error {
+	var in struct {
+		Open bool `json:"open"`
+	}
+	if err := read(w, r, &in); err != nil {
+		return err
+	}
+	if h.cfg.Remote == nil {
+		return remote.ErrNotOpen
+	}
+	if !in.Open {
+		h.cfg.Remote.StopTakingNew()
+		return send(w, map[string]any{"taking_until": 0})
+	}
+	until, err := h.cfg.Remote.TakeNew(r.Context())
+	if err != nil {
+		return err
+	}
+	return send(w, map[string]any{"taking_until": until.UnixMilli()})
 }
 
 // remoteApprove is the owner's yes. It names the sign-in by the short code the owner read in the

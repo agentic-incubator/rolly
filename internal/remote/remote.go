@@ -43,11 +43,12 @@ import (
 
 // How long the short-lived things last, and how many there may be.
 const (
-	requestLife = 5 * time.Minute // a sign-in waiting for the owner
-	codeLife    = time.Minute     // a one-time code waiting to be swapped for tokens
-	maxWaiting  = 10              // sign-ins waiting at once; strangers can start them
-	maxBody     = 16 << 10        // the largest sign-in request rolly reads
-	maxField    = 2000            // the longest single value in one
+	requestLife = 5 * time.Minute  // a sign-in waiting for the owner
+	connectLife = 10 * time.Minute // how long new apps are taken after the owner says "connect an app"
+	codeLife    = time.Minute      // a one-time code waiting to be swapped for tokens
+	maxWaiting  = 10               // sign-ins waiting at once; strangers can start them
+	maxBody     = 16 << 10         // the largest sign-in request rolly reads
+	maxField    = 2000             // the longest single value in one
 )
 
 // The addresses, after the public address.
@@ -88,6 +89,11 @@ type Door struct {
 	codes   map[string]*signIn  // by the fingerprint of the one-time code
 	counts  map[string]*window  // how busy each address has been
 	tidied  time.Time           // when dead connections were last looked for
+
+	// New apps and new sign-ins are taken only until takingUntil, and only at the public address
+	// the owner opened that time for. Both start empty: a door that has just started takes none.
+	takingUntil time.Time
+	takingFor   string
 
 	newCode func() (string, error) // makes a short code; a test may swap it
 }
@@ -204,6 +210,56 @@ func (d *Door) busy(what string, perMinute int) bool {
 	return w.n > perMinute
 }
 
+// ErrNotOpen is the answer when the owner asks to connect an app while the door is not open.
+var ErrNotOpen = fmt.Errorf("%w: the remote door is not open. Switch it on, give it its public address, and start rolly again", core.ErrInvalid)
+
+// TakeNew is the owner saying "I am about to connect an app". For the next ten minutes an app may
+// introduce itself and start a sign-in. At every other time the door turns both away, so a
+// stranger who knows the address cannot put a request in front of the owner, or send the owner to
+// a sign-in page, at a moment of the stranger's choosing. Apps already approved are not touched by
+// this: they need neither address. Only the set-up screens, on the main port, call this.
+func (d *Door) TakeNew(ctx context.Context) (time.Time, error) {
+	st, err := d.core.Remote(ctx)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if !st.Open() {
+		return time.Time{}, ErrNotOpen
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.takingUntil, d.takingFor = d.now().Add(connectLife), st.Address
+	d.logf("the owner is connecting an app: new sign-ins are taken for ten minutes")
+	return d.takingUntil, nil
+}
+
+// StopTakingNew ends that time early.
+func (d *Door) StopTakingNew() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.takingUntil, d.takingFor = time.Time{}, ""
+}
+
+// TakingNewUntil says until when new apps and new sign-ins are taken. The zero time means they are
+// not. A change of public address ends it, as it ends everything else.
+func (d *Door) TakingNewUntil(st core.RemoteState) time.Time {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if !st.Open() || d.takingFor != st.Address || !d.now().Before(d.takingUntil) {
+		// Once it is seen to be over it stays over, whatever the settings are changed to next.
+		d.takingUntil, d.takingFor = time.Time{}, ""
+		return time.Time{}
+	}
+	return d.takingUntil
+}
+
+// What a browser is told when it arrives to start a sign-in and the owner has not asked for one.
+const notTaking = `rolly is not taking new connections right now.
+
+If you are connecting a chat app yourself: on the computer that runs rolly, open Agents, press "Connect an app" under Remote door, and then press Connect in the app again.
+
+If a link, an email or a message brought you here, close this page. Someone else may be trying to connect their own account to your rolodex.`
+
 // Handler is everything the remote port serves.
 func (d *Door) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -232,6 +288,7 @@ func (d *Door) Handler() http.Handler {
 		}
 		// Off means off: every address here answers as if nothing were there.
 		if !st.Open() {
+			d.StopTakingNew()
 			plain(w, http.StatusNotFound, "Nothing here.")
 			return
 		}
@@ -378,6 +435,11 @@ func (d *Door) register(w http.ResponseWriter, r *http.Request) {
 	if !only(w, r, http.MethodPost) {
 		return
 	}
+	// First of all, before anything is read, counted or recorded: is the owner connecting an app?
+	if d.TakingNewUntil(door(r)).IsZero() {
+		oauthError(w, http.StatusForbidden, "access_denied", "rolly is not taking new apps right now. In rolly, open Agents and press Connect an app, then try again.")
+		return
+	}
 	if kind, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || kind != "application/json" {
 		oauthError(w, http.StatusBadRequest, "invalid_client_metadata", "Send the registration as JSON.")
 		return
@@ -466,6 +528,12 @@ func (d *Door) authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st := door(r)
+	// First of all, before anything is looked up, counted or kept, and before the browser is
+	// given a cookie or sent anywhere: is the owner connecting an app?
+	if d.TakingNewUntil(st).IsZero() {
+		plain(w, http.StatusForbidden, notTaking)
+		return
+	}
 	q := r.URL.Query()
 	for _, v := range q {
 		if len(v) != 1 || len(v[0]) > maxField {
@@ -704,6 +772,9 @@ func (d *Door) Approve(ctx context.Context, code, scope string) (core.RemoteGran
 		return core.RemoteGrant{}, err
 	}
 	rq.answer, rq.grantID = "yes", g.ID
+	// One press of "Connect an app" is for one app. Sign-ins already waiting can still be
+	// answered; no new one can start until the owner presses again.
+	d.takingUntil, d.takingFor = time.Time{}, ""
 	// The browser has a minute to come and collect.
 	rq.expires = d.now().Add(codeLife)
 	d.logf("the owner approved a sign-in (returns to %s)", rq.site)

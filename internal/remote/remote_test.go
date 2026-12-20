@@ -53,7 +53,8 @@ type rig struct {
 	web   *http.Client
 }
 
-// newRig makes a practice rolodex of made-up people with the remote door switched on.
+// newRig makes a practice rolodex of made-up people with the remote door switched on, and with
+// the owner having just pressed "Connect an app".
 func newRig(t *testing.T) *rig {
 	t.Helper()
 	ctx := context.Background()
@@ -84,7 +85,16 @@ func newRig(t *testing.T) *rig {
 	// A browser that never follows a redirect by itself, so each step can be looked at.
 	r.web = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	r.turn(true)
+	r.open()
 	return r
+}
+
+// open is the owner pressing "Connect an app": new apps are taken for the next ten minutes.
+func (r *rig) open() {
+	r.t.Helper()
+	if _, err := r.door.TakeNew(r.ctx); err != nil {
+		r.t.Fatal(err)
+	}
 }
 
 func (r *rig) turn(on bool) {
@@ -198,6 +208,7 @@ func (r *rig) codeOn(wait, cookie string) string {
 // connect takes an app all the way to holding tokens, with the owner approving in between.
 func (r *rig) connect(back, scope string) (clientID string, tokens map[string]any) {
 	r.t.Helper()
+	r.open()
 	clientID = r.register(back)
 	wait, cookie := r.start(clientID, back)
 	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), scope); err != nil {
@@ -509,6 +520,7 @@ func TestOnlyTheBrowserThatStartedASignInCanFinishIt(t *testing.T) {
 		t.Fatalf("the sign-in nobody approved: %d", got.status)
 	}
 	// A browser that comes back keeps its cookie, so a second sign-in in it still works.
+	r.open()
 	again := r.get(ask(clientID, claudeReturn, nil), map[string]string{"Cookie": cookie})
 	if got := strings.SplitN(again.header.Get("Set-Cookie"), ";", 2)[0]; got != cookie {
 		t.Fatalf("the cookie changed: %q", got)
@@ -583,6 +595,7 @@ func TestSwappingACode(t *testing.T) {
 	clientID := r.register(claudeReturn)
 	other := r.register(gptReturn)
 	code := func() string {
+		r.open() // each sign-in is one the owner asked for
 		t.Helper()
 		wait, cookie := r.start(clientID, claudeReturn)
 		if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
@@ -814,6 +827,7 @@ func TestStrangersCannotFloodTheDoor(t *testing.T) {
 	evil, _ := json.Marshal(map[string]any{"client_name": `<script>alert(1)</script><b>Your bank</b>`, "redirect_uris": []string{claudeReturn}})
 	made := r.do("POST", pathRegister, map[string]string{"Content-Type": "application/json"}, string(evil))
 	*r.clock = r.clock.Add(requestLife + time.Minute)
+	r.open()
 	wait, cookie := r.start(made.json["client_id"].(string), claudeReturn)
 	page := r.get(wait, map[string]string{"Cookie": cookie})
 	if strings.Contains(page.body, "<script>") || strings.Contains(page.body, "<b>Your bank</b>") || !strings.Contains(page.body, "&lt;script&gt;") {

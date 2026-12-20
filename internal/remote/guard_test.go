@@ -11,6 +11,7 @@ import (
 
 	"github.com/pacphi/rolly/internal/core"
 	"github.com/pacphi/rolly/internal/mcp"
+	"github.com/pacphi/rolly/internal/meta"
 )
 
 // These tests came out of the security review of the remote door (ADR-007). Each one is something
@@ -110,7 +111,9 @@ func TestJunkDoesNotShutARealAppOut(t *testing.T) {
 	}
 	code := r.get(wait, map[string]string{"Cookie": cookie}).at().Query().Get("code")
 
-	// A stranger hammers the token address and the registration address with junk.
+	// The owner is connecting a second app, and meanwhile a stranger hammers the token address and
+	// the registration address with junk.
+	r.open()
 	for i := 0; i < 300; i++ {
 		if got := r.form(pathToken, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {"junk"}}); got.status == 429 {
 			t.Fatalf("junk request %d at the token address was counted", i)
@@ -159,6 +162,7 @@ func TestDeadConnectionsAreEnded(t *testing.T) {
 	}
 
 	// The caller hangs up while the door is tidying. The connection is ended all the same.
+	r.open()
 	wait, cookie = r.start(clientID, claudeReturn)
 	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
 		t.Fatal(err)
@@ -304,4 +308,116 @@ func TestTwoWaitingSignInsNeverShareACode(t *testing.T) {
 	if q := got.at().Query(); got.status != 303 || q.Get("error") != "server_error" || len(r.door.Waiting()) != 2 {
 		t.Fatalf("a sign-in with no code free: %d %q", got.status, got.header.Get("Location"))
 	}
+}
+
+// The door takes a new app, and starts a sign-in, only in the ten minutes after the owner presses
+// "Connect an app". At every other time a stranger who knows the address can start nothing.
+func TestNewAppsAreTakenOnlyWhenTheOwnerAsks(t *testing.T) {
+	r := newRig(t)
+	st, err := r.svc.Remote(r.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	asJSON := map[string]string{"Content-Type": "application/json"}
+	intro := `{"client_name":"A chat app","redirect_uris":["` + claudeReturn + `"]}`
+	closed := func(when string, clientID string, waiting int) {
+		t.Helper()
+		if until := r.door.TakingNewUntil(st); !until.IsZero() {
+			t.Fatalf("%s: new apps are taken until %s", when, until)
+		}
+		// More tries than any limit allows: a refusal must record nothing and count nothing.
+		for i := 0; i < 60; i++ {
+			if got := r.do("POST", pathRegister, asJSON, intro); got.status != 403 || got.json["client_id"] != nil || got.json["error"] != "access_denied" {
+				t.Fatalf("%s: an app introducing itself: %d %s", when, got.status, got.body)
+			}
+			got := r.get(ask(clientID, claudeReturn, nil), nil)
+			if got.status != 403 || got.header.Get("Location") != "" || got.header.Get("Set-Cookie") != "" || !strings.Contains(got.body, "Connect an app") {
+				t.Fatalf("%s: starting a sign-in: %d %q %q", when, got.status, got.header.Get("Location"), got.header.Get("Set-Cookie"))
+			}
+		}
+		if w := r.door.Waiting(); len(w) != waiting {
+			t.Fatalf("%s: sign-ins waiting: %+v", when, w)
+		}
+	}
+
+	// A door that has only just started takes none, whatever was so before.
+	fresh := New(r.svc, mcp.New(r.svc, "test", r.log), r.svc.Now, r.log)
+	if until := fresh.TakingNewUntil(st); !until.IsZero() {
+		t.Fatalf("a door that just started takes new apps until %s", until)
+	}
+
+	// The owner connects an app. Approving it ends the time: one press is for one app.
+	clientID, tokens := r.connect(claudeReturn, core.ScopeRead)
+	closed("after an approval", clientID, 0)
+
+	// The app that was approved is not touched: it looks people up, renews, and finds the door.
+	if got := r.mcp(tokens["access_token"].(string), rpc("tools/list", nil), nil); got.status != 200 {
+		t.Fatalf("an approved app while no new app is taken: %d", got.status)
+	}
+	renewed := r.form(pathToken, url.Values{"grant_type": {"refresh_token"}, "refresh_token": {tokens["refresh_token"].(string)}, "client_id": {clientID}})
+	if renewed.status != 200 {
+		t.Fatalf("a renewal while no new app is taken: %d %s", renewed.status, renewed.body)
+	}
+	for _, path := range []string{pathResourceMeta, pathServerMeta} {
+		if got := r.get(path, nil); got.status != 200 {
+			t.Fatalf("GET %s while no new app is taken: %d", path, got.status)
+		}
+	}
+	// Nothing on the remote port can open the time: only the set-up screens can.
+	if got := r.do("POST", "/api/admin/remote/connect", asJSON, `{"open":true}`); got.status != 404 {
+		t.Fatalf("the remote port answered the set-up screens' address: %d", got.status)
+	}
+	closed("after the remote port was asked", clientID, 0)
+
+	// The owner presses the button: for ten minutes, and no longer, the door takes new apps. All
+	// those refusals used up none of the limits.
+	r.open()
+	if got := r.do("POST", pathRegister, asJSON, intro); got.status != 201 {
+		t.Fatalf("an app introducing itself after the owner asked: %d %s", got.status, got.body)
+	}
+	*r.clock = r.clock.Add(connectLife - time.Second)
+	second := r.register(gptReturn)
+	wait, cookie := r.start(second, gptReturn)
+	*r.clock = r.clock.Add(2 * time.Second)
+	closed("after ten minutes", second, 1)
+
+	// A sign-in that started inside the ten minutes can still be approved and collected after them.
+	if _, err := r.door.Approve(r.ctx, r.codeOn(wait, cookie), core.ScopeRead); err != nil {
+		t.Fatalf("approving a sign-in that started in time: %v", err)
+	}
+	done := r.get(wait, map[string]string{"Cookie": cookie})
+	swap := r.form(pathToken, url.Values{"grant_type": {"authorization_code"}, "code": {done.at().Query().Get("code")}, "code_verifier": {verifier}, "client_id": {second}})
+	if swap.status != 200 {
+		t.Fatalf("collecting tokens for a sign-in that started in time: %d %s", swap.status, swap.body)
+	}
+
+	// A change of public address ends the time, and changing it back does not bring it back.
+	r.open()
+	moved := map[string]string{meta.SettingRemoteAddress: "https://elsewhere.example.com", meta.SettingRemoteOn: "1"}
+	if err := r.svc.SetSettings(r.ctx, core.Owner, moved); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.do("POST", pathRegister, asJSON, intro); got.status != 403 {
+		t.Fatalf("an app introducing itself after the address changed: %d", got.status)
+	}
+	r.turn(true)
+	closed("after the address changed and changed back", second, 0)
+
+	// The owner can take it back early, and cannot ask at all while the door is off.
+	r.open()
+	r.door.StopTakingNew()
+	closed("after the owner stopped it", second, 0)
+	if _, err := r.door.TakeNew(r.ctx); err != nil {
+		t.Fatal(err)
+	}
+	r.turn(false)
+	if got := r.get(pathServerMeta, nil); got.status != 404 {
+		t.Fatalf("the door while it is off: %d", got.status)
+	}
+	if _, err := r.door.TakeNew(r.ctx); !errors.Is(err, ErrNotOpen) {
+		t.Fatalf("asking to connect an app while the door is off: %v", err)
+	}
+	// Switching the door off ended the time: it does not come back with the door.
+	r.turn(true)
+	closed("after the door was switched off and on", second, 0)
 }

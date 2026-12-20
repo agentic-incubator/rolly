@@ -469,10 +469,17 @@
     else status = [
       h('p', null, h('b', null, 'The remote door is open on this computer. '), 'It reaches the internet only while your tunnel is running.'),
       h('p', null, 'Point your tunnel at ', h('code', null, d.listening), ' and at nothing else. Never point a tunnel at the address in this browser\u2019s bar.'),
-      h('p', null, 'In the chat app, add a connector with this address: ', h('code', null, d.link))];
+      h('p', null, 'To connect a chat app, press ', h('b', null, 'Connect an app'), ' below first. Then, in the app, add a connector with this address: ', h('code', null, d.link))];
+    // Until the owner presses the button, the door takes no new app and starts no sign-in.
+    const connect = !(d.on && d.listening) ? null : h('div', {class: 'line wrapline'}, d.taking_until
+      ? [h('p', {class: 'grow'}, h('b', null, 'Ready for a new app until ' + moment(d.taking_until) + '. '), 'Go to the chat app now and connect it. Its page will show you a code to type here.'),
+        h('button', {type: 'button', 'data-f': 'door:stop', on: {click: () => act(post('/api/admin/remote/connect', {open: false}), 'Stopped. No new app can connect.')}}, 'Stop')]
+      : [h('p', {class: 'grow'}, h('b', null, 'No new app can connect right now. '), 'Apps you already approved keep working. To connect one, press the button, then go to the app within ten minutes.'),
+        h('button', {type: 'button', class: 'primary', 'data-f': 'door:connect', on: {click: () => act(post('/api/admin/remote/connect', {open: true}), 'Ready. Go to the chat app and connect it within ten minutes.')}}, 'Connect an app')]);
     return [h('h3', null, 'Remote door'),
       h('p', {class: 'note'}, 'For chat apps that run on the web, such as Claude or ChatGPT. They cannot reach this computer by themselves. You run a tunnel, a program that gives this computer a public address, and rolly lets in only the apps you approve here. When such an app looks someone up, that person\u2019s details go to the app\u2019s company.'),
       h('div', {class: 'callout'}, status),
+      connect,
       waiting.length ? h('div', {class: 'secret', role: 'alert'},
         h('b', null, waiting.length === 1 ? 'An app is asking to connect.' : waiting.length + ' requests to connect are waiting.'),
         h('p', null, 'If you pressed Connect in a chat app a moment ago, your browser is showing a page with a code. Type that code here to approve your own request.'),
@@ -525,9 +532,15 @@
     const box = $('doorBox');
     if (!box) return;
     const active = document.activeElement, mark = active && active.dataset ? active.dataset.f : '';
+    // Where the caret was, so a redraw in the middle of typing a code does not move it.
+    let from = null, to = null;
+    try { from = active.selectionStart; to = active.selectionEnd; } catch { from = null; }
     fill(box, doorBlock());
     const again = mark && [...box.querySelectorAll('[data-f]')].find(el => el.dataset.f === mark);
-    if (again) again.focus();
+    if (again) {
+      again.focus();
+      if (typeof from === 'number' && typeof to === 'number') { try { again.setSelectionRange(from, to); } catch { /* not a text box */ } }
+    }
   }, 3000);
 
   // What agents changed, newest first, each with a way to take it back.

@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/pacphi/rolly/internal/core"
 	"github.com/pacphi/rolly/internal/remote"
@@ -31,7 +32,9 @@ type doorView struct {
 	Link      string `json:"link"`
 	Listening string `json:"listening"`
 	Waiting   []remote.Waiting
-	Made      []core.RemoteGrant `json:"connections"`
+	// Until when a new app may connect, or 0.
+	TakingUntil int64              `json:"taking_until"`
+	Made        []core.RemoteGrant `json:"connections"`
 }
 
 // knock starts a sign-in at the remote door, the way a hosted app and the owner's browser would,
@@ -132,6 +135,23 @@ func TestTheOwnersSideOfTheRemoteDoor(t *testing.T) {
 
 	// A stranger knocks first, then the owner's own app. The owner's screens list both, and are
 	// told neither code: the owner reads theirs in the browser where they are connecting the app.
+	// Until the owner presses "Connect an app", the door takes no new app at all.
+	if view.TakingUntil != 0 {
+		t.Fatalf("new apps are taken before the owner asked: %+v", view)
+	}
+	closed, err := http.Post(public.URL+"/register", "application/json", strings.NewReader(`{"client_name":"A chat app","redirect_uris":["`+testReturn+`"]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = closed.Body.Close()
+	if closed.StatusCode != http.StatusForbidden {
+		t.Fatalf("an app introducing itself before the owner asked: %d", closed.StatusCode)
+	}
+	s.call("POST", "/api/admin/remote/connect", `{"open":true}`, nil)
+	s.call("GET", "/api/admin/remote", "", &view)
+	if left := time.Until(time.UnixMilli(view.TakingUntil)); left < 9*time.Minute || left > 10*time.Minute {
+		t.Fatalf("after pressing Connect an app, new apps are taken for %s", left)
+	}
 	_, strangerWait, strangerCookie := knock(t, public)
 	clientID, wait, cookie := knock(t, public)
 	code, strangerCode := codeOn(t, public, wait, cookie), codeOn(t, public, strangerWait, strangerCookie)
@@ -233,6 +253,7 @@ func TestTheOwnersSideOfTheRemoteDoor(t *testing.T) {
 	if res := s.send(s.in, "POST", "/api/admin/remote/connections/nobody/end", `{}`, nil); res.StatusCode != http.StatusNotFound {
 		t.Fatalf("ending a made-up connection: %d", res.StatusCode)
 	}
+	s.call("POST", "/api/admin/remote/connect", `{"open":true}`, nil)
 	knock(t, public)
 	s.call("POST", "/api/admin/remote", `{"on":false,"address":"`+testPublic+`"}`, nil)
 	s.call("GET", "/api/admin/remote", "", &view)
@@ -272,6 +293,7 @@ func TestTheRemoteDoorsSwitchNeedsTheOwner(t *testing.T) {
 	s.call("POST", "/api/admin/remote", on, nil)
 	public := httptest.NewServer(s.door.Handler())
 	defer public.Close()
+	s.call("POST", "/api/admin/remote/connect", `{"open":true}`, nil)
 	_, wait, cookie := knock(t, public)
 	code := codeOn(t, public, wait, cookie)
 	_, wait2, cookie2 := knock(t, public)
@@ -284,6 +306,7 @@ func TestTheRemoteDoorsSwitchNeedsTheOwner(t *testing.T) {
 	for _, origin := range []string{"https://evil.example", testPublic, "https://claude.ai", "null"} {
 		from := map[string]string{"Origin": origin}
 		for path, body := range map[string]string{
+			"/api/admin/remote/connect":                                    `{"open":true}`,
 			"/api/admin/remote/approve":                                    `{"code":"` + code + `","scope":"write"}`,
 			"/api/admin/remote/requests/" + view.Waiting[0].ID + "/refuse": `{}`,
 			"/api/admin/remote/connections/" + view.Made[0].ID + "/end":    `{}`,
@@ -295,8 +318,33 @@ func TestTheRemoteDoorsSwitchNeedsTheOwner(t *testing.T) {
 	}
 	var after doorView
 	s.call("GET", "/api/admin/remote", "", &after)
-	if len(after.Waiting) != 1 || len(after.Made) != 1 || after.Made[0].EndedAt != 0 {
+	if len(after.Waiting) != 1 || len(after.Made) != 1 || after.Made[0].EndedAt != 0 || after.TakingUntil != 0 {
 		t.Fatalf("a request from another site changed something: %+v", after)
+	}
+	// Nor can anyone who is not signed in, or an agent's token, ask the door to take a new app.
+	if res := s.send(s.out, "POST", "/api/admin/remote/connect", `{"open":true}`, nil); res.StatusCode != http.StatusUnauthorized {
+		t.Errorf("asking to connect an app without signing in: %d, want 401", res.StatusCode)
+	}
+	// The owner can, and can take it back.
+	var asked struct {
+		Until int64 `json:"taking_until"`
+	}
+	s.call("POST", "/api/admin/remote/connect", `{"open":true}`, &asked)
+	s.call("GET", "/api/admin/remote", "", &after)
+	if asked.Until == 0 || after.TakingUntil != asked.Until {
+		t.Fatalf("after the owner asked: %+v, view %d", asked, after.TakingUntil)
+	}
+	s.call("POST", "/api/admin/remote/connect", `{"open":false}`, nil)
+	s.call("GET", "/api/admin/remote", "", &after)
+	if after.TakingUntil != 0 {
+		t.Fatalf("after the owner took it back: %d", after.TakingUntil)
+	}
+	// Saving the switch ends it too.
+	s.call("POST", "/api/admin/remote/connect", `{"open":true}`, nil)
+	s.call("POST", "/api/admin/remote", on, nil)
+	s.call("GET", "/api/admin/remote", "", &after)
+	if after.TakingUntil != 0 {
+		t.Fatalf("after the switch was saved: %d", after.TakingUntil)
 	}
 }
 
