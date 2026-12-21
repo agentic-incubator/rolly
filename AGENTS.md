@@ -6,7 +6,9 @@ and log what happened over MCP. It holds other people's personal details, so the
 
 **Where things stand:** build step 7 of 10 (pattern reports, meaning-based search and the RuVector
 trial) was approved by the owner on 2026-12-19. Step 8 (the opt-in remote door, ADR-007) is built and
-reviewed, and waits for the owner's review; it has not been tried with Claude or ChatGPT. After two RuVector trials (ADR-005) the owner decided on
+reviewed, and waits for the owner's review. The owner tried it once on 2026-12-20 with Claude on the
+web, a practice rolodex and a tunnel they ran; it has not been tried with ChatGPT or with real data.
+After two RuVector trials (ADR-005) the owner decided on
 2026-12-19 to leave RuVector out: rolly has one engine for meaning-based search, the built-in one.
 Grouping people into themes is parked as a later idea. Step 6 (the local door for agents) was
 approved on 2026-12-19. Step 4 is built and every line of its

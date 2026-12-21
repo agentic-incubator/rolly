@@ -460,8 +460,9 @@ specification the code relies on are quoted beside it in `internal/mcp`.
 
 A hosted chat app (Claude on the web, ChatGPT) runs on its company's computers, so it cannot call an
 address on yours. The remote door ([ADR-007](adr/ADR-007-remote-door-sign-in.md)) is how the owner
-lets one in. It is built to the published rules for both apps and passes rolly's tests. **It has not
-been tried with Claude or ChatGPT.**
+lets one in. It is built to the published rules for both apps and passes rolly's tests. **It was
+tried once, with Claude on the web and a practice rolodex (2026-12-20). It has not been tried with
+ChatGPT or with real data.**
 
 ```mermaid
 sequenceDiagram

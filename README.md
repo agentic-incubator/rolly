@@ -262,9 +262,11 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
 
 **Read this first**
 
-- **Built to the written rules, not yet tried with Claude or ChatGPT.** The sign-in follows the
-  published rules for both apps and passes rolly's own tests. Nobody has connected a real app to it
-  yet. Try it with a practice rolodex first (`rolly demo <new folder>`).
+- **Tried once with Claude on the web, not yet with ChatGPT.** The sign-in follows the published
+  rules for both apps and passes rolly's own tests. In one trial on 2026-12-20, Claude on the web
+  connected to a practice rolodex through a tunnel, looked people up, added a note, and kept
+  working for six hours. Nobody has tried ChatGPT, Claude's phone app or a real rolodex. Try it
+  with a practice rolodex first (`rolly demo <new folder>`).
 - **You run a tunnel.** A tunnel is a program that gives this computer a public web address. rolly
   never starts one and never makes itself public. The tunnel's company can see what passes through it.
 - **What an app looks up leaves your computer.** When a chat app looks someone up, that person's

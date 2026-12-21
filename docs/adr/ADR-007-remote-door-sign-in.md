@@ -4,8 +4,10 @@
 choice** below: three before the build, and one after the security review (the "Connect an app"
 button). Everything else is the builder's proposal, and is the owner's to change. Built, tested
 in-process and reviewed on 2026-12-20; the review changed parts of sections 3, 5, 6 and 8, and each
-change is marked. Step 8 is not approved by the owner yet, and it is **not tried with Claude or
-ChatGPT**.
+change is marked. Tried once on 2026-12-20, by the owner's choice: **Claude on the web, a practice
+rolodex of made-up people, and a tunnel the owner ran** (see "The trial with Claude on the web").
+It is **not tried with ChatGPT, the phone app or real data**, and step 8 is not approved by the
+owner yet.
 
 ## Context
 
@@ -36,8 +38,9 @@ We read the rules on 2026-12-19. What they ask of rolly:
   does. rolly will accept a request without it and still tie the token to its own address.
 - Which way of carrying MCP Claude's hosted apps use. rolly offers the one the specification names.
 - The last part of ChatGPT's sign-in page came back as a summary, not word for word.
-- Nothing here has been tried with Claude or ChatGPT. Until the owner runs a tunnel, every claim is
-  "built to the written rules", not "works with".
+- When this was written, nothing here had been tried with Claude or ChatGPT. The trial on
+  2026-12-20 (below) covers Claude on the web only. For ChatGPT every claim is still "built to the
+  written rules", not "works with".
 
 ## The three hard facts
 
@@ -121,7 +124,8 @@ app can ask before it runs any other.
 - A renewal that arrives twice ends the connection, even when the second is the app trying again
   after a lost answer. The review confirmed this is safe and noted the cost: if an app ever sends
   two renewals at once, the connection ends and must be approved again. Nobody knows yet whether
-  Claude or ChatGPT do that. A trial with a real app would show it.
+  Claude or ChatGPT do that. In the trial Claude renewed twice, one at a time, and the connection
+  lived. Two renewals are too few to say it never sends two at once.
 - **The two kinds of token never cross.** A local token is refused at the remote door. A remote
   token is refused at the local door and by `rolly mcp`.
 
@@ -301,6 +305,71 @@ suggestion, that refusing a request should free its waiting place at once, was n
 before reconnecting an app whose connection ended. Whether Claude and ChatGPT introduce themselves
 when the connector is added or when Connect is pressed is not written down, so the button goes
 first.
+
+## The trial with Claude on the web (2026-12-20)
+
+**Owner's choice (2026-12-20):** try it on practice data first. The owner started the tunnel and
+connected the app. rolly started nothing public, and the builder started no tunnel.
+
+**What was used.** A practice rolodex of made-up people (`rolly demo`), a build of this branch in a
+folder of its own, a free quick tunnel with a throwaway address, and Claude on the web with a
+custom connector. The owner's real rolodex was not opened.
+
+**Checked through the tunnel before any app connected**
+
+- The two "where do I sign in" pages answered, and every address in them was the one from the
+  setting.
+- `/`, `/admin` and `/api/admin` answered "not found": no screen and no set-up is on that port.
+- `/mcp` with no token answered 401 with the pointer the rules require.
+- An app introducing itself outside the ten minutes was refused.
+
+**What worked with the real app**
+
+| Step | What was seen |
+|---|---|
+| Finding the sign-in | Claude's "add connector" box found the sign-in by itself and offered to introduce itself |
+| Introducing itself | One app on rolly's list, named Claude, after the owner pressed "Connect an app" |
+| Approving | The public page named the app and its site. The owner typed its code into set-up. The connection was made to look people up and make everyday changes |
+| The ten minutes ending | Straight after the approval, the door said no new app could connect |
+| Looking someone up | Claude answered about a made-up person, through the tunnel |
+| Changing something | Claude added a note. The journal showed it under the connection's own name |
+| Undo | The owner pressed Undo in set-up. The note was gone, and the journal showed both lines |
+| Renewing | Claude swapped its one-hour token for a new one twice, by itself, about 2 hours 20 minutes and 5 hours 20 minutes after the approval. It stayed the same connection, and nobody approved anything again. Six hours after the approval, two more look-ups worked |
+
+So two of the things the documents left open are now seen, for Claude on the web: rolly's way of
+carrying MCP works with it, and a renewal token that works once did not end the connection in two
+renewals.
+
+**What the trial found in rolly, and what was changed**
+
+1. **Save kept the old form.** On the set-up screen, typing the address and then ticking the switch
+   saved only the first of the two, and the screen answered "the remote door is off". The form kept
+   a copy of itself from when it was drawn. It now reads what is typed at the moment Save is
+   pressed. Checked by hand on the old and the new build with real typing and clicking. There is
+   still no automated test for this form.
+2. **Two things the owner asked for while trying it.** Room under the two corner buttons on the
+   rolodex screen, and Agents moved to the last place in the set-up sections.
+
+**What the trial showed about this computer, not about the door.** By mistake the first look-up was
+typed into a coding agent on this computer, not into the chat app. It did not use the door. It read
+the practice folder from disk, and it left a small program in the repo that writes a note into the
+practice database as the owner. The journal has that note as the owner's, forty seconds before
+Claude's. The door's rules guard the door. A program on this computer that can open the data folder
+is not held by them, and the journal cannot tell it from the owner. The program was never
+committed.
+
+**Still not tried, or not shown**
+
+- ChatGPT, Claude's phone app, and the owner's real rolodex.
+- Whether Claude sends the "which server" value. rolly writes its own address on every connection
+  either way, so its record cannot tell.
+- Two renewals at the same moment, and a renewal whose answer is lost. Neither happened. That is
+  "not seen in two renewals", not "Claude never does it".
+- What made Claude renew when it did. rolly's record has the times, not the reasons.
+- The quick tunnel's maker says it does not carry server-sent events
+  ([Cloudflare](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)).
+  rolly's `/mcp` answers with plain JSON, so the trial did not need them.
+- The second reader has not read the Save fix, or the two changes made after its last look.
 
 ## Consequences
 

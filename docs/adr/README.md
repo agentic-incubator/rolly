@@ -12,7 +12,7 @@ changes an earlier one gets a new record that says so.
 | [004](ADR-004-data-folder-configurable.md) | One data folder, configurable, `.rolly/` by default | Accepted |
 | [005](ADR-005-ruvector-optional-engine.md) | SQLite is the source of truth; vectors are optional; RuVector was tried and left out | Accepted. Two trials ran, and the owner left RuVector out (2026-12-19) |
 | [006](ADR-006-layers-metadata-journal.md) | Layers of facts, managed metadata, and one change journal | Accepted |
-| [007](ADR-007-remote-door-sign-in.md) | The remote door: its own port, and a sign-in approved on this computer | Accepted in part: the owner made four choices (2026-12-20). Built and reviewed, not tried with a real app, not yet approved |
+| [007](ADR-007-remote-door-sign-in.md) | The remote door: its own port, and a sign-in approved on this computer | Accepted in part: the owner made four choices (2026-12-20). Built and reviewed, tried once with Claude on the web on practice data, not yet approved |
 
 Still open, and not yet decided by the owner: the licence and whether the repo will be public. They
 are listed in the [build plan](../plans/build-plan.md#open-questions). Releases are planned as

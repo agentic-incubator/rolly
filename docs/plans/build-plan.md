@@ -19,7 +19,7 @@ Standing rules for every step:
 | 5 | Admin screens | Done (approved 2026-12-19) |
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
-| 8 | Remote door | Built and reviewed, not tried with a real app. Waiting for the owner's yes |
+| 8 | Remote door | Built, reviewed, and tried once with Claude on the web on practice data. Waiting for the owner's yes |
 | 9 | Packaging and releases | Waiting |
 | 10 | Explainer and docs | Waiting |
 
@@ -391,8 +391,9 @@ be changed:
 whether to try it with a tunnel they run.
 **Asks first:** yes, before anything listens beyond this computer.
 
-**How it went (2026-12-20).** Built, tested and reviewed. Not yet approved by the owner, and not
-tried with Claude or ChatGPT.
+**How it went (2026-12-20).** Built, tested and reviewed, then tried once by the owner with Claude
+on the web and a practice rolodex. Not yet approved by the owner, and not tried with ChatGPT or
+with real data.
 
 - **The decision record came first** ([ADR-007](../adr/ADR-007-remote-door-sign-in.md)). The owner
   made three choices: a sign-in is approved in rolly on this computer; the owner picks what each
@@ -437,10 +438,21 @@ tried with Claude or ChatGPT.
   knocking can still turn a new app away during those minutes, and that a tunnel address nobody can
   guess is the real defence. Two small changes followed: a full list of apps now makes room for a
   new one, and the closed page gives its warning first.
-- **Not done, and said plainly.** No tunnel was started and no real app connected. Three things in
-  the apps' own documents could not be confirmed (they are listed in ADR-007). The owner's own
-  rolodex has not been opened by this build; the first time it is, rolly copies the database and
-  upgrades it to version 5.
+- **The trial (2026-12-20).** The owner chose to try it on practice data first, ran a quick tunnel,
+  and connected Claude on the web to a rolodex of made-up people. Claude found the sign-in,
+  introduced itself, was approved by typed code, looked a person up, added a note that the owner
+  then undid, and renewed its one-hour token twice by itself over six hours. The trial found one
+  fault: Save on the remote door's form sent an old copy of the form, so switching the door on the
+  first time answered "the remote door is off". That is fixed and was checked by hand; the form has
+  no automated test. The owner also asked for two changes to the screens while trying it: room
+  under the corner buttons, and Agents last in the set-up sections. The full account is in ADR-007.
+- **A lesson from the trial that is not about the door.** A coding agent on this computer, asked
+  the look-up by mistake, read the practice folder from disk and wrote to its database as the
+  owner. The door's rules do not hold a program that can open the data folder.
+- **Not done, and said plainly.** Not tried with ChatGPT, with Claude's phone app, or with real
+  data. Two things in the apps' own documents are still not confirmed (they are listed in ADR-007).
+  The builder started no tunnel. The owner's own rolodex has not been opened by this build; the
+  first time it is, rolly copies the database and upgrades it to version 5.
 
 **Builder's choices the owner can change.** Each is small, and none was asked one by one:
 
