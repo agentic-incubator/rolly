@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>rolly set-up: redesign sketch (made-up people)</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--fg:#17212b;--muted:#4f5c6a;--line:#d6dde4;--accent:#2457c5;--soft:#e3ebfb;--warm:#b45309;--warmsoft:#fdf0e1;--ok:#1d7a4a;--oksoft:#e1f3e8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f151c;--panel:#161e27;--fg:#e4eaf0;--muted:#a3b1bf;--line:#2a3541;--accent:#7aa2ff;--soft:#1c2a45;--warm:#f0a35a;--warmsoft:#3a2713;--ok:#5fd394;--oksoft:#133022}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+h1{font-size:28px;line-height:1.2}h2{font-size:18px;line-height:1.3}h3{font-size:15px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 14px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],textarea,select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+textarea{resize:vertical}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.banner{background:var(--warmsoft);padding:8px 24px;font-size:13px}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1280px;margin:0 auto;min-height:calc(100vh - 36px)}
+nav{padding:24px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+nav h1{padding:0 10px}
+.group{display:grid;gap:2px}
+.group>span{padding:0 10px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px}
+.nav:hover{background:var(--soft)}
+.nav[aria-current]{background:var(--panel);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
+.nav[aria-current] svg{color:var(--accent)}
+.badge{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted)}
+main{padding:28px 32px 60px;min-width:0}
+.screen{display:grid;gap:18px;align-content:start}
+.head{display:grid;gap:4px;max-width:66ch}
+.head p{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0}
+.set{display:grid;gap:5px;padding:16px 18px;border-top:1px solid var(--line)}
+.set:first-child{border-top:0}
+.set .top{display:flex;align-items:center;gap:8px}
+.set label,.set .lab{font-weight:600}
+.effect{font-size:13px;color:var(--muted)}
+.help{border:0;background:none;padding:3px;border-radius:50%;color:var(--muted);display:inline-grid;place-items:center}
+.help:hover,.help[aria-expanded=true]{color:var(--accent);background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.master{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+.preview{background:var(--soft);border-radius:12px;padding:18px;display:grid;gap:12px;position:sticky;top:18px}
+.bubble{background:var(--panel);border-radius:12px 12px 12px 3px;padding:14px 16px;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:12.5px "JetBrains Mono",ui-monospace,monospace;padding:3px 8px;background:var(--bg)}
+.savebar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--warmsoft);border:1px solid var(--warm);border-radius:12px;position:sticky;bottom:14px}
+.savebar span{margin-right:auto}
+.list{padding:8px;display:grid;gap:2px}
+.list .cap{font-size:13px;font-weight:600;color:var(--muted);padding:10px 10px 4px}
+.row{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:none;padding:8px 10px}
+.row:hover{background:var(--bg)}
+.row[aria-pressed=true]{background:var(--soft);font-weight:600}
+.row .badge{display:flex;gap:4px}
+.access{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.access button{border:0;border-left:1px solid var(--line);border-radius:0;display:flex;gap:8px;justify-content:center;align-items:center}
+.access button:first-child{border-left:0}
+.access button[aria-pressed=true]{background:var(--soft);color:var(--accent);font-weight:600}
+.toggle{display:flex;gap:10px;align-items:center}
+.toggle input{width:17px;height:17px;accent-color:var(--accent)}
+.note{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:13px}
+.agent{display:flex;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.agent:first-child{border-top:0}
+.agent div{margin-right:auto}
+details{padding:14px 18px}
+summary{cursor:pointer;font-weight:600}
+details div{padding-top:10px;display:grid;gap:8px}
+code{font:13px "JetBrains Mono",ui-monospace,monospace;background:var(--bg);padding:2px 6px;border-radius:5px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgb(0 0 0/.18);padding:24px;overflow:auto;display:grid;gap:16px;align-content:start;transform:translateX(105%);visibility:hidden;transition:transform .2s,visibility .2s}
+.drawer.open{transform:none;visibility:visible}
+.drawer .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.drawer h3{font-size:13px;color:var(--muted);margin-bottom:3px}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+@media (max-width:980px){.two,.master{grid-template-columns:1fr}.preview{position:static}}
+@media (max-width:720px){.shell{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line)}main{padding:20px 14px}.access{grid-template-columns:1fr}.access button{border-left:0}nav{gap:10px;padding:14px}.group{display:flex;flex-wrap:wrap;gap:4px}.group>span{width:100%;padding-bottom:0}.nav{padding:6px 9px;gap:7px}.nav[aria-current]{box-shadow:inset 0 -3px 0 var(--accent)}.badge{margin-left:0}}
+</style>
+</head>
+<body>
+<p class="banner">A sketch to judge the layout. Nothing saves. All people and names are made up.</p>
+<div class="shell">
+<nav id="nav" aria-label="Set-up sections"></nav>
+<main>
+
+<section class="screen" id="s-rolodex">
+  <div class="head"><h2>Name and list</h2><p>What the rolodex is called and how its list behaves.</p></div>
+  <div class="card">
+    <div class="set"><div class="top"><label for="t">Title</label><button class="help" data-help="title"></button></div><input type="text" id="t" value="Example Rolodex" data-dirty><p class="effect">Shows at the top of the rolodex and names the Excel file.</p></div>
+    <div class="set"><div class="top"><label for="d">Description</label><button class="help" data-help="desc"></button></div><textarea id="d" rows="2" data-dirty>Made-up people from three made-up communities, in one list.</textarea><p class="effect">The line under the title.</p></div>
+  </div>
+  <div class="card">
+    <div class="set"><div class="top"><label for="pp">People per page</label><button class="help" data-help="page"></button></div><input type="text" id="pp" value="200" inputmode="numeric" data-dirty><p class="effect">The list shows this many, then a "Show more" button.</p></div>
+    <div class="set"><div class="top"><label for="cd">Going cold after</label><button class="help" data-help="cold"></button></div><input type="text" id="cd" value="90" inputmode="numeric" data-dirty><p class="effect" id="coldSay">Someone rated warm or closer is "going cold" after 90 quiet days, about 3 months.</p></div>
+  </div>
+</section>
+
+<section class="screen" id="s-invite" hidden>
+  <div class="head"><h2>Newsletter invite</h2><p>rolly writes the message and you send it. The preview on the right updates as you type.</p></div>
+  <div class="two">
+    <div class="card">
+      <div class="set"><div class="top"><label for="me">Your first name</label><button class="help" data-help="me"></button></div><input type="text" id="me" value="Robin" data-dirty></div>
+      <div class="set"><div class="top"><label for="nl">Newsletter name</label></div><input type="text" id="nl" value="Example Letter" data-dirty></div>
+      <div class="set"><div class="top"><label for="url">Sign-up link</label><button class="help" data-help="url"></button></div><input type="text" id="url" value="https://example.com/letter" data-dirty></div>
+      <div class="set"><div class="top"><label for="w">Wording</label><button class="help" data-help="wording"></button></div>
+        <textarea id="w" rows="9" data-dirty>Hi {first_name}, it's {owner_name} from {where}. [One personal line{hint}]
+
+I'm starting a short letter called {newsletter_name}.
+
+Want in? {signup_url}
+
+No worries at all if not.
+{owner_name}</textarea>
+        <p class="effect">Add a detail that changes for each person:</p>
+        <div class="chips" id="chips"></div></div>
+    </div>
+    <div class="preview"><h3>What Cara would get</h3><div class="bubble" id="bubble"></div><p class="effect">Example person: Cara, from Example Guild. The part in [brackets] is for you to write.</p></div>
+  </div>
+</section>
+
+<section class="screen" id="s-fields" hidden>
+  <div class="head"><h2>Fields</h2><p>One thing you keep about a person. Pick one on the left to change it.</p></div>
+  <div class="two master">
+    <div class="card list" id="fieldList"></div>
+    <div class="card">
+      <div class="set"><div class="top"><label for="fn">Name</label></div><input type="text" id="fn" value="Company"><p class="effect" id="fKind"></p></div>
+      <div class="set"><div class="top"><span class="lab">What may agents do with it?</span><button class="help" data-help="access"></button></div><div class="access" id="access"></div></div>
+      <div class="set" id="fWhere"><span class="lab">Where it appears</span><label class="toggle"><input type="checkbox" checked> On each person's card</label><label class="toggle"><input type="checkbox" checked> As a column in the Excel file</label><label class="toggle"><input type="checkbox" checked> Search looks here</label></div>
+      <div class="set" id="fBuilt"><p class="note">rolly relies on this field. You can rename it and choose what agents may do. Where it appears is fixed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-agents" hidden>
+  <div class="head"><h2>Agents on this computer</h2><p>AI helpers that look people up or log what happened. Each gets its own token, which works like a key.</p></div>
+  <div><button class="primary">Connect a new agent</button></div>
+  <div class="card">
+    <div class="agent"><svg data-i="agent"></svg><div><strong>Desk assistant</strong><p class="effect">May look people up and make everyday changes. Last used today.</p></div><button>Revoke</button></div>
+    <div class="agent"><svg data-i="agent"></svg><div><strong>Meeting prep</strong><p class="effect">May only look people up. Never used.</p></div><button>Revoke</button></div>
+  </div>
+  <div class="card"><details><summary>How an agent connects</summary><div><p>It starts rolly itself with <code>rolly mcp</code> and the token in <code>ROLLY_TOKEN</code>.</p><p>Or it connects to <code>http://127.0.0.1:7655/mcp</code> while rolly is open.</p></div></details></div>
+</section>
+
+<section class="screen" id="s-other" hidden><div class="head"><h2 id="oTitle"></h2><p id="oSay"></p></div><p class="note">Not drawn in this sketch.</p></section>
+</main>
+</div>
+<aside class="drawer" id="drawer" aria-label="Help"><div class="top"><h2 id="hTitle"></h2><button id="hClose">Close</button></div><div><h3>What it does</h3><p id="hWhat"></p></div><div><h3>Where you will notice it</h3><p id="hWhere"></p></div><div><h3>Good to know</h3><p id="hTip"></p></div></aside>
+
+<script>
+const $=id=>document.getElementById(id);
+const I={name:'M4 6h16M4 12h10M4 18h13',invite:'M3 6h18v12H3zM3 7l9 7 9-7',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M21 21l-5-5',fields:'M4 5h16v14H4zM4 10h16M10 10v9',lists:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',views:'M3 5h18l-7 8v6l-4-2v-4z',agent:'M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01',web:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',history:'M3 12a9 9 0 1 0 3-7M3 4v4h4M12 7v5l3 2',file:'M6 3h8l4 4v14H6zM12 11v6M9 14l3 3 3-3',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8h.01',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',off:'M4 4l16 16M2 12s4-7 10-7c2 0 3 .5 5 1.500M22 12s-4 7-10 7c-2 0-3-.5-5-1.500',pen:'M4 20l4-1L19 8l-3-3L5 16z'};
+const icon=(k,el)=>{el=el||document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','0 0 24 24');el.setAttribute('aria-hidden','true');el.innerHTML='<path d="'+I[k]+'"/>';return el};
+const NAV=[['Your rolodex',[['rolodex','name','Name and list'],['invite','invite','Newsletter invite'],['search','search','Meaning search','Off','Find people by what you mean, using a model on this computer.']]],
+['What you keep',[['fields','fields','Fields','21'],['lists','lists','Lists','6','The choices each field offers.'],['views','views','Views','14','Saved filters for the rolodex menu.']]],
+['Who else can look',[['agents','agent','On this computer','2'],['web','web','Web chat apps','Off','The remote door: chat apps that run on the web.'],['history','history','What agents changed','','Every agent change, with Undo.']]],
+['Safekeeping',[['file','file','Export and import','','One file with your whole set-up, and no people.']]]];
+const h1=document.createElement('h1');h1.textContent='Set-up';$('nav').append(h1);
+for(const [name,items] of NAV){const g=document.createElement('div');g.className='group';const s=document.createElement('span');s.textContent=name;g.append(s);
+ for(const [key,ic,label,badge,say] of items){const b=document.createElement('button');b.className='nav';b.dataset.key=key;b.append(icon(ic),label);const n=document.createElement('span');n.className='badge';n.textContent=badge||'';b.append(n);
+  b.onclick=()=>show(key,label,say);g.append(b)}$('nav').append(g)}
+function show(key,label,say){const has=$('s-'+key);document.querySelectorAll('.screen').forEach(x=>x.hidden=true);(has||$('s-other')).hidden=false;if(!has){$('oTitle').textContent=label;$('oSay').textContent=say}
+ document.querySelectorAll('.nav').forEach(b=>b.toggleAttribute('aria-current',b.dataset.key===key));close()}
+const HELP={title:['Title','Names your rolodex.','The top of the main page, and the Excel file name.','Short names read best.'],
+desc:['Description','A line that says what this rolodex is for.','Under the title on the main page.','You can leave it plain.'],
+page:['People per page','Limits how many people load at first.','The "Show more" button under the list.','20 to 1000. A smaller number loads faster.'],
+cold:['Going cold after','Flags people you have not been in touch with.','The going-cold pattern report.','7 to 3650 days. 90 is about three months.'],
+me:['Your first name','Signs your invite.','Wherever the wording says {owner_name}.','First name only.'],
+url:['Sign-up link','Where the invite sends people.','Wherever the wording says {signup_url}.','Must start with https:// or http://.'],
+wording:['Invite wording','The text that "Copy invite" copies.','On a person\'s card. rolly never sends it.','The buttons under the box add details that change for each person.'],
+access:['Agent access','Controls what connected agents can see of this field.','In every agent look-up, on this computer or through the web door.','Hidden is the safest. Agent changes can be undone.']};
+let opener=null;
+document.querySelectorAll('.help').forEach(b=>{b.append(icon('info'));b.setAttribute('aria-label','Help with '+HELP[b.dataset.help][0]);b.setAttribute('aria-expanded','false');b.onclick=()=>{close();opener=b;b.setAttribute('aria-expanded','true');const [t,w,x,y]=HELP[b.dataset.help];$('hTitle').textContent=t;$('hWhat').textContent=w;$('hWhere').textContent=x;$('hTip').textContent=y;$('drawer').classList.add('open')}});
+function close(){$('drawer').classList.remove('open');if(opener)opener.setAttribute('aria-expanded','false')}
+$('hClose').onclick=()=>{close();opener&&opener.focus()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))$('hClose').click()});
+document.querySelectorAll('[data-i]').forEach(e=>icon(e.dataset.i,e));
+function preview(){const v={first_name:'Cara',owner_name:$('me').value,where:'Example Guild',hint:'',newsletter_name:$('nl').value,signup_url:$('url').value};$('bubble').textContent=$('w').value.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m)}
+for(const [k,l] of [['first_name','Their first name'],['where','Where you met'],['owner_name','Your name'],['newsletter_name','Newsletter'],['signup_url','Link'],['hint','Hint']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{$('w').setRangeText('{'+k+'}',$('w').selectionStart,$('w').selectionEnd,'end');$('w').dispatchEvent(new Event('input',{bubbles:true}));$('w').focus()};$('chips').append(b)}
+let bar=null;
+addEventListener('input',e=>{preview();if(e.target.id==='cd'){const n=+e.target.value||0;$('coldSay').textContent='Someone rated warm or closer is "going cold" after '+n+' quiet days, about '+Math.round(n/30)+' months.'}
+ if(!e.target.hasAttribute('data-dirty'))return;const screen=e.target.closest('.screen');if(screen.querySelector('.savebar'))return;bar=document.createElement('div');bar.className='savebar';const s=document.createElement('span');s.textContent='You have changes that are not saved.';const d=document.createElement('button');d.textContent='Discard';const k=document.createElement('button');k.className='primary';k.textContent='Save changes';d.onclick=k.onclick=()=>screen.querySelector('.savebar').remove();bar.append(s,d,k);screen.append(bar)});
+const FIELDS=[['Yours',[['Birthday','Date',1,true]]],['Who they are',[['Name','Short text',2],['Company','Short text',2],['Role / headline','Short text',2],['Location','Short text',2]]],['How to reach them',[['Emails','Email addresses',2],['Chat handle','Short text',2],['Links','Links',2]]],['Your relationship',[['How close you are','One choice',2],['Outreach status','One choice',2],['Other notes','Long text',2]]],['From imports',[['Evidence level','One choice',1],['LinkedIn headline','Short text',1],['Merged from','Several texts',1]]]];
+const ACC=[['off','Hidden'],['eye','Can read'],['pen','Can change']];
+function pickAccess(n){[...$('access').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
+ACC.forEach(([ic,l],i)=>{const b=document.createElement('button');b.type='button';b.append(icon(ic),l);b.onclick=()=>pickAccess(i);$('access').append(b)});
+for(const [group,items] of FIELDS){const c=document.createElement('div');c.className='cap';c.textContent=group;$('fieldList').append(c);
+ for(const [n,kind,a,own] of items){const b=document.createElement('button');b.className='row';b.append(n);const t=document.createElement('span');t.className='badge';t.title=ACC[a][1];t.append(icon(ACC[a][0]));b.append(t);
+  b.onclick=()=>{document.querySelectorAll('.row').forEach(r=>r.setAttribute('aria-pressed',r===b));$('fn').value=n;$('fKind').textContent=kind+(own?'. You added this.':'. Built into rolly.');$('fWhere').hidden=!own;$('fBuilt').hidden=!!own;pickAccess(a)};$('fieldList').append(b);if(n==='Company')b.onclick()}}
+preview();show('invite','Newsletter invite');
+</script>
+</body>
+</html>
