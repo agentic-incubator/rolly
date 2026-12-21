@@ -64,9 +64,9 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 	if res.StatusCode != 200 || !strings.Contains(string(page), "/static/admin.js") || strings.Contains(string(page), "example.com") {
 		t.Errorf("GET /admin: %d", res.StatusCode)
 	}
-	// It opens on Settings, the first of its sections.
-	if first := regexp.MustCompile(`data-tab="([a-z]+)"`).FindStringSubmatch(string(page)); first == nil || first[1] != "settings" {
-		t.Errorf("the first section is %v, want settings", first)
+	// It opens on the name and list, the first of its sections.
+	if first := regexp.MustCompile(`data-tab="([a-z]+)"`).FindStringSubmatch(string(page)); first == nil || first[1] != "rolodex" {
+		t.Errorf("the first section is %v, want rolodex", first)
 	}
 	// The same lock, open, is the way back.
 	if !regexp.MustCompile(`<a class="iconbtn corner" id="unlocked" href="/" aria-label="Set-up is open\. Back to the rolodex"`).Match(page) {

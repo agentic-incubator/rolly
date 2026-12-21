@@ -51,7 +51,7 @@ func (s *Service) engine(m *meta.Meta) (vector.Embedder, error) {
 	}
 	model := strings.TrimSpace(m.Setting(meta.SettingMeaningModel))
 	if model == "" {
-		return nil, fmt.Errorf("%w: %w: no model is named. Name one in set-up, under Settings (\"Meaning search: model\")", ErrUnavailable, vector.ErrNotSetUp)
+		return nil, fmt.Errorf("%w: %w: no model is named. Name one in set-up, under Meaning search (\"Meaning search: model\")", ErrUnavailable, vector.ErrNotSetUp)
 	}
 	base := strings.TrimSpace(m.Setting(meta.SettingMeaningURL))
 	if base == "" {
@@ -184,7 +184,7 @@ func (s *Service) MeaningStatus(ctx context.Context, actor Actor) (*MeaningStatu
 			return nil, err
 		}
 		st.Engine = "none"
-		st.Next = "Meaning-based search is off. To turn it on, name an embedding model in set-up, under Settings (\"Meaning search: model\"). It needs a model server on this computer, such as Ollama."
+		st.Next = "Meaning-based search is off. To turn it on, name an embedding model in set-up, under Meaning search (\"Meaning search: model\"). It needs a model server on this computer, such as Ollama."
 		return st, nil
 	}
 	st.On, st.Engine = true, e.Describe()

@@ -95,7 +95,7 @@ about them, so "someone who could help me get a book published" can find the per
    ```
 
    That is a one-time download of about 270 MB.
-3. **Tell rolly its name.** In set-up (the lock), under **Settings**, fill in "Meaning search: model"
+3. **Tell rolly its name.** In set-up (the lock), under **Meaning search**, fill in "Meaning search: model"
    with `nomic-embed-text`.
 4. **Make the index.** Open **Patterns**, choose **Find by meaning** and press **Make the index**, or
    run `rolly embed`. Do it again now and then: the screen says how many people have changed since.
@@ -106,15 +106,18 @@ its place.
 ### Shaping it to fit you
 
 Click the lock in the top right corner of the rolodex (or open `/admin`) to change what rolly keeps
-and shows. Nothing here needs code.
+and shows. Nothing here needs code. A side menu groups the screens, and an **i** button beside
+something explains it.
 
 | Section | What you can do |
 |---|---|
-| **Settings** | The title, your name, the newsletter name and link, the invite wording, the page size. |
+| **Name and list** | The title, the description, the page size and when someone counts as going cold. |
+| **Newsletter invite** | Your name, the newsletter name and link, and the invite wording, with a preview that changes as you type. |
+| **Meaning search** | Name the model for meaning-based search, or leave it empty to keep it off. |
 | **Fields** | Add your own: a birthday, a tier, a "met at". Pick the kind (text, date, number, yes or no, a choice from a list, links and more) and whether it is your own mark or a fact about the person. A new field shows on every card, can be used in a view, and gets a column in the Excel file. |
 | **Lists** | Rename, reorder, add and switch off the choices in each list, and say what a choice means (for example, which closeness levels count as warm). Make lists of your own for your fields. |
 | **Views** | Save a filter under a name, built from up to eight conditions. It joins the rolodex's filter menu. |
-| **Export / import settings** | Export your settings, lists, fields and views to one file (no people in it), or import one by dropping it on the page. Importing only adds and updates, and a backup is saved first. |
+| **Export and import** | Export your settings, lists, fields and views to one file (no people in it), or import one by dropping it on the page. Importing only adds and updates, and a backup is saved first. |
 | **Agents** | Make an access token for each AI agent and revoke it later. The secret is shown once. See every change an agent made, and undo any of them. |
 
 rolly guards what it cannot safely undo. A choice or a field that someone already uses can be

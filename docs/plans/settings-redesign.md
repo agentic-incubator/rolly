@@ -1,8 +1,9 @@
 # Set-up screens: review and proposed redesign
 
-Status: **proposed**. Nothing here is decided, and the screens themselves are unchanged.
+Status: on 2026-12-21 the owner chose to have steps A to C built. They are built on the
+`feat/settings-redesign` branch and **wait for the owner's review**. Step D is not started.
 Sketch to click through: [settings-redesign-mockup.html](settings-redesign-mockup.html).
-Reviewed on 2026-12-21 against a practice rolodex of made-up people.
+The findings below describe the screens before the change. Reviewed against a practice rolodex of made-up people.
 
 ## What is wrong now
 
@@ -14,8 +15,8 @@ Reviewed on 2026-12-21 against a practice rolodex of made-up people.
 | 4 | Settings | Most screens save at once; this one waits for Save. Changing tab drops what was typed, with no warning |
 | 5 | Settings | The description is cut off in a one-line box |
 | 6 | Settings | Invite wording lists its placeholders in a sentence and has no preview |
-| 7 | Settings | Meaning search says "make the index again" but the screen gives no way to do it |
-| 8 | Fields | 21 rows, each with the same dropdown; what agents can see is hard to take in |
+| 7 | Settings | Meaning search says "make the index again" but does not say that the Patterns page does it |
+| 8 | Fields | 20 rows, each with the same dropdown; what agents can see is hard to take in |
 | 9 | Views | 14 rows of text boxes; "Add a view" is below all of them |
 | 10 | Agents | Three jobs on one screen: local agents, the remote door and the change history |
 | 11 | Phone width | The screens stack, but the Settings tab is a very long single scroll |
@@ -50,6 +51,6 @@ that shape to the other screens.
 ## Limits to keep
 
 - No inline scripts or styles and no `innerHTML` (a test checks). The sketch breaks both rules to
-  stay one file; the real screens will not.
+  stay one file; the real screens do not.
 - Built-in fields: only the name and agent access can change.
 - Field groups such as "Who they are" are not stored today. They would be fixed by the screen.

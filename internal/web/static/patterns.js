@@ -70,7 +70,7 @@
     if (!st) kids.push(h('p', {class: 'quiet'}, 'Checking…'));
     else {
       kids.push(h('p', {class: 'note'}, st.next));
-      if (!st.on) kids.push(h('div', {class: 'formbtns'}, h('a', {class: 'btn', href: '/admin#settings'}, 'Open Settings')));
+      if (!st.on) kids.push(h('div', {class: 'formbtns'}, h('a', {class: 'btn', href: '/admin#search'}, 'Set it up')));
       else {
         kids.push(h('p', {class: 'quiet'}, `Using ${st.engine}. In the index: ${num(st.indexed)} of ${num(st.people)} people` +
           (st.thin ? `, and ${num(st.thin)} more have nothing to go on but a name.` : '.')));

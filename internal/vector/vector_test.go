@@ -98,7 +98,7 @@ func TestNothingIsSentToAnotherComputer(t *testing.T) {
 	}
 	// No model, or no address, is "not set up", and says where to fix it.
 	for _, c := range []*Local{{BaseURL: DefaultURL}, {Model: "m"}} {
-		if _, err := c.Documents(ctx, []string{"x"}); !errors.Is(err, ErrNotSetUp) || !strings.Contains(err.Error(), "Settings") {
+		if _, err := c.Documents(ctx, []string{"x"}); !errors.Is(err, ErrNotSetUp) || !strings.Contains(err.Error(), "Meaning search") {
 			t.Errorf("%+v: %v", c, err)
 		}
 	}

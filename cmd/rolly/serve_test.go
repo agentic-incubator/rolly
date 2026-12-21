@@ -262,7 +262,7 @@ func TestEmbedAndSimilar(t *testing.T) {
 	dir := filepath.Join(w.cwd, "practice")
 
 	// Off until a model is named, and it says how to turn it on. Nothing is swapped in.
-	wantAll(t, w.ok("embed", "--data-dir", dir, "--status"), "Engine: none", "Meaning-based search is off", "Settings")
+	wantAll(t, w.ok("embed", "--data-dir", dir, "--status"), "Engine: none", "Meaning-based search is off", "Meaning search")
 	for _, args := range [][]string{{"embed", "--data-dir", dir}, {"similar", "--data-dir", dir, "--to", "Founder"}, {"similar", "--data-dir", dir, "d01"}} {
 		out, errOut, code := w.rolly(args...)
 		if code != exitFailure || !strings.Contains(errOut, "no model is named") || strings.Contains(out, "Ada Example") {

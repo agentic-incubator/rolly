@@ -120,7 +120,7 @@ func TestMeaningSearchIsOffUntilAModelIsNamed(t *testing.T) {
 	s.Engine = nil // go by the settings, which name no model
 
 	st, err := s.MeaningStatus(ctx, Owner)
-	if err != nil || st.On || st.Ready || !strings.Contains(st.Next, "Settings") {
+	if err != nil || st.On || st.Ready || !strings.Contains(st.Next, "Meaning search") {
 		t.Fatalf("the status with no model named: %+v %v", st, err)
 	}
 	// Nothing is swapped in: a word that a keyword search would find gets a refusal, not a list.

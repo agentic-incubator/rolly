@@ -327,7 +327,7 @@ func (s *Service) Report(ctx context.Context, actor Actor, key string, offset, l
 			}
 			rows = append(rows, ReportRow{ID: c.p.c.ID, Cells: cells})
 		}
-		out.About = fmt.Sprintf("People you rated warm or closer with nothing logged for %d days or more. The closest come first. You can change the number of days in set-up, under Settings.", after)
+		out.About = fmt.Sprintf("People you rated warm or closer with nothing logged for %d days or more. The closest come first. You can change the number of days in set-up, under Name and list.", after)
 		if len(rows) == 0 {
 			out.Note = fmt.Sprintf("Nobody you rated warm or closer has gone %d days without an entry.", after)
 		}
