@@ -131,6 +131,9 @@ func modules(root string, offline bool) ([]module, error) {
 		out, err := goTool(root, offline, []string{"GOOS=" + goos, "GOARCH=" + goarch, "CGO_ENABLED=0"},
 			"list", "-deps", "-f", `{{with .Module}}{{if not .Main}}{{.Path}}|{{.Version}}|{{.Dir}}{{end}}{{end}}`, "./cmd/rolly")
 		if err != nil {
+			if offline {
+				return nil, fmt.Errorf("a library that %s needs is not on this computer; run `go mod download` and try again: %w", target, err)
+			}
 			return nil, err
 		}
 		for _, line := range strings.Split(out, "\n") {
