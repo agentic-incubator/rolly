@@ -78,6 +78,11 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ env.GO_VERSION }}
+      # The notices test reads the licence of every library rolly carries on any of its six systems,
+      # and it reads them without the network. A machine only fetches the libraries its own system
+      # needs, so fetch the rest first.
+      - name: Fetch every library, for the notices test
+        run: go mod download
       # The tests include internal/repocheck, which fails if git tracks anything that looks like
       # personal data.
       - name: Test (with the race detector, except on Windows)
