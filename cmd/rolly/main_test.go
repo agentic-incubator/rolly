@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -180,7 +181,7 @@ func TestFromAnEmptyFolderToABackup(t *testing.T) {
 	if len(zips) != 1 {
 		t.Fatalf("want one backup file, got %v", zips)
 	}
-	if info, _ := os.Stat(zips[0]); info.Mode().Perm() != 0o600 {
+	if info, _ := os.Stat(zips[0]); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Errorf("a backup should be private, got mode %o", info.Mode().Perm())
 	}
 	zr, err := zip.OpenReader(zips[0])
@@ -362,6 +363,16 @@ func TestInitRefusesAFolderGitWouldCommit(t *testing.T) {
 func TestDoctorSpeaksUp(t *testing.T) {
 	w := newWorld(t)
 	w.ok("init")
+	if runtime.GOOS == "windows" {
+		// A mode cannot open a folder to other people on Windows, so there is nothing to speak up
+		// about. doctor must say that it did not check, and must not offer a chmod.
+		out := w.ok("doctor")
+		wantAll(t, out, "On Windows rolly cannot check who else may open the data folder", "All good.")
+		if strings.Contains(out, "chmod") {
+			t.Errorf("doctor offered a chmod on Windows:\n%s", out)
+		}
+		return
+	}
 	data := filepath.Join(w.cwd, ".rolly")
 	if err := os.Chmod(data, 0o755); err != nil { //nolint:gosec // the test makes the folder too open on purpose
 		t.Fatal(err)
