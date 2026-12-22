@@ -1,0 +1,7 @@
+# Every text file is checked out with the same line endings on every system. Without this, git on
+# Windows rewrites them, and then the files built into rolly and the files the tests compare
+# against differ from the ones on Mac and Linux.
+* text=auto eol=lf
+
+# Never text, whatever git guesses.
+*.woff2 binary
