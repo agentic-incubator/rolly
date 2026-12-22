@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"mime"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"github.com/agentic-incubator/rolly/internal/backup"
 	"github.com/agentic-incubator/rolly/internal/core"
 	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/vector"
 )
 
 // The admin screens: lists, fields, views, settings, the set-up file, access tokens and the list of
@@ -44,6 +46,26 @@ func (h *handler) adminRoutes(mux *http.ServeMux, api func(pattern string, fn fu
 	api("POST /api/admin/tokens/{id}/revoke", h.tokenRevoke)
 	h.remoteRoutes(api)
 	api("GET /api/admin/activity", h.activity)
+	api("GET /api/admin/models", h.models)
+}
+
+// modelList is what the meaning-search screen picks from. Problem says why there is no list, in
+// words for the owner: a stopped model server is an ordinary thing, not a fault in rolly.
+type modelList struct {
+	vector.ModelList
+	Problem string `json:"problem,omitempty"`
+}
+
+func (h *handler) models(w http.ResponseWriter, r *http.Request) error {
+	list, err := h.cfg.Core.MeaningModels(r.Context(), core.Owner)
+	if errors.Is(err, core.ErrNotAllowed) {
+		return err
+	}
+	out := modelList{ModelList: list}
+	if err != nil {
+		out.Problem = err.Error()
+	}
+	return send(w, out)
 }
 
 // activityPage is how many of the agents' changes the set-up screens show at a time.

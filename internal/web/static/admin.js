@@ -69,6 +69,9 @@
   let doorDraft = null;    // the remote door's address and switch as typed, until saved
   let doorCode = '';       // the code the owner is typing to approve a sign-in
   let doorMay = 'read';    // what the owner picked for it
+  let agentTab = 'local';  // which part of the Agents screen is showing
+  let models = null;       // the model server's answer, asked for when Meaning search is shown
+  let typeModel = false;   // the owner chose to type a model's name instead of picking one
 
   function showGate() {
     boot = null; secret = null; fill($('pane')); closeHelp();
@@ -87,7 +90,7 @@
 
   async function load() {
     boot = await json('GET', '/api/admin');
-    older = []; olderMore = null; doorDraft = null;
+    older = []; olderMore = null; doorDraft = null; models = null;
     $('gate').hidden = true; $('app').hidden = false;
     draw();
   }
@@ -501,6 +504,66 @@
     return valueOf('invite_template').replace(/\{(\w+)\}/g, (all, k) => Object.prototype.hasOwnProperty.call(parts, k) ? parts[k] : all);
   }
 
+  // ---- picking the meaning-search model ----
+
+  const TYPE = '\u0000type';
+  const bytes = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+  const modelOf = name => ((models && models.models) || []).find(m => m.name === name || m.name === name + ':latest');
+
+  async function askForModels() {
+    const asked = models = {asking: true, models: []};
+    let answer;
+    try { answer = await json('GET', '/api/admin/models'); }
+    catch (err) { if (err instanceof SignedOut) return; answer = {models: [], problem: err.message}; }
+    if (models !== asked) return;   // the set-up was read again meanwhile
+    models = answer;
+    if (tab === 'search') draw();
+  }
+
+  function modelFacts(name) {
+    const m = name && modelOf(name);
+    if (!m) return null;
+    const facts = [
+      ['Size on disk', m.size && bytes(m.size)],
+      ['Detail kept', m.dimensions && num(m.dimensions) + ' numbers per person'],
+      ['Longest text it reads', m.context && num(m.context) + ' tokens, about ' + num(Math.round(m.context * 0.75)) + ' words'],
+      ['Family', m.family], ['Parameters', m.parameters], ['Compression', m.quant],
+      ['Downloaded', m.modified], ['Licence', m.licence],
+    ].filter(([, v]) => v);
+    return [m.name.startsWith('nomic-embed-text') && h('p', {class: 'effect'}, h('span', {class: 'tag2'}, 'Tried with rolly')),
+      facts.length ? h('dl', {class: 'facts'}, facts.map(([k, v]) => [h('dt', null, k), h('dd', null, v)])) : null];
+  }
+
+  // The model box: a list of what the server already has, with what it says about each one. The
+  // box to type a name stays for a server that cannot be asked, or a model not downloaded yet.
+  function modelControl(id, typed) {
+    if (!models) askForModels();
+    const value = valueOf('meaning_model');
+    const box = () => h('input', {type: 'text', id: id + '-name', value, 'aria-label': 'Name of the model', on: {input: e => typed('meaning_model', e.target.value.trim())}});
+    if (models.asking) return [h('select', {id, disabled: true}, h('option', null, 'Asking the model server\u2026'))];
+    const have = models.models || [], found = modelOf(value);
+    if (models.problem || !have.length) return [
+      h('input', {type: 'text', id, value, on: {input: e => typed('meaning_model', e.target.value.trim())}}),
+      h('p', {class: 'aside'}, models.problem || 'The model server has no model for meaning-based search yet. With Ollama, run "ollama pull nomic-embed-text" in a terminal. rolly never downloads one for you.'),
+      h('div', null, h('button', {type: 'button', data: {f: 'models:again'}, on: {click: () => { models = null; draw(); }}}, 'Ask again'))];
+    const chosen = typeModel ? TYPE : found ? found.name : value;
+    const facts = h('div', {class: 'modelfacts', 'aria-live': 'polite'}, modelFacts(chosen));
+    const select = h('select', {id, data: {f: 'models:pick'}, value: chosen, on: {change: e => {
+      const v = e.target.value;
+      typeModel = v === TYPE;
+      if (typeModel) { draw(); const b = $(id + '-name'); if (b) b.focus(); return; }
+      typed('meaning_model', v);
+      draw();
+    }}},
+      h('option', {value: ''}, 'Off'),
+      have.map(m => h('option', {value: m.name}, m.name + (m.size ? '  (' + bytes(m.size) + ')' : ''))),
+      value && !found && h('option', {value}, value + ' (not on the model server)'),
+      h('option', {value: TYPE}, 'Type a name\u2026'));
+    return [select, typeModel && box(),
+      !models.sorted && h('p', {class: 'aside'}, 'This server does not say what each model is for, so every model is listed. Pick one made for embeddings.'),
+      facts];
+  }
+
   function settingsPane(screen) {
     const spec = SETUP.screens[screen];
     const bar = h('div', {class: 'savebar'});
@@ -517,7 +580,7 @@
     const typed = (key, v) => { if (v === (boot.meta.settings[key] || '')) delete drafts[key]; else drafts[key] = v; refresh(); };
     const row = key => {
       const s = info(key), words = SETUP.settings[key] || {effect: s.hint}, id = 'set-' + key;
-      const box = s.long || key === 'description'
+      const box = key === 'meaning_model' ? null : s.long || key === 'description'
         ? h('textarea', {id, rows: s.long ? 10 : 3, value: valueOf(key), on: {input: e => typed(key, e.target.value)}})
         : h('input', {type: 'text', id, value: valueOf(key), inputmode: ['list_page_size', 'cold_after_days'].includes(key) ? 'numeric' : null, on: {input: e => typed(key, e.target.value)}});
       const chips = s.long && h('div', {class: 'chips'}, SETUP.placeholders.map(([p, label]) => h('button', {type: 'button', title: '{' + p + '}', on: {click: () => {
@@ -526,7 +589,7 @@
       }}}, label)));
       return block(h('div', {class: 'labrow'}, h('label', {class: 'lab', for: id}, s.label),
         helpButton(s.label, [['What it does', s.hint], ['Where you will notice it', words.where], ['Good to know', words.tip]], key)),
-        box, h('p', {class: 'effect'}, words.effect), chips);
+        box || modelControl(id, typed), h('p', {class: 'effect'}, words.effect), chips);
     };
     const cards = keysOn(screen).map(g => h('div', {class: 'card2'}, g.map(row)));
     const form = h('form', {class: 'settings', on: {submit: async e => {
@@ -548,6 +611,24 @@
 
   // ---- agents ----
 
+  const AGENT_TABS = [['local', 'On this computer'], ['web', 'Remote door'], ['changes', 'What changed']];
+  const waitingCount = () => ((boot.remote && boot.remote.waiting) || []).length;
+  const waitingWords = () => waitingCount() ? num(waitingCount()) + ' waiting' : '';
+
+  // A row of tabs over one part of the screen. Arrow keys move between them.
+  function tabStrip(label, items, current, choose, note) {
+    const move = (e, i) => {
+      const next = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: items.length - 1}[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      choose(items[(next + items.length) % items.length][0]);
+    };
+    return h('div', {class: 'subtabs', role: 'tablist', 'aria-label': label}, items.map(([key, words], i) =>
+      h('button', {type: 'button', role: 'tab', id: 'sub-' + key, 'aria-selected': String(key === current), tabindex: key === current ? '0' : '-1',
+        data: {f: 'sub:' + key}, on: {click: () => choose(key), keydown: e => move(e, i)}},
+        words, h('span', {class: 'count', id: 'count-' + key}, note(key)))));
+  }
+
   function agentsPane() {
     const tokens = boot.tokens || [];
     const copy = async () => {
@@ -555,13 +636,14 @@
       try { await navigator.clipboard.writeText(secret); flash('Copied.'); }
       catch { if (box) { box.focus(); box.select(); } flash('Select it and copy it by hand.', true); }
     };
-    return h('section', {class: 'panel'}, h('h2', null, 'Agents'),
+    const choose = key => { agentTab = key; closeHelp(); draw(); const b = $('sub-' + key); if (b) b.focus(); };
+    const local = () => [
       h('p', {class: 'sub'}, 'An agent is an AI helper that looks people up in your rolodex or logs what happened. Each one gets a token: a long secret that says who it is and what it may do. Make one token per agent, so the change history can tell them apart and you can switch one off without touching the others.'),
       h('div', {class: 'callout'},
         h('p', null, h('b', null, 'How an agent connects. '), 'It has to run on this computer, and it needs a token. There are two ways, and the agent\u2019s own settings say which it uses:'),
         h('p', null, 'It starts rolly itself. The command is ', h('code', null, 'rolly mcp'), ', with the token in a setting named ', h('code', null, 'ROLLY_TOKEN'), '.'),
         h('p', null, 'Or it connects to this address while rolly is open: ', h('code', null, location.origin + '/mcp'), ', sending the token as a bearer token.'),
-        h('p', {class: 'note'}, 'The README has the steps for each agent. Agents that run on the web, not on this computer, connect through the remote door, further down.')),
+        h('p', {class: 'note'}, 'The README has the steps for each agent. Agents that run on the web, not on this computer, connect through the remote door, on the next tab.')),
       secret && h('div', {class: 'secret', role: 'alert'},
         h('b', null, 'Copy this token now. rolly does not keep it and cannot show it again.'),
         h('div', {class: 'line'}, h('input', {type: 'text', id: 'secretBox', readonly: true, class: 'grow mono', value: secret, 'aria-label': 'The new token', on: {focus: e => e.target.select()}}),
@@ -585,8 +667,11 @@
           h('td', {class: 'note nowrap'}, t.last_used_at ? day(t.last_used_at) : 'Never'),
           h('td', {class: 'nowrap'}, t.revoked_at ? h('span', {class: 'note'}, 'Revoked ' + day(t.revoked_at))
             : h('button', {type: 'button', class: 'danger', 'aria-label': 'Revoke the token for ' + t.name, on: {click: () => { if (confirm('Revoke the token for "' + t.name + '"? It stops working at once and cannot be switched back on.')) act(post('/api/admin/tokens/' + enc(t.id) + '/revoke'), 'Revoked. It no longer works.'); }}}, 'Revoke'))))))) : h('p', {class: 'empty'}, 'No tokens yet.'),
-      h('div', {id: 'doorBox', class: 'stack'}, doorBlock()),
-      activityBlock());
+    ];
+    const parts = {local, web: () => h('div', {id: 'doorBox', class: 'stack'}, doorBlock()), changes: activityBlock};
+    return h('section', {class: 'panel'}, h('h2', null, 'Agents'),
+      tabStrip('Parts of the Agents screen', AGENT_TABS, agentTab, choose, key => key === 'web' ? waitingWords() : ''),
+      h('div', {class: 'subpane', role: 'tabpanel', 'aria-labelledby': 'sub-' + agentTab}, parts[agentTab]()));
   }
 
   // ---- the remote door ----
@@ -674,6 +759,8 @@
     try { now = await json('GET', '/api/admin/remote'); } catch { return; }
     if (!boot || busy || tab !== 'agents' || JSON.stringify(now) === JSON.stringify(boot.remote)) return;
     boot.remote = now;
+    const count = $('count-web');
+    if (count) count.textContent = waitingWords();   // seen from the other tabs too
     const box = $('doorBox');
     if (!box) return;
     const active = document.activeElement, mark = active && active.dataset ? active.dataset.f : '';

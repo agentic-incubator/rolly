@@ -96,8 +96,9 @@ about them, so "someone who could help me get a book published" can find the per
    ```
 
    That is a one-time download of about 270 MB.
-3. **Tell rolly its name.** In set-up (the lock), under **Meaning search**, fill in "Meaning search: model"
-   with `nomic-embed-text`.
+3. **Pick it.** In set-up (the sprocket), open **Meaning search** and pick the model from the list. The
+   list holds the models your server already has. With Ollama it shows only the ones made for this,
+   with their size and other details.
 4. **Make the index.** Open **Patterns**, choose **Find by meaning** and press **Make the index**, or
    run `rolly embed`. Do it again now and then: the screen says how many people have changed since.
 
@@ -106,7 +107,7 @@ its place.
 
 ### Shaping it to fit you
 
-Click the lock in the top right corner of the rolodex (or open `/admin`) to change what rolly keeps
+Click the sprocket in the top right corner of the rolodex (or open `/admin`) to change what rolly keeps
 and shows. Nothing here needs code. A side menu groups the screens, and an **i** button beside
 something explains it.
 
@@ -114,7 +115,7 @@ something explains it.
 |---|---|
 | **Name and list** | The title, the description, the page size and when someone counts as going cold. |
 | **Newsletter invite** | Your name, the newsletter name and link, and the invite wording, with a preview that changes as you type. |
-| **Meaning search** | Name the model for meaning-based search, or leave it empty to keep it off. |
+| **Meaning search** | Pick the model for meaning-based search from the ones you have, or choose Off. |
 | **Fields** | Add your own: a birthday, a tier, a "met at". Pick the kind (text, date, number, yes or no, a choice from a list, links and more) and whether it is your own mark or a fact about the person. A new field shows on every card, can be used in a view, and gets a column in the Excel file. |
 | **Lists** | Rename, reorder, add and switch off the choices in each list, and say what a choice means (for example, which closeness levels count as warm). Make lists of your own for your fields. |
 | **Views** | Save a filter under a name, built from up to eight conditions. It joins the rolodex's filter menu. |
@@ -144,7 +145,7 @@ the web) cannot reach your computer by themselves. They need the remote door: se
 
 **The four steps**
 
-1. **Make a token.** Start `rolly serve`, click the lock in the top right corner, open **Agents**,
+1. **Make a token.** Start `rolly serve`, click the sprocket in the top right corner, open **Agents**,
    and make one token for each agent. Choose "Look people up" unless the agent should also make
    changes. Copy the secret: rolly shows it once.
 2. **Tell the agent how to reach rolly.** Use the lines for your agent below.
@@ -293,7 +294,7 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
 
 1. **Get a public address from your tunnel.** It must start with `https://` and have nothing after
    the name, such as `https://rolly.example.com`.
-2. **Switch the door on.** In rolly, click the lock, open **Agents**, and go to **Remote door**. Type
+2. **Switch the door on.** In rolly, click the sprocket, open **Agents**, and go to **Remote door**. Type
    the address, switch **Remote door** to On, and save.
 3. **Stop rolly and start it again.** `rolly serve` now says the remote door is open and names an
    address on this computer, such as `http://127.0.0.1:7656`.

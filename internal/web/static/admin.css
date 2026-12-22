@@ -11,6 +11,11 @@
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
+/* The sprocket in the corner turns slowly while set-up is open, and stands still on the rolodex. */
+.turning{animation:turn 8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.turning{animation:none}}
+
 /* The side menu and the screen beside it. */
 .shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
 .rail{display:grid;gap:18px;position:sticky;top:12px}
@@ -26,6 +31,25 @@
 .screenhead{display:grid;gap:2px}
 .screenhead h2{font-family:var(--display);font-size:22px;margin:0}
 .screenhead p{margin:0;color:var(--muted);max-width:66ch}
+
+/* Tabs across the top of a screen with more than one part, so only one shows at a time. */
+.subtabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line)}
+.subtabs button{display:flex;align-items:center;gap:8px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:8px 14px}
+.subtabs button:hover{background:var(--accent-soft)}
+.subtabs button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--fg);font-weight:600}
+.subtabs button:focus-visible{outline-offset:-3px}
+.subtabs .count{font-size:12px;font-weight:600;color:var(--warm)}
+.subtabs .count:empty{display:none}
+.subpane{display:grid;gap:12px;min-width:0;align-content:start}
+.subpane .stack{margin-top:0}
+
+/* What the model server says about the model picked. */
+.modelfacts:empty{display:none}
+.modelfacts{display:grid;gap:8px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0;font-size:13px;background:var(--bg);border-radius:8px;padding:10px 12px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.settings select{width:100%;background:var(--panel)}
 
 /* Cards are made of blocks, one per thing to decide, with a line between. */
 .card2{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;align-content:start;display:grid}

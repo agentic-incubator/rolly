@@ -149,6 +149,23 @@ type MeaningStatus struct {
 	Next    string `json:"next"`    // what to do next, in a sentence
 }
 
+// MeaningModels lists the models the server at the saved address already has, for the owner to pick
+// from. It only reads: nothing is downloaded and nothing about anyone is sent.
+func (s *Service) MeaningModels(ctx context.Context, actor Actor) (vector.ModelList, error) {
+	if actor.Kind == KindAgent {
+		return vector.ModelList{}, fmt.Errorf("%w: only the owner may look at how meaning-based search is set up", ErrNotAllowed)
+	}
+	m, err := s.Meta(ctx)
+	if err != nil {
+		return vector.ModelList{}, err
+	}
+	base := strings.TrimSpace(m.Settings[meta.SettingMeaningURL])
+	if base == "" {
+		base = vector.DefaultURL
+	}
+	return (&vector.Local{BaseURL: base}).List(ctx)
+}
+
 // existingIndex reads what the index holds: contact id -> scheme and fingerprint.
 func (s *Service) existingIndex(ctx context.Context) (map[string][2]string, error) {
 	rows, err := s.db.Reader().QueryContext(ctx, `SELECT contact_id, scheme, text_hash FROM embedding`)

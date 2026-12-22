@@ -22,7 +22,7 @@ window.ROLLY_SETUP = {
   screens: {
     rolodex: {title: 'Name and list', lead: 'What the rolodex is called and how its list behaves.', groups: [['title', 'description'], ['list_page_size', 'cold_after_days']]},
     invite: {title: 'Newsletter invite', lead: 'rolly writes the message and you send it. The preview changes as you type.', groups: [['owner_name', 'newsletter_name', 'signup_url', 'invite_template']]},
-    search: {title: 'Meaning search', lead: 'Find people by what you mean, using a model that runs on this computer. Leave the model empty to keep it off.', groups: [['meaning_model', 'meaning_url']]},
+    search: {title: 'Meaning search', lead: 'Find people by what you mean, using a model that runs on this computer. Choose Off to keep it off.', groups: [['meaning_model', 'meaning_url']]},
   },
 
   // For each setting: the line under its box, and what the help panel adds to rolly's own words.
@@ -35,7 +35,7 @@ window.ROLLY_SETUP = {
     newsletter_name: {effect: 'Named in the invite.', where: 'Wherever the wording says {newsletter_name}, and on a person\u2019s card.', tip: 'Write it the way readers will see it.'},
     signup_url: {effect: 'Where the invite sends people.', where: 'Wherever the wording says {signup_url}.', tip: 'Open the link once to check it works.'},
     invite_template: {effect: 'The buttons add a detail that changes for each person.', where: 'On a person\u2019s card, when they are ready to be invited. rolly never sends it.', tip: 'Text in [brackets] is a reminder for you to write something personal before you send.'},
-    meaning_model: {effect: 'Empty means off.', where: 'Patterns, under "Find by meaning".', tip: 'After changing it, make the index again from that screen.'},
+    meaning_model: {effect: 'The list holds what your model server already has. rolly never downloads one.', where: 'Patterns, under "Find by meaning".', tip: 'After changing it, make the index again from that screen.'},
     meaning_url: {effect: 'Must be an address on this computer.', where: 'Nowhere you see: rolly uses it to reach the model.', tip: 'If you use Ollama, leave it as it is.'},
   },
 
