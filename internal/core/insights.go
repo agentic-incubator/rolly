@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // The pattern reports: what the history and the marks say when you look at everyone at once.

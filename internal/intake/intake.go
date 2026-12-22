@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pacphi/rolly/internal/backup"
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/backup"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // Folders are the places in the data folder an import uses.

@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 // cmdShow prints everything rolly holds about one person: the card, in words.

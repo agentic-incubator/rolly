@@ -5,7 +5,9 @@ An approval covers the step it was given for, not the one after.
 
 Standing rules for every step:
 
-- Local commits only. No pushes, no GitHub repo, no pull requests, until the owner says so.
+- Commits were local only until 2026-12-21. That day the owner had the private repo made at
+  `agentic-incubator/rolly` and the approved work pushed as `main`. Since then, work goes on a
+  branch and a pull request, and nothing is merged into `main` without the owner's word.
 - Real contact data never enters git. Tests use made-up people.
 - Nothing binds beyond this computer while building or testing.
 - `go vet`, the tests and the linter pass before each commit.
@@ -49,7 +51,8 @@ unmerge, and re-import without losing edits.
 **How it went:** built as planned, on made-up data only. Left for later steps, on purpose:
 
 - **CI has never run.** `.github/workflows/ci.yml` is written, but there is no GitHub repo to run it
-  in yet. The same checks pass on this computer.
+  in yet. The same checks pass on this computer. (It first ran on 2026-12-21, when the repo was
+  made, and passed.)
 - **Keyword search is a plain scan** of each person's search text. It is fast enough for a few
   thousand people; a search index can be added if it is ever needed.
 - **Views are stored and checked but not yet worked out.** Filters, sorting and the duplicate finder
@@ -487,8 +490,9 @@ releases are made with release-please, and each release offers ready-made downlo
 system. Homebrew is not needed. The owner placed this step before the explainer, so the install
 guide is written once installing works.
 
-- The GitHub repo. A release needs one, so the licence and the public-or-private question (see the
-  open questions) are settled first.
+- The GitHub repo. It exists since 2026-12-21: private, at `agentic-incubator/rolly`. The licence
+  (see the open questions) is settled first. A private repo's downloads reach only people let into
+  the repo, so this step must also say who is meant to download rolly, and how.
 - release-please, which reads the commit messages and works out the version number, the changelog
   and the tag.
 - Ready-made downloads for Mac, Linux and Windows, each for Intel and ARM chips, with a checksum
@@ -530,8 +534,9 @@ computer.
 Not decided yet. Each will be put to the owner when its step needs it.
 
 - **Licence.** willy and sully are MIT.
-- **Public or private repo,** and when to create it on GitHub under `pacphi`. Step 9 needs both this and
-  the licence.
+- **Public or private repo.** Settled for now by the owner on 2026-12-21: a private repo under the
+  `agentic-incubator` organization, with the owner's own GitHub account as the author. Whether it
+  becomes public later is not decided. Step 9 needs the licence, and an answer to who downloads.
 - **Themes.** Sorting people into groups by what is known about them. Parked by the owner on
   2026-12-19. The second trial in ADR-005 says what it would take: vectors made for grouping, a way
   to choose how many groups, names for them, and a try on real notes.

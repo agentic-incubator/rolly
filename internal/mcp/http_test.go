@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/core"
 )
 
 // served puts the door behind a test server on this computer's own address.

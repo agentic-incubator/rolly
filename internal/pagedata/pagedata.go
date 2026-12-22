@@ -21,7 +21,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // File names inside an export folder.

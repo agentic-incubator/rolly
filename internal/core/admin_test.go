@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 func TestOwnerSetsASourcesLabelAndASetting(t *testing.T) {

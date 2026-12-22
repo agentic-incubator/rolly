@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 func listNames(t *testing.T, s *Service, q ListQuery) []string {

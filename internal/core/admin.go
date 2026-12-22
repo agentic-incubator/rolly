@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 // OptionChange is a change to how one choice of a list looks and what it means. A nil Short leaves

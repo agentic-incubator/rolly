@@ -15,10 +15,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagedata"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagedata"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // The made-up sources. The first two are marked as core sources, as an owner would mark theirs.

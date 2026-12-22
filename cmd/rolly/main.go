@@ -20,9 +20,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/datadir"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/datadir"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // stdin is where `rolly mcp` reads an agent's requests from. Tests swap it.

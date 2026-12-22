@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // This file is the list: which people a set of filters selects, in which order, and how each row

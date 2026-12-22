@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // Access tokens are how an agent proves who it is (ADR-003). The owner makes one per agent in the

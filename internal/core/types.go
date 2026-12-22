@@ -1,6 +1,6 @@
 package core
 
-import "github.com/pacphi/rolly/internal/meta"
+import "github.com/agentic-incubator/rolly/internal/meta"
 
 // Membership says a person belongs to a source: which one, which cohort or detail, where they were
 // seen there, how many posts, and when they were last seen.

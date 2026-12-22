@@ -40,7 +40,9 @@ before changing anything.
 - **Fall back silently.** If the data folder or a model server is missing, say so and stop.
   Never open a fresh empty database, and never swap keyword results in for meaning-based ones.
 - **Send anything.** rolly drafts text for the owner to copy. It does not email, message or post.
-- **Push, open a pull request or create a GitHub repo** without the owner's word. Commits are local.
+- **Push, open a pull request or merge** without the owner's word. The repo is private, at
+  `agentic-incubator/rolly`. Work goes on a branch, and nothing reaches `main` unless the owner
+  says so.
 
 ## Working
 
@@ -84,7 +86,9 @@ before changing anything.
   checks this. The sign-in code is a secret: never print it into a log, a doc or a chat.
 - `go vet ./... && go test ./...` and `golangci-lint run` before every commit, once there is code.
 - Commits are Conventional Commits (`feat:`, `fix:`, `docs:` ...) with a short bullet body written
-  from the diff. No AI trailer. Stage explicit paths; never `git add -A`.
+  from the diff. No AI trailer. Stage explicit paths; never `git add -A`. Commit as the owner's
+  GitHub account with its GitHub-provided no-reply address (`git config user.email` in this
+  clone), never a personal address.
 - Plain language in everything a user reads. The audience includes people who have never opened a
   terminal.
 - Work one build step at a time and stop for the owner's yes between steps.

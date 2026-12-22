@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/pacphi/rolly/internal/backup"
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/backup"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 // The admin screens: lists, fields, views, settings, the set-up file, access tokens and the list of

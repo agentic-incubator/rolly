@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/remote"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/remote"
 )
 
 // The owner's side of the remote door (ADR-007): the switch, the public address, the sign-ins

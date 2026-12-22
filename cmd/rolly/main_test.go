@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/datadir"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/datadir"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // Everyone in these tests is made up, and nothing here touches the real home folder: the settings

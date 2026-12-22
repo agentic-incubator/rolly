@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/mcp"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/mcp"
 )
 
 // tokenEnv is where `rolly mcp` finds its token. The MCP specification says a server started as a
