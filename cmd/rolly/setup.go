@@ -7,13 +7,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 
-	"github.com/pacphi/rolly/internal/backup"
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/datadir"
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/backup"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/datadir"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
+
+// modesMeanSomething is false on Windows, where a file's mode bits do not say who may open it (Go
+// reports the same bits for every file there). doctor says so instead of guessing either way.
+const modesMeanSomething = runtime.GOOS != "windows"
 
 // gitProblem turns how git sees the data folder into what to say about it. ok is false when the
 // folder could end up in a repository's history.
@@ -150,9 +155,12 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 		switch {
 		case err != nil:
 			say(false, "The folder %s is missing. This puts it back without touching your data: rolly init --data-dir %s", dir, found.Dir)
-		case info.Mode().Perm()&0o077 != 0:
+		case modesMeanSomething && info.Mode().Perm()&0o077 != 0:
 			say(false, "Other people on this computer can open %s (mode %o). Fix it with: chmod 700 %s", dir, info.Mode().Perm(), dir)
 		}
+	}
+	if !modesMeanSomething {
+		a.out("  --    On Windows rolly cannot check who else may open the data folder. Windows decides that from the folder it sits in, so keep it inside your own user folder.\n")
 	}
 	line, ok, err := gitProblem(found.Dir)
 	if err != nil {
@@ -181,7 +189,7 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 		return done()
 	}
 	say(v == store.SchemaVersion() && mode == "wal", "Database: version %d (this rolly uses %d), %s mode", v, store.SchemaVersion(), mode)
-	if info, err := os.Stat(found.DB()); err == nil && info.Mode().Perm()&0o077 != 0 {
+	if info, err := os.Stat(found.DB()); modesMeanSomething && err == nil && info.Mode().Perm()&0o077 != 0 {
 		say(false, "Other people on this computer can read the database (mode %o). Fix it with: chmod 600 %s", info.Mode().Perm(), found.DB())
 	}
 

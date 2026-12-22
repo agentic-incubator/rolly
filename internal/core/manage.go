@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
-	"github.com/pacphi/rolly/internal/vector"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/vector"
 )
 
 // This file is what the admin screens do: add and change lists, choices, fields and views. Only the

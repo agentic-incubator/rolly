@@ -7,7 +7,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/pacphi/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/core"
 )
 
 // cmdEmbed makes or refreshes the index that meaning-based search reads, or says where it stands.

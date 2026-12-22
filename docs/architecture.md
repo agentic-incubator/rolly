@@ -64,7 +64,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/vector` | Turns text into vectors and compares them, behind one small interface. Its built-in engine asks a model server on this computer and refuses any other address. (The pattern reports and the search itself are part of the rulebook: `insights.go` and `meaning.go` in `internal/core`.) |
 | `internal/remote` | The opt-in remote door: the sign-in addresses a hosted chat app needs, and `/mcp` for an app the owner approved. It keeps no rules of its own: what a connection may do is decided in `internal/core` (`remote.go`) |
 
-Built so far (build step 8, waiting for the owner's review): every part above, and the commands `init`,
+Built so far (build step 8, approved by the owner on 2026-12-21): every part above, and the commands `init`,
 `doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `embed`, `similar`, `meta`
 and `demo`. The rest are planned.
 

@@ -11,9 +11,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
-	"github.com/pacphi/rolly/internal/vector"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/vector"
 )
 
 // Meaning-based search (ADR-005): finding people by what is known about them, not by the exact

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 // Every app, address and person in these tests is made up, except the two return addresses, which

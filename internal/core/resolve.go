@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // This file works out the picture of a person from the layers, in the same order the rolodex page

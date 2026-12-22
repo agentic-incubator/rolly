@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/mcp"
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/mcp"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 // These tests came out of the security review of the remote door (ADR-007). Each one is something

@@ -33,7 +33,7 @@ jobs:
         run: go mod tidy -diff
       - name: Type check every platform rolly is built for
         run: |
-          for target in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64; do
+          for target in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do
             echo "::group::$target"
             GOOS=${target%/*} GOARCH=${target#*/} go vet ./...
             echo "::endgroup::"
@@ -43,6 +43,8 @@ jobs:
           version: v2.16.0 # renovate: datasource=github-releases depName=golangci/golangci-lint
       - name: golangci-lint for macOS code paths
         run: GOOS=darwin golangci-lint run ./...
+      - name: golangci-lint for Windows code paths
+        run: GOOS=windows golangci-lint run ./...
       - name: shellcheck
         run: shellcheck .githooks/pre-commit
       - name: actionlint
@@ -58,24 +60,43 @@ jobs:
         include:
           - name: Linux x64
             os: ubuntu-latest
+            race: "-race"
           - name: macOS arm64
             os: macos-latest
+            race: "-race"
+          # The race detector needs a C compiler on Windows, and Linux and macOS already run it. Here
+          # the point is how Windows treats files, paths and line endings.
+          - name: Windows x64
+            os: windows-latest
+            race: ""
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ env.GO_VERSION }}
+      # The notices test reads the licence of every library rolly carries on any of its six systems,
+      # and it reads them without the network. A machine only fetches the libraries its own system
+      # needs, so fetch the rest first.
+      - name: Fetch every library, for the notices test
+        run: go mod download
       # The tests include internal/repocheck, which fails if git tracks anything that looks like
       # personal data.
-      - name: Test with the race detector
-        run: go test -race ./...
+      - name: Test (with the race detector, except on Windows)
+        env:
+          RACE: ${{ matrix.race }}
+        run: |
+          if [ -n "$RACE" ]; then go test -race ./...; else go test ./...; fi
       - name: Build without cgo and run it
         env:
           CGO_ENABLED: "0"
         run: |
-          go build -trimpath -o "$RUNNER_TEMP/rolly" ./cmd/rolly
-          "$RUNNER_TEMP/rolly" version
+          exe=""; [ "$RUNNER_OS" = "Windows" ] && exe=".exe"
+          go build -trimpath -o "$RUNNER_TEMP/rolly$exe" ./cmd/rolly
+          "$RUNNER_TEMP/rolly$exe" version
 
   build:
     name: Build every platform
@@ -89,7 +110,7 @@ jobs:
         env:
           CGO_ENABLED: "0"
         run: |
-          for target in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64; do
+          for target in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do
             echo "::group::$target"
             GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -o /dev/null ./cmd/rolly
             echo "::endgroup::"

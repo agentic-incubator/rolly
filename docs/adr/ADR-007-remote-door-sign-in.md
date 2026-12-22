@@ -6,8 +6,9 @@ button). Everything else is the builder's proposal, and is the owner's to change
 in-process and reviewed on 2026-12-20; the review changed parts of sections 3, 5, 6 and 8, and each
 change is marked. Tried once on 2026-12-20, by the owner's choice: **Claude on the web, a practice
 rolodex of made-up people, and a tunnel the owner ran** (see "The trial with Claude on the web").
-It is **not tried with ChatGPT, the phone app or real data**, and step 8 is not approved by the
-owner yet.
+It is **not tried with ChatGPT, the phone app or real data**. The owner approved build step 8 on
+2026-12-21, with those untried parts kept as written limits. That approval is of the step; the
+builder's proposals in this record stay the owner's to change.
 
 ## Context
 
@@ -347,8 +348,10 @@ renewals.
    a copy of itself from when it was drawn. It now reads what is typed at the moment Save is
    pressed. Checked by hand on the old and the new build with real typing and clicking. There is
    still no automated test for this form.
-2. **Two things the owner asked for while trying it.** Room under the two corner buttons on the
-   rolodex screen, and Agents moved to the last place in the set-up sections.
+2. **Three things the owner asked for while trying it.** Room under the two corner buttons on the
+   rolodex screen, Agents moved to the last place in the set-up sections, and the door's tick box
+   redrawn as an on-off switch with the word On or Off beside it, so its state shows at a glance.
+   It is still saved with the Save button, together with the address.
 
 **What the trial showed about this computer, not about the door.** By mistake the first look-up was
 typed into a coding agent on this computer, not into the chat app. It did not use the door. It read
@@ -358,8 +361,22 @@ Claude's. The door's rules guard the door. A program on this computer that can o
 is not held by them, and the journal cannot tell it from the owner. The program was never
 committed.
 
+**The tunnel did not last the night.** The next afternoon Claude's look-up failed. It never reached
+rolly: the tunnel's maker no longer knew the tunnel, and the tunnel program on this computer kept
+trying and being turned away. The computer had slept in between. rolly was still running, and its
+record still had the connection as working. Two lessons for real use. A free quick tunnel is for
+trying things, not for leaving on. And because a new tunnel means a new address, and a new address
+ends every connection (section 7), real use needs a tunnel whose address stays the same.
+
+**How it was put away.** The owner ended the connection in set-up; rolly deleted its tokens and
+wrote the ending in the journal. The owner removed the connector in Claude, switched the door off
+and stopped rolly, and the tunnel program was stopped. Nothing was left listening.
+
 **Still not tried, or not shown**
 
+- "End" cutting off a real app. The tunnel was gone before it could be tried, so the app was never
+  seen being refused by rolly. rolly's own tests cover it: an ended connection's tokens are refused
+  and deleted.
 - ChatGPT, Claude's phone app, and the owner's real rolodex.
 - Whether Claude sends the "which server" value. rolly writes its own address on every connection
   either way, so its record cannot tell.

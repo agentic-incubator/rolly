@@ -12,11 +12,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/datadir"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/datadir"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // Everyone in these tests is made up, and nothing here touches the real home folder: the settings
@@ -180,7 +181,7 @@ func TestFromAnEmptyFolderToABackup(t *testing.T) {
 	if len(zips) != 1 {
 		t.Fatalf("want one backup file, got %v", zips)
 	}
-	if info, _ := os.Stat(zips[0]); info.Mode().Perm() != 0o600 {
+	if info, _ := os.Stat(zips[0]); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Errorf("a backup should be private, got mode %o", info.Mode().Perm())
 	}
 	zr, err := zip.OpenReader(zips[0])
@@ -362,6 +363,16 @@ func TestInitRefusesAFolderGitWouldCommit(t *testing.T) {
 func TestDoctorSpeaksUp(t *testing.T) {
 	w := newWorld(t)
 	w.ok("init")
+	if runtime.GOOS == "windows" {
+		// A mode cannot open a folder to other people on Windows, so there is nothing to speak up
+		// about. doctor must say that it did not check, and must not offer a chmod.
+		out := w.ok("doctor")
+		wantAll(t, out, "On Windows rolly cannot check who else may open the data folder", "All good.")
+		if strings.Contains(out, "chmod") {
+			t.Errorf("doctor offered a chmod on Windows:\n%s", out)
+		}
+		return
+	}
 	data := filepath.Join(w.cwd, ".rolly")
 	if err := os.Chmod(data, 0o755); err != nil { //nolint:gosec // the test makes the folder too open on purpose
 		t.Fatal(err)
@@ -375,13 +386,14 @@ func TestDoctorSpeaksUp(t *testing.T) {
 
 func TestCommandLine(t *testing.T) {
 	w := newWorld(t)
-	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find", "show", "insights")
+	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find", "show", "insights", "licenses")
 	wantAll(t, w.ok("help", "import"), "rolly import page <folder>", "rolly import linkedin")
 	wantAll(t, w.ok("find", "--help"), "rolly find")
 	wantAll(t, w.ok("--version"), "rolly dev (database version 5)")
+	wantAll(t, w.ok("licenses"), "under the MIT licence", "MIT License", "Copyright (c) 2026 The rolly authors", "Third-party notices for rolly", "modernc.org/sqlite v", "SIL OPEN FONT LICENSE", "UNICODE LICENSE V3")
 	for _, args := range [][]string{{}, {"fly"}, {"--nope"}, {"init", "extra"}, {"import"}, {"import", "fax", "x"}, {"import", "page"}, {"import", "page", "x", "--marks", "sometimes"},
 		{"find", "--limit", "0"}, {"find", "--limit", "9999"}, {"find", "--wat"}, {"find", "--offset", "-1"}, {"show"}, {"show", "a", "b"}, {"meta"}, {"meta", "paint"}, {"meta", "source"}, {"meta", "source", "x"},
-		{"meta", "source", "x", "--core", "maybe"}, {"meta", "set", "owner_name"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}} {
+		{"meta", "source", "x", "--core", "maybe"}, {"meta", "set", "owner_name"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}, {"licenses", "extra"}} {
 		if _, errOut, code := w.rolly(args...); code != exitUsage || errOut == "" {
 			t.Errorf("rolly %v: want a usage error, got exit %d %q", args, code, errOut)
 		}

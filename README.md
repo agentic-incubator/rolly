@@ -46,6 +46,7 @@ go build -o rolly ./cmd/rolly
 | `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
 | `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
 | `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
+| `rolly licenses` | Prints rolly's licence and the licences of everything built into it. |
 | `rolly import page <folder>` | Brings in a copy of the rolodex page's data: contacts, your marks, LinkedIn connections and photos. |
 | `rolly import linkedin <Connections.csv>` | Brings in a LinkedIn connections file. |
 | `rolly import photos <photos-thumbs.json>` | Brings in a photos file. |
@@ -272,6 +273,8 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
   with a practice rolodex first (`rolly demo <new folder>`).
 - **You run a tunnel.** A tunnel is a program that gives this computer a public web address. rolly
   never starts one and never makes itself public. The tunnel's company can see what passes through it.
+  A free "quick" tunnel gets a new address every time it starts, and a new address ends every
+  connection. For more than a try-out, use a tunnel whose address stays the same.
 - **What an app looks up leaves your computer.** When a chat app looks someone up, that person's
   details go to the app's company as part of the chat.
 - **Only Claude and ChatGPT, and only what you approve.** rolly signs an app in only if it sends
@@ -291,7 +294,7 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
 1. **Get a public address from your tunnel.** It must start with `https://` and have nothing after
    the name, such as `https://rolly.example.com`.
 2. **Switch the door on.** In rolly, click the lock, open **Agents**, and go to **Remote door**. Type
-   the address, tick "Switch the remote door on", and save.
+   the address, switch **Remote door** to On, and save.
 3. **Stop rolly and start it again.** `rolly serve` now says the remote door is open and names an
    address on this computer, such as `http://127.0.0.1:7656`.
 4. **Point your tunnel at that address, and at nothing else.** Never point a tunnel at the address in
@@ -340,6 +343,12 @@ repo's history. A test fails, and a commit check can refuse, if a data file is e
 backup file holds the same details, so keep it as private as the folder itself. One limit is worth knowing: when a cloud AI looks someone up, that person's details go
 to that AI's company as part of the chat. Only a model running on your own computer keeps a lookup
 fully private.
+
+## Licence
+
+rolly is free software under the [MIT licence](LICENSE). The libraries, typefaces and sorting table
+built into it keep their own licences, gathered in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+`rolly licenses` prints both, so every copy of the program carries them.
 
 ## Thanks
 

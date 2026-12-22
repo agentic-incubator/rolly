@@ -600,6 +600,9 @@
     // block was drawn goes stale as soon as they change a second thing, and Save would send that.
     const typed = () => doorDraft || {on: d.on, address: d.address};
     const draft = typed();
+    // The switch only changes the door when Save is pressed. Until then it says so, because a
+    // switch that reads Off while the door is still on is the dangerous way to be wrong.
+    const switchWord = on => (on ? 'On' : 'Off') + (on !== d.on ? ', not saved yet' : '');
     const waiting = d.waiting || [], made = d.connections || [];
     const edit = change => { doorDraft = Object.assign({}, typed(), change); };
     let status;
@@ -649,7 +652,9 @@
         h('div', {class: 'line wrapline'},
           h('label', {class: 'pk grow'}, h('span', null, 'Public address, from your tunnel'),
             h('input', {type: 'text', id: 'doorAddress', 'data-f': 'door:address', value: draft.address, maxlength: 300, placeholder: 'https://rolly.example.com', autocomplete: 'off', spellcheck: 'false', on: {input: e => edit({address: e.target.value})}})),
-          h('label', {class: 'ck'}, h('input', Object.assign({type: 'checkbox', id: 'doorOn', 'data-f': 'door:on', on: {change: e => edit({on: e.target.checked})}}, draft.on ? {checked: true} : {})), 'Switch the remote door on'),
+          h('label', {class: 'ck switch'}, h('span', null, 'Remote door'),
+            h('input', Object.assign({type: 'checkbox', role: 'switch', id: 'doorOn', 'data-f': 'door:on', on: {change: e => { edit({on: e.target.checked}); e.target.nextSibling.textContent = switchWord(e.target.checked); }}}, draft.on ? {checked: true} : {})),
+            h('b', {class: 'state', 'aria-live': 'polite'}, switchWord(draft.on))),
           h('button', {type: 'submit', class: 'primary'}, 'Save')),
         h('p', {class: 'note'}, 'Switching it off, or changing the address, ends every remote connection at once. rolly never starts a tunnel and never makes itself public: that is yours to do, and to stop.')),
       made.length ? h('div', {class: 'tablewrap'}, h('table', null,

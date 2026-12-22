@@ -1,4 +1,4 @@
-module github.com/pacphi/rolly
+module github.com/agentic-incubator/rolly
 
 go 1.26.0
 

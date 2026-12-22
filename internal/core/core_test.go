@@ -4,9 +4,10 @@ import (
 	"context"
 	"errors"
 	"os"
+	"runtime"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 func TestEditAndRestoreOriginal(t *testing.T) {
@@ -479,8 +480,10 @@ func TestPhotosOfTheOwnersOwn(t *testing.T) {
 		t.Fatalf("photo: %+v", ref)
 	}
 	info, err := os.Stat(s.PhotoPath(*ref))
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Errorf("the photo file should be there and private: %v %v", info, err)
+	if err != nil {
+		t.Errorf("the photo file should be there: %v", err)
+	} else if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Errorf("the photo file should be private, got mode %o", info.Mode().Perm())
 	}
 	removed, err := s.RemovePhoto(ctx, Owner, "c1")
 	if err != nil || mustGet(t, s, ctx, "c1").Photo != nil {

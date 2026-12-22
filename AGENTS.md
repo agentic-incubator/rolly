@@ -4,10 +4,13 @@ rolly is a private rolodex that runs on a person's own computer. It keeps their 
 relationship history in one local folder, shows them in a browser, and lets AI agents look people up
 and log what happened over MCP. It holds other people's personal details, so these rules come first.
 
-**Where things stand:** build step 7 of 10 (pattern reports, meaning-based search and the RuVector
-trial) was approved by the owner on 2026-12-19. Step 8 (the opt-in remote door, ADR-007) is built and
-reviewed, and waits for the owner's review. The owner tried it once on 2026-12-20 with Claude on the
-web, a practice rolodex and a tunnel they ran; it has not been tried with ChatGPT or with real data.
+**Where things stand:** build step 8 of 10 (the opt-in remote door, ADR-007) was approved by the
+owner on 2026-12-21. The owner tried it once on 2026-12-20 with Claude on the web, a practice
+rolodex and a tunnel they ran; it has not been tried with ChatGPT or with real data. Step 9
+(packaging and releases) was started on 2026-12-21: the licence is MIT and the notices are built.
+The release set-up comes next, and no release has been made. The first release needs the owner's
+yes. Step 7 (pattern reports,
+meaning-based search and the RuVector trial) was approved on 2026-12-19.
 After two RuVector trials (ADR-005) the owner decided on
 2026-12-19 to leave RuVector out: rolly has one engine for meaning-based search, the built-in one.
 Grouping people into themes is parked as a later idea. Step 6 (the local door for agents) was
@@ -39,12 +42,17 @@ before changing anything.
 - **Fall back silently.** If the data folder or a model server is missing, say so and stop.
   Never open a fresh empty database, and never swap keyword results in for meaning-based ones.
 - **Send anything.** rolly drafts text for the owner to copy. It does not email, message or post.
-- **Push, open a pull request or create a GitHub repo** without the owner's word. Commits are local.
+- **Push, open a pull request or merge** without the owner's word. The repo is public since
+  2026-12-21, at `agentic-incubator/rolly`, so everything pushed can be read by anyone. Work goes on
+  a branch, and nothing reaches `main` unless the owner says so.
+- **Release** without the owner's word. Publishing a release is the owner's to do.
 
 ## Working
 
 - Go, standard library first. Two dependencies: `modernc.org/sqlite` and `BurntSushi/toml`. Ask before
   adding another.
+- After a library, a typeface or the sorting table changes, run `go run ./internal/notices/gen`. It
+  rewrites `THIRD_PARTY_NOTICES.txt`, which is built into the program; a test fails until you do.
 - The web screens are plain HTML, CSS and JavaScript built into the program. No build step, and
   nothing loaded from the internet at run time.
 - Every read and change goes through `internal/core`. The web app and the MCP server never write to
@@ -83,7 +91,9 @@ before changing anything.
   checks this. The sign-in code is a secret: never print it into a log, a doc or a chat.
 - `go vet ./... && go test ./...` and `golangci-lint run` before every commit, once there is code.
 - Commits are Conventional Commits (`feat:`, `fix:`, `docs:` ...) with a short bullet body written
-  from the diff. No AI trailer. Stage explicit paths; never `git add -A`.
+  from the diff. No AI trailer. Stage explicit paths; never `git add -A`. Commit as the owner's
+  GitHub account with its GitHub-provided no-reply address (`git config user.email` in this
+  clone), never a personal address.
 - Plain language in everything a user reads. The audience includes people who have never opened a
   terminal.
 - Work one build step at a time and stop for the owner's yes between steps.
@@ -94,6 +104,8 @@ before changing anything.
 | Path | What |
 |---|---|
 | `cmd/rolly/` | The commands. `main.go` starts one; each command has a file of its own |
+| `LICENSE`, `THIRD_PARTY_NOTICES.txt`, `licenses.go` | rolly's own licence (MIT), the licences of what it carries, and the small package that builds both into the program |
+| `internal/notices/` | Gathers the licences of the libraries, typefaces and sorting table. `gen/` writes `THIRD_PARTY_NOTICES.txt`; `extra/` holds a licence text no library folder has |
 | `internal/datadir/` | Finds the data folder, the settings file, and what git thinks of the folder |
 | `internal/store/` | The SQLite database and its numbered upgrades (`migrations/`) |
 | `internal/meta/` | Lists, fields, views and settings, and the starter set. `rules.go` says what the owner may change in each list, the kinds of field, and how a view's conditions are written |

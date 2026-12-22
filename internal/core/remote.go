@@ -13,8 +13,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // The remote door lets a hosted chat app reach the rolodex through a tunnel the owner runs

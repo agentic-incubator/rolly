@@ -5,7 +5,10 @@ An approval covers the step it was given for, not the one after.
 
 Standing rules for every step:
 
-- Local commits only. No pushes, no GitHub repo, no pull requests, until the owner says so.
+- Commits were local only until 2026-12-21. That day the owner had the repo made at
+  `agentic-incubator/rolly`, private at first, and the approved work pushed as `main`. Later the
+  same day the owner made the repo public. Since the first push, work goes on a branch and a pull
+  request, and nothing is merged into `main` without the owner's word.
 - Real contact data never enters git. Tests use made-up people.
 - Nothing binds beyond this computer while building or testing.
 - `go vet`, the tests and the linter pass before each commit.
@@ -19,8 +22,8 @@ Standing rules for every step:
 | 5 | Admin screens | Done (approved 2026-12-19) |
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
-| 8 | Remote door | Built, reviewed, and tried once with Claude on the web on practice data. Waiting for the owner's yes |
-| 9 | Packaging and releases | Waiting |
+| 8 | Remote door | Done (approved 2026-12-21). Tried once with Claude on the web on practice data; not tried with ChatGPT or real data |
+| 9 | Packaging and releases | Started 2026-12-21. The licence and the notices are built; the release set-up comes next; no release has been made |
 | 10 | Explainer and docs | Waiting |
 
 ## Step 1: Repo and write-up
@@ -49,7 +52,8 @@ unmerge, and re-import without losing edits.
 **How it went:** built as planned, on made-up data only. Left for later steps, on purpose:
 
 - **CI has never run.** `.github/workflows/ci.yml` is written, but there is no GitHub repo to run it
-  in yet. The same checks pass on this computer.
+  in yet. The same checks pass on this computer. (It first ran on 2026-12-21, when the repo was
+  made, and passed.)
 - **Keyword search is a plain scan** of each person's search text. It is fast enough for a few
   thousand people; a search index can be added if it is ever needed.
 - **Views are stored and checked but not yet worked out.** Filters, sorting and the duplicate finder
@@ -63,7 +67,9 @@ unmerge, and re-import without losing edits.
 - **Removed photos stay on disk** so a removal can be undone. Clearing out photo files nothing points
   at was pencilled in for step 5 and did not come with it. It deletes files, so it waits for the
   owner to ask for it.
-- **macOS and Linux only so far.** Windows has not been built or tested.
+- **No person has run rolly on Windows.** Since 2026-12-21 it is built for Windows and its tests
+  pass on a Windows machine in the checks, but nobody has opened the screens there. On Windows
+  `rolly doctor` cannot check who else may open the data folder, and says so.
 - **The pre-commit check is not switched on.** `.githooks/pre-commit` refuses a commit that would add
   data files. Turning it on changes this clone's git settings (`git config core.hooksPath .githooks`),
   so it is left for the owner to run. The same rules run as a test either way.
@@ -392,8 +398,8 @@ whether to try it with a tunnel they run.
 **Asks first:** yes, before anything listens beyond this computer.
 
 **How it went (2026-12-20).** Built, tested and reviewed, then tried once by the owner with Claude
-on the web and a practice rolodex. Not yet approved by the owner, and not tried with ChatGPT or
-with real data.
+on the web and a practice rolodex. Approved by the owner on 2026-12-21, with the untried parts
+kept as written limits: ChatGPT, Claude's phone app, real data, and "End" against a live app.
 
 - **The decision record came first** ([ADR-007](../adr/ADR-007-remote-door-sign-in.md)). The owner
   made three choices: a sign-in is approved in rolly on this computer; the owner picks what each
@@ -444,8 +450,10 @@ with real data.
   then undid, and renewed its one-hour token twice by itself over six hours. The trial found one
   fault: Save on the remote door's form sent an old copy of the form, so switching the door on the
   first time answered "the remote door is off". That is fixed and was checked by hand; the form has
-  no automated test. The owner also asked for two changes to the screens while trying it: room
-  under the corner buttons, and Agents last in the set-up sections. The full account is in ADR-007.
+  no automated test. The owner also asked for three changes to the screens while trying it: room
+  under the corner buttons, Agents last in the set-up sections, and an on-off switch in place of
+  the door's tick box. The tunnel did not last the night, so "End" was not seen refusing a real
+  app. The full account is in ADR-007.
 - **A lesson from the trial that is not about the door.** A coding agent on this computer, asked
   the look-up by mistake, read the practice folder from disk and wrote to its database as the
   owner. The door's rules do not hold a program that can open the data folder.
@@ -485,8 +493,8 @@ releases are made with release-please, and each release offers ready-made downlo
 system. Homebrew is not needed. The owner placed this step before the explainer, so the install
 guide is written once installing works.
 
-- The GitHub repo. A release needs one, so the licence and the public-or-private question (see the
-  open questions) are settled first.
+- The GitHub repo. It exists since 2026-12-21 at `agentic-incubator/rolly`, and the owner made it
+  public that day, so anyone can fetch a release's downloads without signing in.
 - release-please, which reads the commit messages and works out the version number, the changelog
   and the tag.
 - Ready-made downloads for Mac, Linux and Windows, each for Intel and ARM chips, with a checksum
@@ -494,7 +502,7 @@ guide is written once installing works.
   and GoReleaser), and rolly copies their set-up.
 - A one-line installer that picks the right download, checks it against the checksum and puts it in
   place, and a check that installs rolly the way a person would on all three systems.
-- Windows, run and tested for the first time. Today it only builds.
+- Windows, run and tested for the first time.
 - The install guide.
 
 To settle with the owner inside this step:
@@ -515,6 +523,32 @@ no Go, and the install check proves it on all three.
 **Asks first:** yes. Creating the repo, the first push and the first release all reach beyond this
 computer.
 
+**How it is going** (started 2026-12-21, on the owner's word):
+
+- **Who downloads.** Anyone. The owner chose on 2026-12-21 to go public at the first release,
+  and then made the repo public themselves later that day, before any release.
+- **The licence is MIT**, chosen by the owner on 2026-12-21, the same as willy and sully. The
+  copyright line reads "The rolly authors", as willy's reads "The willy authors"; that wording is
+  the builder's and is the owner's to change. Every library built into rolly allows it: four are
+  MIT, seven are BSD 3-Clause, and the SQLite engine is public domain.
+- **Notices.** The owner chose on 2026-12-21 that the licences of what rolly carries are built
+  into the program and also packed into each download. `rolly licenses` prints rolly's own licence
+  and then [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt): the eleven Go libraries, Go
+  itself, the three typefaces and the Unicode licence for the sorting table. The file is made by
+  `go run ./internal/notices/gen` from licence files already on the computer, and a test fails when
+  it is out of date. It is about 128 KB. Lists of authors and contributors are left out; the
+  licence texts themselves name their copyright holders, as they must.
+- **Windows.** Since 2026-12-21 the checks build rolly for Windows and run its tests on a Windows
+  machine, and they pass. Getting there fixed one fault: `rolly doctor` read a file's mode bits
+  to say who else may open the data folder, and Windows does not use those bits, so there it now
+  says it cannot check and tells the user to keep the folder inside their own user folder. The
+  race detector is left to the Linux and Mac machines. No person has run rolly on Windows yet.
+- **Still to build:** the release set-up (release-please and GoReleaser, copied from sully and
+  willy), the one-line installer, the check that installs rolly the way a person would on all
+  three systems, and the install guide. No release has been made.
+- **Still to settle with the owner:** where the data goes for someone who installed a download,
+  and the "unknown developer" warnings.
+
 ## Step 10: Explainer and docs
 
 - The explainer page in willy's style.
@@ -527,9 +561,10 @@ computer.
 
 Not decided yet. Each will be put to the owner when its step needs it.
 
-- **Licence.** willy and sully are MIT.
-- **Public or private repo,** and when to create it on GitHub under `pacphi`. Step 9 needs both this and
-  the licence.
+- **Licence.** Settled by the owner on 2026-12-21: MIT, like willy and sully.
+- **Public or private repo.** Settled by the owner on 2026-12-21: a repo under the
+  `agentic-incubator` organization, with the owner's own GitHub account as the author. It was made
+  private, and the owner made it public later the same day.
 - **Themes.** Sorting people into groups by what is known about them. Parked by the owner on
   2026-12-19. The second trial in ADR-005 says what it would take: vectors made for grouping, a way
   to choose how many groups, names for them, and a try on real notes.

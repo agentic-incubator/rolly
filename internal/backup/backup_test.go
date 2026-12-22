@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 func TestCreate(t *testing.T) {

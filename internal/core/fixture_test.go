@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagedata"
-	"github.com/pacphi/rolly/internal/pagerules"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagedata"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // Everyone in these tests is made up.

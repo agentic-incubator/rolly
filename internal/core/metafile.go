@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/meta"
 )
 
 // The set-up file holds the lists, fields, views and settings: the shape of a rolodex, with no people

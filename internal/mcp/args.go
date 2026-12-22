@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/core"
 )
 
 // Limits on what an agent may hand in. They keep junk and runaway text out of the rolodex.

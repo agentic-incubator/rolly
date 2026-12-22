@@ -20,9 +20,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/datadir"
-	"github.com/pacphi/rolly/internal/store"
+	rolly "github.com/agentic-incubator/rolly"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/datadir"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // stdin is where `rolly mcp` reads an agent's requests from. Tests swap it.
@@ -104,6 +105,7 @@ func init() {
 		{"meta", "Show the lists, fields and views, and set a source's label or a setting",
 			"meta show [--json]\n  rolly meta source <name or key> [--short <label>] [--core yes|no] [--position <place>]\n  rolly meta set <setting> <value>", cmdMeta},
 		{"demo", "Make a practice rolodex of made-up people to try rolly with", "demo <new folder>", cmdDemo},
+		{"licenses", "Show rolly's licence and the licences of what it carries", "licenses", cmdLicenses},
 		{"version", "Say which rolly this is", "version", cmdVersion},
 	}
 }
@@ -256,6 +258,16 @@ func cmdVersion(_ context.Context, a *app, args []string) error {
 		return err
 	}
 	a.out("rolly %s (database version %d)\n", version, store.SchemaVersion())
+	return nil
+}
+
+// cmdLicenses prints rolly's own licence, then the licences of the libraries, typefaces and sorting
+// table built into it. The text is part of the program, so every copy can show it.
+func cmdLicenses(_ context.Context, a *app, args []string) error {
+	if err := a.noWords("licenses", args); err != nil {
+		return err
+	}
+	a.out("rolly is free software under the MIT licence. Its licence comes first, then the licences of what it carries.\n\n%s\n%s", rolly.License, rolly.ThirdPartyNotices)
 	return nil
 }
 

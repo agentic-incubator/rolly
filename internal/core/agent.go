@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // What an agent is shown, and the changes it may make in one go (ADR-003).

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/demo"
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/demo"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 func filled(t *testing.T) (*core.Service, context.Context) {
