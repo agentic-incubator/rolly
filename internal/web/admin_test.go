@@ -26,7 +26,7 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 		t.Fatal("no token was made")
 	}
 	bearer := map[string]string{"Authorization": "Bearer " + made.Secret}
-	for _, path := range []string{"/api/admin", "/api/admin/setup", "/api/admin/models"} {
+	for _, path := range []string{"/api/admin", "/api/admin/setup", "/api/admin/models", "/api/admin/hunter"} {
 		if res := s.send(s.out, "GET", path, "", nil); res.StatusCode != http.StatusUnauthorized {
 			t.Errorf("GET %s without a session: %d, want 401", path, res.StatusCode)
 		}
@@ -34,7 +34,7 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 			t.Errorf("GET %s with a token: %d, want 401", path, res.StatusCode)
 		}
 	}
-	posts := []string{"/api/admin/lists", "/api/admin/lists/closeness", "/api/admin/lists/closeness/choices", "/api/admin/lists/closeness/choices/warm",
+	posts := []string{"/api/admin/hunter/test", "/api/admin/lists", "/api/admin/lists/closeness", "/api/admin/lists/closeness/choices", "/api/admin/lists/closeness/choices/warm",
 		"/api/admin/fields", "/api/admin/fields/note", "/api/admin/views", "/api/admin/views/everyone", "/api/admin/settings", "/api/admin/setup",
 		"/api/admin/tokens", "/api/admin/tokens/tok_1/revoke"}
 	for _, path := range posts {
@@ -71,14 +71,14 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 		t.Errorf("the first section is %v, want rolodex", first)
 	}
 	// The same sprocket, turning, is the way back.
-	if !regexp.MustCompile(`<a class="iconbtn corner" id="unlocked" href="/" aria-label="Set-up is open\. Back to the rolodex"`).Match(page) {
+	if !regexp.MustCompile(`<a class="iconbtn corner second" id="unlocked" href="/" aria-label="Set-up is open\. Back to the rolodex"`).Match(page) {
 		t.Error("the set-up page has no named link back to the rolodex")
 	}
-	// The way in is the sprocket in the rolodex's corner. A picture alone says nothing to a screen
+	// The way in is the sprocket at the end of the rolodex's filter bar. A picture alone says nothing to a screen
 	// reader, so the link carries its name.
 	res = s.send(s.out, "GET", "/", "", nil)
 	home, _ := io.ReadAll(res.Body)
-	if !regexp.MustCompile(`<a class="iconbtn corner" id="setup" href="/admin" aria-label="Set-up"`).Match(home) {
+	if !regexp.MustCompile(`<a class="iconbtn" id="setup" href="/admin" aria-label="Set-up"`).Match(home) {
 		t.Error("the rolodex page has no named link to the set-up screens")
 	}
 }

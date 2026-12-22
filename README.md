@@ -119,6 +119,7 @@ something explains it.
 | **Fields** | Add your own: a birthday, a tier, a "met at". Pick the kind (text, date, number, yes or no, a choice from a list, links and more) and whether it is your own mark or a fact about the person. A new field shows on every card, can be used in a view, and gets a column in the Excel file. |
 | **Lists** | Rename, reorder, add and switch off the choices in each list, and say what a choice means (for example, which closeness levels count as warm). Make lists of your own for your fields. |
 | **Views** | Save a filter under a name, built from up to eight conditions. It joins the rolodex's filter menu. |
+| **Hunter** | Set up Hunter.io for filling gaps: your key, your limits and how patient rolly is. Off unless you turn it on. |
 | **Export and import** | Export your settings, lists, fields and views to one file (no people in it), or import one by dropping it on the page. Importing only adds and updates, and a backup is saved first. |
 | **Agents** | Make an access token for each AI agent and revoke it later. The secret is shown once. See every change an agent made, and undo any of them. |
 
@@ -339,11 +340,25 @@ one connecting an app.
 
 ## A word on privacy
 
-rolly holds other people's details. They stay in a folder on your computer and never enter this
+rolly holds other people's details. They are kept in a folder on your computer and never enter this
 repo's history. A test fails, and a commit check can refuse, if a data file is ever added to git. A
-backup file holds the same details, so keep it as private as the folder itself. One limit is worth knowing: when a cloud AI looks someone up, that person's details go
-to that AI's company as part of the chat. Only a model running on your own computer keeps a lookup
-fully private.
+backup file holds the same details, so keep it as private as the folder itself.
+
+Details leave your computer only through something you set up:
+
+- **A cloud AI.** When it looks someone up, that person's details go to that AI's company as part of
+  the chat. Only a model running on your own computer keeps a lookup fully private.
+- **Filling gaps with Hunter.io.** This is off unless you choose it. With no
+  Hunter key, rolly sends Hunter nothing. If you add your key and start a run, rolly sends what Hunter
+  needs to find each person you picked: an email or LinkedIn profile name, or a name with a company.
+  It never sends your notes or history, and you see who will be looked up before anything goes.
+  You can also ask Hunter for other people at a company ("Find colleagues" on a person's card). That
+  sends the company's web address and your choices, and only the people you tick are added.
+  Hunter then handles those details under its own rules. In short, as read on 2026-12-22: it logs
+  requests and keeps the logs for 3 months, says it does not sell personal data for money, and uses
+  outside companies to run its service. It does not say whether its own models learn from what you
+  send. Hunter may also save found people to the leads list in your Hunter account; you can switch
+  that off there. [What Hunter does with your data](docs/hunter-data.md) has the details and links.
 
 ## Licence
 

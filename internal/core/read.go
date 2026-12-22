@@ -116,7 +116,7 @@ func (s *Service) Rebuild(ctx context.Context) error {
 // in the contact list, and how many are known from LinkedIn only.
 func (s *Service) LinkedInStatus(ctx context.Context) (total, matched, alone int, err error) {
 	err = s.db.Reader().QueryRowContext(ctx, `SELECT count(*), coalesce(sum(NOT EXISTS (
-			SELECT 1 FROM record o WHERE o.contact_id = r.contact_id AND o.layer = 'source' AND o.source_kind <> 'linkedin')), 0)
+			SELECT 1 FROM record o WHERE o.contact_id = r.contact_id AND o.layer = 'source' AND o.source_kind NOT IN ('linkedin', 'hunter'))), 0)
 		FROM record r WHERE r.layer = 'source' AND r.source_kind = 'linkedin'`).Scan(&total, &alone)
 	return total, total - alone, alone, err
 }

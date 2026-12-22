@@ -121,6 +121,7 @@ var filterTests = map[string][]string{
 	"closeness_flag":  {"flag"},
 	"marked":          nil,
 	"edited":          nil,
+	"enriched":        nil,
 	"duplicates":      nil,
 	"hidden":          nil,
 	"field":           {"field", "op"},
@@ -277,6 +278,7 @@ func RulesFor(vocab string) ListRules {
 			{Name: FlagBlocksInvite, Label: "No invite", Hint: "People with this status are not offered the newsletter invite."},
 			{Name: FlagInvited, Label: "Means invited", Hint: "\"I sent it\" sets this status.", One: true},
 			{Name: FlagOptedIn, Label: "Means subscribed", Hint: "People with this status show in \"opted in\"."},
+			{Name: FlagNoLookup, Label: "Never look up", Hint: "People with this status are never sent to a lookup service."},
 		}}
 	case VocabChannel:
 		return ListRules{Add: true, Reorder: true, Switch: true}

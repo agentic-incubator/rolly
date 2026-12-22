@@ -14,6 +14,7 @@ import (
 	"github.com/agentic-incubator/rolly/internal/core"
 	"github.com/agentic-incubator/rolly/internal/datadir"
 	"github.com/agentic-incubator/rolly/internal/demo"
+	"github.com/agentic-incubator/rolly/internal/hunter"
 	"github.com/agentic-incubator/rolly/internal/intake"
 	"github.com/agentic-incubator/rolly/internal/mcp"
 	"github.com/agentic-incubator/rolly/internal/meta"
@@ -91,6 +92,7 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 		Core: o.core, DB: o.db, Now: a.now, Log: a.stderr, Version: version,
 		Folders: intake.Folders{Photos: o.found.Photos(), Backups: o.found.Backups(), Imports: o.found.Imports()},
 		Remote:  door, RemoteLocal: remoteLocal,
+		HunterKeys: hunter.Keys{Dir: o.found.Dir, Env: a.env.Getenv(hunter.KeyVariable)},
 	})
 	if err != nil {
 		return err

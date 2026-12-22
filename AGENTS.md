@@ -113,6 +113,8 @@ before changing anything.
 | `internal/meta/` | Lists, fields, views and settings, and the starter set. `rules.go` says what the owner may change in each list, the kinds of field, and how a view's conditions are written |
 | `internal/core/` | The rulebook: layers, changes, the journal, undo, merge, search, imports. `manage.go` changes the set-up, `tokens.go` holds access tokens, `metafile.go` reads and writes the set-up file, `insights.go` counts the pattern reports, `meaning.go` builds the index and finds people by meaning |
 | `internal/vector/` | Turns text into vectors and compares them (adapted from sully). `local.go` is the built-in engine: it talks to a model server on this computer and refuses any other address. Tests use a pretend server, never a real one |
+| `internal/hunter/` | Talks to Hunter.io, only when the owner asks, and keeps its key in a file of its own (ADR-008). Tests use a pretend Hunter, never the real one |
+| `internal/enrich/` | Who can be looked up with Hunter, what it may cost, and the run itself. It changes the rolodex only through `internal/core` |
 | `internal/pagerules/` | The rolodex page's text rules, carried over exactly and checked against `testdata/page_golden.json` |
 | `internal/pagedata/` | Reads a folder holding a copy of the page's data |
 | `internal/backup/` | Saves the database and photos into one file |

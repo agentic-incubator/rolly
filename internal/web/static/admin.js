@@ -72,6 +72,9 @@
   let agentTab = 'local';  // which part of the Agents screen is showing
   let models = null;       // the model server's answer, asked for when Meaning search is shown
   let typeModel = false;   // the owner chose to type a model's name instead of picking one
+  let hunterNow = null;    // whether there is a Hunter key, and what Hunter last said about it
+  let wizard = null;       // the Hunter set-up steps, while they are showing
+  let advancedOpen = false;
 
   function showGate() {
     boot = null; secret = null; fill($('pane')); closeHelp();
@@ -90,7 +93,7 @@
 
   async function load() {
     boot = await json('GET', '/api/admin');
-    older = []; olderMore = null; doorDraft = null; models = null;
+    older = []; olderMore = null; doorDraft = null; models = null; hunterNow = null;
     $('gate').hidden = true; $('app').hidden = false;
     draw();
   }
@@ -360,7 +363,7 @@
   // ---- views ----
 
   // What a condition can test: any field, or one of rolly's ready-made tests.
-  const TESTS = [['known', 'Is known to me'], ['has_interaction', 'Has interaction notes'], ['invite_ready', 'Is ready for the newsletter invite'], ['marked', 'Is marked by me'], ['edited', 'Is edited or added by me']];
+  const TESTS = [['known', 'Is known to me'], ['has_interaction', 'Has interaction notes'], ['invite_ready', 'Is ready for the newsletter invite'], ['marked', 'Is marked by me'], ['edited', 'Is edited or added by me'], ['enriched', 'Has facts from Hunter']];
   function whats() {
     const out = [];
     for (const f of fields()) if (boot.ops[f.type] && boot.ops[f.type].length) out.push(['f:' + f.key, f.label + (f.active ? '' : ' (switched off)')]);
@@ -582,7 +585,7 @@
       const s = info(key), words = SETUP.settings[key] || {effect: s.hint}, id = 'set-' + key;
       const box = key === 'meaning_model' ? null : s.long || key === 'description'
         ? h('textarea', {id, rows: s.long ? 10 : 3, value: valueOf(key), on: {input: e => typed(key, e.target.value)}})
-        : h('input', {type: 'text', id, value: valueOf(key), inputmode: ['list_page_size', 'cold_after_days'].includes(key) ? 'numeric' : null, on: {input: e => typed(key, e.target.value)}});
+        : h('input', {type: 'text', id, value: valueOf(key), inputmode: ['list_page_size', 'cold_after_days'].includes(key) || info(key).default ? 'numeric' : null, on: {input: e => typed(key, e.target.value)}});
       const chips = s.long && h('div', {class: 'chips'}, SETUP.placeholders.map(([p, label]) => h('button', {type: 'button', title: '{' + p + '}', on: {click: () => {
         box.setRangeText('{' + p + '}', box.selectionStart, box.selectionEnd, 'end');
         typed(key, box.value); box.focus();
@@ -591,7 +594,13 @@
         helpButton(s.label, [['What it does', s.hint], ['Where you will notice it', words.where], ['Good to know', words.tip]], key)),
         box || modelControl(id, typed), h('p', {class: 'effect'}, words.effect), chips);
     };
-    const cards = keysOn(screen).map(g => h('div', {class: 'card2'}, g.map(row)));
+    const cards = keysOn(screen).map((g, i) => spec.advanced !== i ? h('div', {class: 'card2'}, g.map(row))
+      : h('details', {class: 'card2 advanced', open: advancedOpen, on: {toggle: e => { advancedOpen = e.target.open; }}},
+        h('summary', {data: {f: 'adv'}}, 'Advanced: retries and waiting'), g.map(row),
+        block(h('div', null, h('button', {type: 'button', data: {f: 'adv:reset'}, on: {click: () => {
+          for (const k of g) { if (info(k).default === (boot.meta.settings[k] || '')) delete drafts[k]; else drafts[k] = info(k).default; }
+          draw();
+        }}}, 'Reset to defaults')))));
     const form = h('form', {class: 'settings', on: {submit: async e => {
       e.preventDefault();
       const out = {};
@@ -605,6 +614,130 @@
       bar);
     refresh();
     return [head(spec.title, spec.lead), form];
+  }
+
+  // ---- Hunter ----
+
+  const hunterOn = () => boot.meta.settings.hunter_on === '1';
+  const link = (href, words) => h('a', {href, target: '_blank', rel: 'noreferrer'}, words);
+
+  async function askHunterState() {
+    const asked = hunterNow = {asking: true};
+    let answer;
+    try { answer = await json('GET', '/api/admin/hunter'); }
+    catch (err) { if (err instanceof SignedOut) return; answer = {problem: err.message}; }
+    if (hunterNow !== asked) return;
+    hunterNow = answer;
+    if (tab === 'hunter') draw();
+  }
+
+  // Ask Hunter about a key: the one typed, or the one rolly holds. Only a button does this.
+  async function testKey(holder, key) {
+    holder.answer = {asking: true};
+    draw();
+    try { holder.answer = await json('POST', '/api/admin/hunter/test', {key}); }
+    catch (err) { if (err instanceof SignedOut) return; holder.answer = {problem: err.message}; }
+    draw();
+  }
+
+  function answerLine(answer) {
+    const a = answer && answer.account;
+    return h('div', {role: 'status'},
+      !answer ? null : answer.asking ? h('p', {class: 'effect'}, 'Asking Hunter\u2026')
+        : a ? h('p', {class: 'aside'}, h('b', null, 'The key works. '), (a.plan || 'Your') + ' plan, ' + num(a.remaining) + ' of ' + num(a.available) + ' credits left' + (a.reset_date ? ', more on ' + a.reset_date : '') + '.')
+          : h('p', {class: 'aside bad'}, answer.problem));
+  }
+
+  const keyBox = (holder, label) => h('label', {class: 'lab', for: 'hunterKey'}, label,
+    h('input', {type: 'password', id: 'hunterKey', autocomplete: 'off', spellcheck: 'false', value: holder.key || '',
+      on: {input: e => { holder.key = e.target.value.trim(); holder.answer = null; }}}));
+
+  const keyFromEnv = () => h('p', {class: 'aside'}, 'rolly is using the key in the ', h('code', null, 'ROLLY_HUNTER_API_KEY'), ' setting of the terminal it was started from.');
+
+  const HOW = 'To use it, press Fill gaps on the rolodex, or on a person\u2019s card. It shows you who before anything is sent. In your Hunter account, you can switch off saving found people to your leads.';
+
+  async function finishWizard() {
+    const w = wizard;
+    const values = {hunter_max_credits: w.max, hunter_miss_days: w.days};
+    if (await act(async () => {
+      await api('POST', '/api/admin/settings', {values});
+      await api('PUT', '/api/admin/hunter', {key: w.key || ''});
+    }, 'Hunter is set up.')) { wizard = {step: 4}; draw(); }
+  }
+
+  function wizardView() {
+    const w = wizard, names = ['What happens', 'Your key', 'Your limits'];
+    const goTo = step => { w.step = step; draw(); const t = $('wizTitle'); if (t) t.focus(); };
+    const title = words => h('h3', {id: 'wizTitle', tabindex: '-1'}, words);
+    const back = step => h('button', {type: 'button', data: {f: 'wiz:back'}, on: {click: () => goTo(step)}}, 'Back');
+    const next = (step, ok) => h('button', {type: 'button', class: 'primary', data: {f: 'wiz:next'}, disabled: !ok, on: {click: () => goTo(step)}}, 'Next');
+    const steps = w.step < 4 && h('ol', {class: 'steps'}, names.map((n, i) => h('li', {'aria-current': w.step === i + 1 ? 'step' : null}, (i + 1) + '. ' + n)));
+    let body;
+    if (w.step === 1) {
+      body = [title('What happens'),
+        h('p', null, 'Hunter.io is a paid service, with a free allowance, that looks up facts about a person, such as their role or email.'),
+        h('p', null, h('b', null, 'rolly sends'), ' an email or LinkedIn profile name, or a name with a company. ', h('b', null, 'It never sends'), ' your notes or history. Hidden people, staff and "Do not contact" are never looked up. "Find colleagues" sends a company\u2019s web address and your choices.'),
+        h('p', null, h('b', null, 'What Hunter does with it: '), 'it logs requests and keeps the logs for 3 months, says it does not sell personal data for money, and uses outside companies to run its service. It does not say whether its own models learn from what you send.'),
+        h('p', null, link('https://hunter.io/privacy-policy', 'Hunter\u2019s privacy policy'), ' \u00b7 ', link('https://github.com/agentic-incubator/rolly/blob/main/docs/hunter-data.md', 'rolly\u2019s summary, with sources')),
+        h('div', {class: 'line'}, next(2, true))];
+    } else if (w.step === 2) {
+      const env = hunterNow.key === 'env';
+      const works = w.answer && w.answer.account;
+      body = [title('Your key'),
+        h('p', null, 'A key is a long password that lets rolly use your Hunter account. ', link('https://hunter.io/api-keys', 'Get your key from Hunter'), ' (a free account will do).'),
+        env ? keyFromEnv() : keyBox(w, hunterNow.key === 'file' ? 'Paste a new key, or leave empty to keep the one you have' : 'Paste your key'),
+        h('div', null, h('button', {type: 'button', data: {f: 'wiz:test'}, on: {click: () => testKey(w, env ? '' : w.key || '')}}, 'Test the key')),
+        answerLine(w.answer),
+        h('p', {class: 'effect'}, 'The test costs nothing and sends nothing about anyone. The key is kept in a file of its own in your data folder. It is not encrypted, and backups leave it out.'),
+        h('div', {class: 'line'}, back(1), next(3, works))];
+    } else if (w.step === 3) {
+      const box = (id, key, field) => h('label', {class: 'lab', for: id}, info(key).label,
+        h('input', {type: 'text', inputmode: 'numeric', id, value: w[field], on: {input: e => { w[field] = e.target.value.trim(); }}}),
+        h('span', {class: 'effect'}, info(key).hint));
+      body = [title('Your limits'), box('wizMax', 'hunter_max_credits', 'max'), box('wizDays', 'hunter_miss_days', 'days'),
+        h('div', {class: 'line'}, back(2), h('button', {type: 'button', class: 'primary', data: {f: 'wiz:on'}, on: {click: finishWizard}}, 'Turn on'))];
+    } else {
+      body = [title('Hunter is on'), h('p', null, HOW),
+        h('div', {class: 'line'}, h('button', {type: 'button', class: 'primary', data: {f: 'wiz:done'}, on: {click: () => { wizard = null; draw(); }}}, 'Done'))];
+    }
+    return h('div', {class: 'card2 narrow'}, block(steps, ...body));
+  }
+
+  function hunterPane() {
+    const spec = SETUP.screens.hunter;
+    if (!hunterNow) askHunterState();
+    if (hunterNow.asking) return [head(spec.title, spec.lead), h('p', {class: 'effect'}, 'Looking\u2026')];
+    if (hunterNow.problem) return [head(spec.title, spec.lead), h('p', {class: 'aside bad'}, hunterNow.problem)];
+    const startWizard = () => { wizard = {step: 1, max: valueOf('hunter_max_credits'), days: valueOf('hunter_miss_days')}; };
+    if (!wizard && !hunterOn() && hunterNow.key === 'none') startWizard();
+    if (wizard) return [head(spec.title, spec.lead), wizardView()];
+    const env = hunterNow.key === 'env';
+    const credits = hunterNow.credits || (hunterNow.credits = {});
+    const replace = hunterNow.replace;
+    const flip = on => on
+      ? (hunterNow.key === 'none' ? (startWizard(), draw()) : act(() => api('PUT', '/api/admin/hunter', {}), 'Hunter is on.'))
+      : act(post('/api/admin/settings', {values: {hunter_on: '0'}}), 'Hunter is off.');
+    const status = h('div', {class: 'card2 narrow'},
+      block(h('label', {class: 'ck switch'}, h('span', null, 'Fill gaps with Hunter'),
+        h('input', {type: 'checkbox', role: 'switch', checked: hunterOn(), data: {f: 'hunter:on'}, on: {change: e => flip(e.target.checked)}}),
+        h('b', {class: 'state'}, hunterOn() ? 'On' : 'Off')),
+        h('p', {class: 'effect'}, HOW)),
+      block(h('h3', null, 'Your key'),
+        env ? keyFromEnv() : h('p', null, hunterNow.key === 'file' ? 'rolly has a key. It is never shown again.' : 'There is no key.'),
+        !env && replace && [keyBox(replace, 'New key'),
+          h('div', {class: 'line'},
+            h('button', {type: 'button', class: 'primary', data: {f: 'hunter:keysave'}, on: {click: () => act(() => api('PUT', '/api/admin/hunter', {key: replace.key || ''}), 'Key replaced. Hunter is on.')}}, 'Save the key'),
+            h('button', {type: 'button', on: {click: () => { hunterNow.replace = null; draw(); }}}, 'Cancel'))],
+        h('div', {class: 'line wrapline'},
+          hunterNow.key !== 'none' && h('button', {type: 'button', data: {f: 'hunter:credits'}, on: {click: () => testKey(credits, '')}}, 'Check credits'),
+          !env && !replace && h('button', {type: 'button', data: {f: 'hunter:replace'}, on: {click: () => { hunterNow.replace = {}; draw(); $('hunterKey').focus(); }}}, 'Replace the key'),
+          hunterNow.key === 'file' && h('button', {type: 'button', class: 'danger', data: {f: 'hunter:remove'}, on: {click: () => {
+            if (confirm('Remove your Hunter key? Hunter will be switched off.')) act(del('/api/admin/hunter'), 'Key removed. Hunter is off.');
+          }}}, 'Remove the key')),
+        answerLine(credits.answer),
+        h('p', null, link('https://github.com/agentic-incubator/rolly/blob/main/docs/hunter-data.md', 'What Hunter does with what you send'))));
+    const form = settingsPane('hunter').slice(1);
+    return [head(spec.title, spec.lead), status, form];
   }
 
   window.addEventListener('beforeunload', e => { if (Object.keys(drafts).length || dirtyViews()) { e.preventDefault(); e.returnValue = ''; } });
@@ -872,7 +1005,7 @@
 
   // ---- drawing ----
 
-  const PANES = {rolodex: () => settingsPane('rolodex'), invite: () => settingsPane('invite'), search: () => settingsPane('search'),
+  const PANES = {rolodex: () => settingsPane('rolodex'), invite: () => settingsPane('invite'), search: () => settingsPane('search'), hunter: hunterPane,
     fields: fieldsPane, lists: listsPane, views: viewsPane, agents: agentsPane, file: filePane};
 
   // What each line of the side menu says about itself: a count, on or off, or unsaved.
@@ -881,6 +1014,7 @@
     if (SETUP.screens[key] && changedOn(key).length) return 'Not saved';
     if (key === 'views' && dirtyViews()) return 'Not saved';
     if (key === 'search') return boot.meta.settings.meaning_model ? 'On' : 'Off';
+    if (key === 'hunter') return hunterOn() ? 'On' : 'Off';
     if (key === 'fields') return num(boot.meta.fields.length);
     if (key === 'lists') return num(lists().length);
     if (key === 'views') return num(boot.meta.views.length);
@@ -913,6 +1047,7 @@
   function go(next) {
     tab = tabFor(next);
     if (tab !== 'agents') secret = null;      // a secret is not kept behind another screen
+    if (tab !== 'hunter') { wizard = null; if (hunterNow && hunterNow.replace) hunterNow.replace = null; }
     if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
     flash('');
     closeHelp();

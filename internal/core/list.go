@@ -247,6 +247,8 @@ func (sn *snapshot) filterTest(view string, f meta.Filter) (func(*person) bool, 
 		return func(p *person) bool { return sn.m.HasFlag(meta.VocabCloseness, p.c.Str(meta.FieldCloseness), f.Flag) }, nil
 	case "marked":
 		return func(p *person) bool { return p.c.Marked }, nil
+	case "enriched":
+		return func(p *person) bool { return p.c.Hunter != nil }, nil
 	case "edited":
 		return func(p *person) bool { return p.c.Edited || p.c.AddedByOwner }, nil
 	case "duplicates":
@@ -572,6 +574,9 @@ func (sn *snapshot) row(p *person) Row {
 	}
 	for _, ch := range c.List(meta.FieldChannels) {
 		r.Tags = append(r.Tags, Tag{Kind: "channel", Label: m.Label(meta.VocabChannel, ch)})
+	}
+	if c.Hunter != nil {
+		r.Tags = append(r.Tags, Tag{Kind: "hunter", Label: "Hunter"})
 	}
 	r.Detail = sn.detail(c)
 	r.Initials, r.Hue = Badge(c.ID, c.Name())

@@ -13,6 +13,7 @@ changes an earlier one gets a new record that says so.
 | [005](ADR-005-ruvector-optional-engine.md) | SQLite is the source of truth; vectors are optional; RuVector was tried and left out | Accepted. Two trials ran, and the owner left RuVector out (2026-12-19) |
 | [006](ADR-006-layers-metadata-journal.md) | Layers of facts, managed metadata, and one change journal | Accepted |
 | [007](ADR-007-remote-door-sign-in.md) | The remote door: its own port, and a sign-in approved on this computer | Accepted in part: the owner made four choices (2026-12-20). Built and reviewed, tried once with Claude on the web on practice data. Build step 8 approved by the owner (2026-12-21) |
+| [008](ADR-008-hunter-gap-filling.md) | Filling gaps with Hunter.io, only when the owner asks | Accepted in part: the owner made the choices (2026-12-22). Not built yet |
 
 Decided by the owner on 2026-12-21, without a record of their own: the licence is MIT, and the
 repo under `agentic-incubator` is public. Both are noted in the

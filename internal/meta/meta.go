@@ -33,6 +33,7 @@ const (
 	FlagUnrated      = "unrated"        // closeness: means "no rating yet"
 	FlagWarm         = "counts_as_warm" // closeness: warm or closer
 	FlagBlocksInvite = "blocks_invite"  // status: do not offer the newsletter invite
+	FlagNoLookup     = "no_lookup"      // status: never send this person to a lookup service
 	FlagInvited      = "invited"        // status: the invite was sent
 	FlagOptedIn      = "opted_in"       // status: subscribed
 	FlagKnown        = "known"          // evidence level: an interaction was found

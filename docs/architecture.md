@@ -63,6 +63,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/auth` | The sign-in code and the browser session. (Access tokens and their scopes live in `internal/core`, so the rulebook decides what a token may do.) |
 | `internal/vector` | Turns text into vectors and compares them, behind one small interface. Its built-in engine asks a model server on this computer and refuses any other address. (The pattern reports and the search itself are part of the rulebook: `insights.go` and `meaning.go` in `internal/core`.) |
 | `internal/remote` | The opt-in remote door: the sign-in addresses a hosted chat app needs, and `/mcp` for an app the owner approved. It keeps no rules of its own: what a connection may do is decided in `internal/core` (`remote.go`) |
+| `internal/hunter` | Talks to Hunter.io to fill gaps, only when the owner asks (ADR-008). One fixed address, the key in a header and in a file of its own, no redirects, patient retries |
 
 Built so far (build step 8, approved by the owner on 2026-12-21): every part above, and the commands `init`,
 `doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `embed`, `similar`, `meta`
@@ -169,6 +170,10 @@ The order matters, and it is the page's order:
 5. Anyone merged into this person is folded in: emails, links, sources and evidence are combined, and
    empty fields are filled. The fold is worked out each time and never stored, which is why an
    unmerge gives both people back exactly as they were.
+
+What Hunter said, if you asked it ([ADR-008](adr/ADR-008-hunter-gap-filling.md)), is one more source
+layer. It is laid last, fills only boxes that are still empty, and is never a person's first record.
+A box you emptied stays empty. Removing the layer takes back everything it filled.
 
 ### Taking a change back
 
@@ -594,3 +599,11 @@ flowchart LR
 - **willy** (MIT): the explainer page style.
 - **The rolodex page** it replaces: the screens, the layout, and the feature list in the
   [parity checklist](specs/parity-checklist.md).
+
+## Filling gaps (ADR-008)
+
+`internal/enrich` decides who can be looked up and what it may cost, and does the run. It reads and
+changes the rolodex only through `internal/core`, and talks to Hunter only through `internal/hunter`.
+A preview sends nothing. A run saves a copy of the rolodex first, keeps each person's place as it
+goes, and stops at the credit limit. The set-up screen, the steps in `static/fill.js` and
+`rolly enrich` are its only callers: no agent can start a lookup.

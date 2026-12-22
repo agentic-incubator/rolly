@@ -16,6 +16,7 @@ bad=$(git diff --cached --name-only --diff-filter=ACMR -z | tr '\0' '\n' | grep 
   -e '(^|/)\.rolly(/|$)' \
   -e '\.(db|db-wal|db-shm|sqlite|xlsx)$' \
   -e '(^|/)rolly-(backup|setup|before-upgrade)-' \
+  -e '(^|/)hunter\.key$' \
   -e '(^|/)(connections\.csv|photos-thumbs\.json)$' || true)
 
 if [ -n "$bad" ]; then

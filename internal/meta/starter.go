@@ -25,6 +25,7 @@ const (
 	FieldLIConnected  = "linkedin_connected_on"
 	FieldLIHeadline   = "linkedin_headline"
 	FieldLIAbout      = "linkedin_about"
+	FieldPhones       = "phones"
 	FieldCloseness    = "closeness"
 	FieldStatus       = "status"
 	FieldChannels     = "channels"
@@ -98,7 +99,7 @@ func Starter() *Meta {
 		Option{Key: "invited", Label: "Invited to newsletter", Meaning: flags(FlagBlocksInvite, FlagInvited)},
 		Option{Key: "opted_in", Label: "Opted in", Meaning: flags(FlagBlocksInvite, FlagOptedIn)},
 		Option{Key: "declined", Label: "Declined", Meaning: flags(FlagBlocksInvite)},
-		Option{Key: "do_not_contact", Label: "Do not contact", Meaning: flags(FlagBlocksInvite)},
+		Option{Key: "do_not_contact", Label: "Do not contact", Meaning: flags(FlagBlocksInvite, FlagNoLookup)},
 	))
 	add(VocabChannel, "Where you've talked", opts(
 		Option{Key: "whatsapp", Label: "WhatsApp"},
@@ -167,6 +168,7 @@ func Starter() *Meta {
 	field(FieldStatus, "Outreach status", TypeChoice, LayerMine, VocabStatus, MergeKeep, AccessWrite, false)
 	field(FieldChannels, "Where you've talked", TypeMultiChoice, LayerMine, VocabChannel, MergeKeep, AccessWrite, false)
 	field(FieldNote, "Other notes", TypeLongText, LayerMine, "", MergeKeep, AccessWrite, false)
+	field(FieldPhones, "Phone numbers", TypeList, LayerRecord, "", MergeUnion, AccessNone, false)
 
 	view := func(key, label, filter string) {
 		m.Views = append(m.Views, View{Key: key, Label: label, Filter: json.RawMessage(filter), Rank: len(m.Views) + 1, System: true, Active: true})
@@ -183,6 +185,7 @@ func Starter() *Meta {
 	view("warm", "Warm or closer (my rating)", `{"test":"closeness_flag","flag":"counts_as_warm"}`)
 	view("marked", "Marked by me", `{"test":"marked"}`)
 	view("edited", "Edited by me", `{"test":"edited"}`)
+	view("enriched", "Enriched by Hunter", `{"test":"enriched"}`)
 	view("duplicates", "Possible duplicates", `{"test":"duplicates"}`)
 	view("hidden", "Hidden by me", `{"test":"hidden"}`)
 
@@ -199,5 +202,9 @@ func Starter() *Meta {
 	m.Settings[SettingMeaningModel] = ""
 	m.Settings[SettingRemoteOn] = "0"
 	m.Settings[SettingRemoteAddress] = ""
+	m.Settings[SettingHunterOn] = "0"
+	for _, n := range HunterNumbers {
+		m.Settings[n.Key] = strconv.Itoa(n.Default)
+	}
 	return m
 }
