@@ -288,7 +288,7 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
 1. **Get a public address from your tunnel.** It must start with `https://` and have nothing after
    the name, such as `https://rolly.example.com`.
 2. **Switch the door on.** In rolly, click the lock, open **Agents**, and go to **Remote door**. Type
-   the address, tick "Switch the remote door on", and save.
+   the address, switch **Remote door** to On, and save.
 3. **Stop rolly and start it again.** `rolly serve` now says the remote door is open and names an
    address on this computer, such as `http://127.0.0.1:7656`.
 4. **Point your tunnel at that address, and at nothing else.** Never point a tunnel at the address in
