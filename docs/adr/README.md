@@ -14,6 +14,7 @@ changes an earlier one gets a new record that says so.
 | [006](ADR-006-layers-metadata-journal.md) | Layers of facts, managed metadata, and one change journal | Accepted |
 | [007](ADR-007-remote-door-sign-in.md) | The remote door: its own port, and a sign-in approved on this computer | Accepted in part: the owner made four choices (2026-12-20). Built and reviewed, tried once with Claude on the web on practice data. Build step 8 approved by the owner (2026-12-21) |
 
-Still open, and not yet decided by the owner: the licence and whether the repo will be public. They
-are listed in the [build plan](../plans/build-plan.md#open-questions). Releases are planned as
+Still open, and not yet decided by the owner: the licence. The repo was made private under
+`agentic-incubator` on 2026-12-21; whether it becomes public later is not decided. Both are listed
+in the [build plan](../plans/build-plan.md#open-questions). Releases are planned as
 [step 9](../plans/build-plan.md#step-9-packaging-and-releases).
