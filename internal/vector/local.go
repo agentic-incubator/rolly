@@ -102,10 +102,10 @@ func (c *Local) httpClient() *http.Client {
 func (c *Local) endpoint() (string, error) {
 	base, model := strings.TrimSpace(c.BaseURL), strings.TrimSpace(c.Model)
 	if model == "" {
-		return "", fmt.Errorf("%w: no model is named. Name one in set-up, under Settings", ErrNotSetUp)
+		return "", fmt.Errorf("%w: no model is named. Name one in set-up, under Meaning search", ErrNotSetUp)
 	}
 	if base == "" {
-		return "", fmt.Errorf("%w: the model's address is empty. Set it in set-up, under Settings", ErrNotSetUp)
+		return "", fmt.Errorf("%w: the model's address is empty. Set it in set-up, under Meaning search", ErrNotSetUp)
 	}
 	u, err := url.Parse(base)
 	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {

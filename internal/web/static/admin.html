@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/static/fonts.css">
 <link rel="stylesheet" href="/static/app.css">
 <link rel="stylesheet" href="/static/admin.css">
+<script src="/static/admin-help.js" defer></script>
 <script src="/static/admin.js" defer></script>
 </head>
 <body>
@@ -25,33 +26,48 @@
   <header>
     <div>
       <h1>Set-up</h1>
-      <p class="sub">Shape the rolodex to fit how you keep track of people: your own fields, the choices in each list, saved views, and who else may look things up. Changes take effect at once.</p>
+      <p class="sub">Pick what you want to change. An <b>i</b> button beside something explains it.</p>
     </div>
     <a class="iconbtn corner" id="unlocked" href="/" aria-label="Set-up is open. Back to the rolodex" title="Set-up is open. Click to go back to the rolodex.">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>
-        <path d="M8 10.5V7.5a4 4 0 0 1 7.5-1.9"/>
-        <circle cx="12" cy="14.6" r="1.3"/>
-        <path d="M12 15.9v2"/>
+      <svg class="turning" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M10.4 4.9L11.3 2.0L12.7 2.0L13.6 4.9L15.3 5.5L17.9 3.9L18.9 4.8L17.8 7.6L18.7 9.2L21.7 9.6L21.9 11.0L19.3 12.4L19.0 14.2L21.0 16.4L20.3 17.6L17.4 17.0L16.0 18.1L16.1 21.1L14.8 21.6L12.9 19.2L11.1 19.2L9.2 21.6L7.9 21.1L8.0 18.1L6.6 17.0L3.7 17.6L3.0 16.4L5.0 14.2L4.7 12.4L2.1 11.0L2.3 9.6L5.3 9.2L6.2 7.6L5.1 4.8L6.1 3.9L8.7 5.5Z"/>
+        <circle cx="12" cy="12" r="2"/>
+        <circle cx="12.0" cy="7.4" r="1.2"/><circle cx="16.0" cy="14.3" r="1.2"/><circle cx="8.0" cy="14.3" r="1.2"/>
       </svg>
     </a>
   </header>
 
-  <nav class="tabs" id="tabs" aria-label="Set-up sections">
-    <button type="button" class="chip" data-tab="settings" aria-pressed="false">Settings</button>
-    <button type="button" class="chip" data-tab="fields" aria-pressed="false">Fields</button>
-    <button type="button" class="chip" data-tab="lists" aria-pressed="false">Lists</button>
-    <button type="button" class="chip" data-tab="views" aria-pressed="false">Views</button>
-    <button type="button" class="chip" data-tab="file" aria-pressed="false">Export / import settings</button>
-    <button type="button" class="chip" data-tab="agents" aria-pressed="false">Agents</button>
-  </nav>
-
-  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
-
-  <main id="pane" class="pane"></main>
+  <div class="shell">
+    <nav class="rail" id="tabs" aria-label="Set-up sections">
+      <div class="group"><p>Your rolodex</p>
+        <button type="button" data-tab="rolodex"><span>Name and list</span><span class="badge"></span></button>
+        <button type="button" data-tab="invite"><span>Newsletter invite</span><span class="badge"></span></button>
+        <button type="button" data-tab="search"><span>Meaning search</span><span class="badge"></span></button>
+      </div>
+      <div class="group"><p>What you keep</p>
+        <button type="button" data-tab="fields"><span>Fields</span><span class="badge"></span></button>
+        <button type="button" data-tab="lists"><span>Lists</span><span class="badge"></span></button>
+        <button type="button" data-tab="views"><span>Views</span><span class="badge"></span></button>
+      </div>
+      <div class="group"><p>Who else can look</p>
+        <button type="button" data-tab="agents"><span>Agents</span><span class="badge"></span></button>
+      </div>
+      <div class="group"><p>Safekeeping</p>
+        <button type="button" data-tab="file"><span>Export and import</span><span class="badge"></span></button>
+      </div>
+    </nav>
+    <div class="content">
+      <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+      <main id="pane" class="pane"></main>
+    </div>
+  </div>
 
   <footer class="note foot"><span>rolly is running on this computer only. Only you can change the set-up: agents cannot.</span></footer>
 </div>
+<aside class="drawer" id="drawer" aria-labelledby="helpTitle">
+  <div class="drawertop"><h2 id="helpTitle"></h2><button type="button" id="helpClose">Close</button></div>
+  <div id="helpBody"></div>
+</aside>
 <noscript><p class="wrap">rolly's screens need JavaScript. It is switched off in this browser.</p></noscript>
 </body>
 </html>

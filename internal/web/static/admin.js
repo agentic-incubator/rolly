@@ -1,4 +1,5 @@
 // rolly's set-up screens: settings, fields, lists, views, agents, and exporting or importing them.
+// The side menu is in admin.html; the icons and help are in admin-help.js.
 //
 // Like the rolodex page, this never builds HTML out of text: every piece of the screen is made with
 // h() below, which puts text in as text. The rules (what may be deleted, which flags a list has,
@@ -50,11 +51,16 @@
 
   // ---- state ----
 
-  const TABS = ['settings', 'fields', 'lists', 'views', 'file', 'agents'];   // the first is where the page opens
+  const SETUP = window.ROLLY_SETUP;
+  const TABS = [...$('tabs').querySelectorAll('[data-tab]')].map(b => b.dataset.tab);   // the first is where the page opens
   let boot = null;         // everything rolly sent: metadata, usage, rules, tokens
   let tab = TABS[0];
   let listKey = 'closeness';
-  let viewDraft = null;    // the view being added or edited: {key, label, rows}
+  let fieldSel = 'name';   // the field whose details are showing, or ADD
+  let viewSel = '';        // the view whose details are showing, or ADD
+  const viewDrafts = {};   // views being added or changed, until saved: key -> {label, rows, dirty}
+  const drafts = {};       // settings typed but not saved: key -> value
+  const ADD = '+';
   let secret = null;       // a token's secret, held only until the owner has copied it
   let older = [];          // changes by agents below the newest page, fetched with "Show older"
   let olderMore = null;    // whether there are more below those; null until "Show older" is used
@@ -63,9 +69,14 @@
   let doorDraft = null;    // the remote door's address and switch as typed, until saved
   let doorCode = '';       // the code the owner is typing to approve a sign-in
   let doorMay = 'read';    // what the owner picked for it
+  let agentTab = 'local';  // which part of the Agents screen is showing
+  let models = null;       // the model server's answer, asked for when Meaning search is shown
+  let typeModel = false;   // the owner chose to type a model's name instead of picking one
 
   function showGate() {
-    boot = null; secret = null; fill($('pane'));
+    boot = null; secret = null; fill($('pane')); closeHelp();
+    for (const k of Object.keys(drafts)) delete drafts[k];
+    for (const k of Object.keys(viewDrafts)) delete viewDrafts[k];
     $('app').hidden = true; $('gate').hidden = false;
   }
 
@@ -79,7 +90,7 @@
 
   async function load() {
     boot = await json('GET', '/api/admin');
-    older = []; olderMore = null; doorDraft = null;
+    older = []; olderMore = null; doorDraft = null; models = null;
     $('gate').hidden = true; $('app').hidden = false;
     draw();
   }
@@ -140,80 +151,140 @@
   const del = path => () => api('DELETE', path);
   const enc = encodeURIComponent;
 
+  const num = n => Number(n || 0).toLocaleString();
+
+  // icon draws one of the shapes in admin-help.js.
+  function icon(name) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'ic'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    path.setAttribute('d', SETUP.icons[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  // ---- help, only when asked for ----
+
+  let helpFrom = null;   // the button that opened the panel, to go back to
+  // helpButton is the (i) beside something. parts are [heading, words] pairs.
+  const helpButton = (title, parts, f) => h('button', {type: 'button', class: 'help', 'aria-label': 'Help with ' + title, 'aria-expanded': 'false', 'aria-controls': 'drawer', data: {f: 'help:' + f},
+    on: {click: e => openHelp(e.currentTarget, title, parts)}}, icon('info'));
+  function openHelp(from, title, parts) {
+    closeHelp();
+    helpFrom = from; from.setAttribute('aria-expanded', 'true');
+    $('helpTitle').textContent = title;
+    fill($('helpBody'), parts.filter(([, words]) => words).map(([head, words]) => h('section', null, h('h3', null, head), h('p', null, words))));
+    $('drawer').classList.add('open');
+    $('helpClose').focus();
+  }
+  function closeHelp(back) {
+    if (!$('drawer').classList.contains('open')) return;
+    $('drawer').classList.remove('open');
+    if (helpFrom) { helpFrom.setAttribute('aria-expanded', 'false'); if (back && helpFrom.isConnected) helpFrom.focus(); }
+    helpFrom = null;
+  }
+  $('helpClose').addEventListener('click', () => closeHelp(true));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(true); });
+
+  // ---- a list on the left, one thing's details on the right ----
+
+  // On a narrow screen the details are below the list, so picking something scrolls to them.
+  function show(set) {
+    set(); closeHelp(); draw();
+    const detail = $('detail');
+    if (detail && window.matchMedia('(max-width: 1000px)').matches) detail.scrollIntoView({block: 'start'});
+  }
+  const rowButton = (on, f, click, ...kids) => h('button', {type: 'button', class: 'row2', 'aria-pressed': String(on), data: {f}, on: {click: () => show(click)}}, kids);
+  const block = (...kids) => h('div', {class: 'block'}, kids);
+  const head = (title, lead) => h('div', {class: 'screenhead'}, h('h2', null, title), h('p', null, lead));
+
   // ---- fields ----
 
-  function fieldsPane() {
-    const all = fields(), mine = all.filter(f => !f.system), own = all.filter(f => f.system);
-    const path = f => '/api/admin/fields/' + enc(f.key);
-    const item = (f, i) => {
-      const n = (boot.usage.fields || {})[f.key] || 0, inViews = (boot.usage.field_views || {})[f.key] || [];
-      const canSearch = ['text', 'long_text', 'list', 'email_list', 'link_list'].includes(f.type);
-      const blocked = n > 0 ? num(n) + many(n, ' person has', ' people have') + ' something in it. Switch it off instead: that hides it and keeps what was written.'
-        : inViews.length ? 'The view "' + inViews[0] + '" uses it.' : '';
-      return h('article', {class: 'item' + (f.active ? '' : ' off')},
-        h('div', {class: 'line'},
-          text(f.label, 'Name of the field', v => act(post(path(f), {label: v})), {f: 'f:' + f.key + ':label'}),
-          mover(i, mine.length, p => act(post(path(f), {position: p})), f.label, 'f:' + f.key),
-        ),
-        h('p', {class: 'note'}, kindLabel(f), f.vocab_key && [' (', listOf(f.vocab_key).label, ')'], ' · ', WHOSE[f.layer], ' · ',
-          n ? num(n) + many(n, ' person has', ' people have') + ' something here' : 'Nobody has anything here yet', !f.active && ' · Switched off'),
-        h('div', {class: 'line wrapline'},
-          check('Show on the card', f.on_card, v => act(post(path(f), {on_card: v})), {f: 'f:' + f.key + ':card'}),
-          check('Column in the Excel file', f.exported, v => act(post(path(f), {exported: v})), {f: 'f:' + f.key + ':xl'}),
-          canSearch && check('Search looks here', f.searchable, v => act(post(path(f), {searchable: v})), {f: 'f:' + f.key + ':s'}),
-          pick('', f.agent_access, ACCESS, v => act(post(path(f), {agent_access: v})), {aria: 'What agents may do with ' + f.label, f: 'f:' + f.key + ':a'}),
-        ),
-        h('div', {class: 'line wrapline'},
-          h('button', {type: 'button', data: {f: 'f:' + f.key + ':on'}, on: {click: () => act(post(path(f), {active: !f.active}), f.active ? 'Switched off. What was written is kept.' : 'Switched on.')}}, f.active ? 'Switch off' : 'Switch on'),
-          h('button', {type: 'button', class: 'danger', disabled: !!blocked, title: blocked, on: {click: () => { if (confirm('Delete the field "' + f.label + '"? Nobody has anything in it.')) act(del(path(f)), 'Deleted.'); }}}, 'Delete'),
-          blocked && h('span', {class: 'note'}, 'Cannot be deleted: ' + blocked),
-        ));
-    };
-    const draftKind = h('select', {id: 'nfKind', 'aria-label': 'Kind of field'}, boot.field_types.map(t => h('option', {value: t.key}, t.label)));
-    const hint = h('span', {class: 'note', id: 'nfHint'}, boot.field_types[0].hint);
+  function accessPick(f, path) {
+    return h('div', {class: 'seg', role: 'group', 'aria-label': 'What agents may do with ' + f.label},
+      [['none', 'Hidden'], ['read', 'Can read'], ['write', 'Can change']].map(([v, word]) => h('button', {type: 'button', 'aria-pressed': String(f.agent_access === v), data: {f: 'f:' + f.key + ':a:' + v},
+        on: {click: () => { if (f.agent_access !== v) act(post(path, {agent_access: v})); }}}, icon(v), h('span', null, word))));
+  }
+  const ACCESS_HELP = [['What it does', 'Says what a connected agent can see of this field, and whether it may change it.'],
+    ...ACCESS.map(([, words], i) => [['Hidden', 'Can read', 'Can change'][i], words + '.']),
+    ['Good to know', 'This holds for agents on this computer and for web chat apps. Every change an agent makes is listed under Agents, with Undo.']];
+
+  function fieldList(all) {
+    const count = v => all.filter(f => f.active && f.agent_access === v).length;
+    const row = f => rowButton(f.key === fieldSel, 'fl:' + f.key, () => { fieldSel = f.key; },
+      h('span', {class: 'rowname'}, f.label), !f.active && h('span', {class: 'tag2'}, 'Off'),
+      h('span', {class: 'who', title: (ACCESS.find(([v]) => v === f.agent_access) || ['', ''])[1]}, icon(f.agent_access), h('span', {class: 'sr'}, (ACCESS.find(([v]) => v === f.agent_access) || ['', ''])[1])));
+    const known = SETUP.fieldGroups.flatMap(([, keys]) => keys);
+    const groups = [['Yours', all.filter(f => !f.system)],
+      ...SETUP.fieldGroups.map(([name, keys]) => [name, keys.map(k => all.find(f => f.key === k && f.system)).filter(Boolean)]),
+      ['Other', all.filter(f => f.system && !known.includes(f.key))]];
+    return h('div', {class: 'card2 listcol'},
+      h('button', {type: 'button', class: 'primary', 'aria-pressed': String(fieldSel === ADD), data: {f: 'fl:add'}, on: {click: () => show(() => { fieldSel = ADD; })}}, '+ Add a field'),
+      h('p', {class: 'key'}, 'Agents:', h('span', null, icon('write'), count('write') + ' can change'), h('span', null, icon('read'), count('read') + ' can read'), h('span', null, icon('none'), count('none') + ' hidden')),
+      groups.filter(([name, fs]) => fs.length || name === 'Yours').map(([name, fs]) => [h('h3', null, name), fs.length ? fs.map(row) : h('p', {class: 'effect pad'}, 'None yet.')]));
+  }
+
+  function fieldDetail(f, mine) {
+    const path = '/api/admin/fields/' + enc(f.key);
+    const n = (boot.usage.fields || {})[f.key] || 0, inViews = (boot.usage.field_views || {})[f.key] || [];
+    const i = mine.findIndex(m => m.key === f.key);
+    const canSearch = ['text', 'long_text', 'list', 'email_list', 'link_list'].includes(f.type);
+    const blocked = n > 0 ? num(n) + many(n, ' person has', ' people have') + ' something in it. Switch it off instead: that hides it and keeps what was written.'
+      : inViews.length ? 'The view "' + inViews[0] + '" uses it.' : '';
+    return h('div', {class: 'card2', id: 'detail'},
+      block(h('label', {class: 'lab'}, 'Name', text(f.label, 'Name of the field', v => act(post(path, {label: v})), {f: 'f:' + f.key + ':label'})),
+        h('p', {class: 'effect'}, kindLabel(f), f.vocab_key && ' from "' + listOf(f.vocab_key).label + '"', '. ', f.layer === 'mine' ? 'Your own mark. ' : 'About the person. ',
+          f.system ? 'Built into rolly.' : 'You added it.', !f.system && (n ? ' ' + num(n) + many(n, ' person has', ' people have') + ' something here.' : ' Nobody has anything here yet.'), !f.active && ' Switched off.')),
+      block(h('div', {class: 'labrow'}, h('span', {class: 'lab'}, 'What may agents do with it?'), helpButton('Agent access', ACCESS_HELP, 'access')), accessPick(f, path)),
+      f.system ? block(h('p', {class: 'aside'}, 'rolly relies on this field. You can rename it and choose what agents may do. Where it appears is fixed.'))
+        : [block(h('span', {class: 'lab'}, 'Where it appears'),
+          check('On each person\u2019s card', f.on_card, v => act(post(path, {on_card: v})), {f: 'f:' + f.key + ':card'}),
+          check('As a column in the Excel file', f.exported, v => act(post(path, {exported: v})), {f: 'f:' + f.key + ':xl'}),
+          canSearch && check('Search looks here', f.searchable, v => act(post(path, {searchable: v})), {f: 'f:' + f.key + ':s'})),
+        mine.length > 1 && block(h('div', {class: 'labrow'}, h('span', {class: 'lab'}, 'Order'), mover(i, mine.length, p => act(post(path, {position: p})), f.label, 'f:' + f.key), h('span', {class: 'effect'}, (i + 1) + ' of ' + mine.length + ' of your fields'))),
+        block(h('div', {class: 'line wrapline'},
+          h('button', {type: 'button', data: {f: 'f:' + f.key + ':on'}, on: {click: () => act(post(path, {active: !f.active}), f.active ? 'Switched off. What was written is kept.' : 'Switched on.')}}, f.active ? 'Switch off' : 'Switch on'),
+          h('button', {type: 'button', class: 'danger', disabled: !!blocked, on: {click: () => { if (confirm('Delete the field "' + f.label + '"? Nobody has anything in it.')) act(del(path), 'Deleted.'); }}}, 'Delete')),
+          blocked && h('p', {class: 'effect'}, 'Cannot be deleted: ' + blocked))]);
+  }
+
+  function addFieldForm() {
+    const draftKind = h('select', {id: 'nfKind'}, boot.field_types.map(t => h('option', {value: t.key}, t.label)));
+    const hint = h('p', {class: 'effect', id: 'nfHint'}, boot.field_types[0].hint);
     const pickList = lists().filter(l => l.key !== 'evidence_level').sort((a, b) => a.system - b.system);  // the owner's own lists first
-    const draftList = h('label', {class: 'pk', id: 'nfListWrap', hidden: true}, h('span', null, 'Picks from'),
-      h('select', {id: 'nfList'}, pickList.map(l => h('option', {value: l.key}, l.label + (l.system ? '' : ' (yours)')))));
+    const draftList = h('label', {class: 'lab', id: 'nfListWrap', hidden: true}, 'Picks from', h('select', {id: 'nfList'}, pickList.map(l => h('option', {value: l.key}, l.label + (l.system ? '' : ' (yours)')))));
     draftKind.addEventListener('change', () => {
       const t = boot.field_types.find(t => t.key === draftKind.value);
       hint.textContent = t ? t.hint : '';
       draftList.hidden = !['choice', 'multi_choice'].includes(draftKind.value);
     });
-    const add = h('form', {class: 'addform', on: {submit: async e => {
+    return h('form', {class: 'card2', id: 'detail', on: {submit: async e => {
       e.preventDefault();
       const kind = draftKind.value;
       const body = {label: $('nfName').value, type: kind, layer: $('nfLayer').value};
       if (['choice', 'multi_choice'].includes(kind)) body.list = $('nfList').value;
-      if (await act(post('/api/admin/fields', body), 'Added. It is on the card, in the views and in the Excel file now.')) { const el = $('nfName'); if (el) el.focus(); }
+      const before = new Set(fields().map(f => f.key));
+      if (await act(post('/api/admin/fields', body), 'Added. It is on the card, in the views and in the Excel file now.')) {
+        const made = fields().find(f => !before.has(f.key));
+        if (made) { fieldSel = made.key; draw(); }
+      }
     }}},
-      h('h3', null, 'Add a field'),
-      h('div', {class: 'line wrapline'},
-        h('label', {class: 'pk grow'}, h('span', null, 'Name'), h('input', {type: 'text', id: 'nfName', required: true, maxlength: 80, placeholder: 'Birthday'})),
-        h('label', {class: 'pk'}, h('span', null, 'Kind'), draftKind),
-        draftList,
-        h('label', {class: 'pk'}, h('span', null, 'Whose'), h('select', {id: 'nfLayer'},
+      block(h('h3', null, 'Add a field'), h('p', {class: 'effect'}, 'Anything you want to keep about people that rolly does not have.')),
+      block(h('label', {class: 'lab'}, 'Name', h('input', {type: 'text', id: 'nfName', required: true, maxlength: 80, placeholder: 'Birthday'})),
+        h('label', {class: 'lab'}, 'Kind', draftKind), hint, draftList,
+        h('label', {class: 'lab'}, 'Whose', h('select', {id: 'nfLayer'},
           h('option', {value: 'mine'}, 'Your own mark: set straight on the card'),
           h('option', {value: 'record'}, 'About the person: changed with Edit, like their company'))),
-        h('button', {type: 'submit', class: 'primary'}, 'Add field')),
-      hint,
-      h('p', {class: 'note'}, 'The kind and whose it is cannot be changed later, because what people hold depends on them. Need a new list to pick from? Make it under Lists first.'));
-    return [
-      h('section', {class: 'panel'}, h('h2', null, 'Your fields'),
-        h('p', {class: 'sub'}, 'Anything you want to keep about people that rolly does not have. A new field shows on every card, can be used in a view, and gets a column in the Excel file.'),
-        mine.length ? mine.map(item) : h('p', {class: 'empty'}, 'No fields of your own yet.'),
-        add),
-      h('section', {class: 'panel'}, h('h2', null, 'rolly\u2019s own fields'),
-        h('p', {class: 'sub'}, 'These came with rolly and the rest of it relies on them. You can rename them and choose what agents may do with each. They cannot be switched off or deleted.'),
-        h('div', {class: 'tablewrap'}, h('table', null,
-          h('thead', null, h('tr', null, h('th', null, 'Name'), h('th', null, 'Kind'), h('th', null, 'Whose'), h('th', null, 'Agents'))),
-          h('tbody', null, own.map(f => h('tr', null,
-            h('td', null, text(f.label, 'Name of the field', v => act(post(path(f), {label: v})), {f: 'f:' + f.key + ':label'})),
-            h('td', {class: 'note'}, KIND[f.type] || f.type),
-            h('td', {class: 'note'}, WHOSE[f.layer]),
-            h('td', null, pick('', f.agent_access, ACCESS, v => act(post(path(f), {agent_access: v})), {aria: 'What agents may do with ' + f.label, f: 'f:' + f.key + ':a'})))))))),
-    ];
+        h('p', {class: 'aside'}, 'Kind and whose cannot be changed later, because what people hold depends on them. Need a new list to pick from? Make it under Lists first.'),
+        h('div', null, h('button', {type: 'submit', class: 'primary'}, 'Add field'))));
   }
-  const num = n => Number(n || 0).toLocaleString();
+
+  function fieldsPane() {
+    const all = fields(), mine = all.filter(f => !f.system);
+    if (fieldSel !== ADD && !fieldOf(fieldSel)) fieldSel = all[0].key;
+    return [head('Fields', 'Each field is one thing you keep about a person. Pick one to change it.'),
+      h('div', {class: 'twocol'}, fieldList(all), fieldSel === ADD ? addFieldForm() : fieldDetail(fieldOf(fieldSel), mine))];
+  }
 
   // ---- lists ----
 
@@ -251,11 +322,13 @@
         rules.add && h('td', null, h('button', {type: 'button', class: 'danger', disabled: !!why, title: why,
           'aria-label': 'Delete ' + o.label, on: {click: () => { if (confirm('Delete the choice "' + o.label + '"? Nobody uses it.')) act(del(path(o)), 'Deleted.'); }}}, 'Delete')));
     };
-    return h('div', {class: 'split'},
-      h('aside', {class: 'panel side'},
-        h('h2', null, 'Lists'),
+    const columns = [...(rules.flags || []).map(fl => [fl.label, fl.hint]),
+      rules.switch && ['Offered', 'Untick to stop offering a choice. People who already have it keep it.'],
+      ['Used by', 'How many have this choice now. A choice in use cannot be deleted.']].filter(Boolean);
+    return [head('Lists', 'The choices your fields offer. Pick a list to change it.'), h('div', {class: 'split'},
+      h('div', {class: 'card2 listcol'},
         h('div', {class: 'sidelist'}, all.map(l => h('button', {type: 'button', class: 'sideitem', 'aria-pressed': String(l.key === listKey), data: {f: 'l:' + l.key},
-          on: {click: () => { listKey = l.key; draw(); }}}, h('b', null, l.label), h('span', {class: 'note'}, (l.options || []).length + many((l.options || []).length, ' choice', ' choices') + (l.system ? '' : ' · yours'))))),
+          on: {click: () => show(() => { listKey = l.key; })}}, h('b', null, l.label), h('span', {class: 'note'}, (l.options || []).length + many((l.options || []).length, ' choice', ' choices') + (l.system ? '' : ' · yours'))))),
         h('form', {class: 'addform', on: {submit: async e => {
           e.preventDefault();
           let made = null;
@@ -263,12 +336,11 @@
         }}}, h('h3', null, 'New list'),
           h('label', {class: 'pk'}, h('span', null, 'Name'), h('input', {type: 'text', id: 'nlName', required: true, maxlength: 80, placeholder: 'Tier'})),
           h('button', {type: 'submit'}, 'Add list'))),
-      h('section', {class: 'panel'},
-        h('div', {class: 'line'}, text(list.label, 'Name of the list', v => act(post(base, {label: v})), {class: 'grow title', f: 'l:name'})),
+      h('section', {class: 'panel', id: 'detail'},
+        h('div', {class: 'line'}, text(list.label, 'Name of the list', v => act(post(base, {label: v})), {class: 'grow title', f: 'l:name'}), helpButton('This list', columns, 'list')),
         h('p', {class: 'note'}, list.system ? 'One of rolly\u2019s own lists.' : 'A list you made.', ' ',
           usedBy.length ? 'Used by: ' + usedBy.join(', ') + '.' : 'No field uses it yet. Add one under Fields.'),
         rules.note && h('p', {class: 'sub'}, rules.note),
-        (rules.flags || []).length > 0 && h('dl', {class: 'legendlist'}, rules.flags.map(fl => [h('dt', null, fl.label), h('dd', null, fl.hint)])),
         choices.length ? h('div', {class: 'tablewrap'}, h('table', null,
           h('thead', null, h('tr', null, h('th', null, 'Choice'), rules.short && h('th', null, 'Short label'), (rules.flags || []).map(fl => h('th', {title: fl.hint}, fl.label)),
             h('th', null, 'Used by'), rules.switch && h('th', null, 'Offered'), rules.reorder && h('th', null, 'Order'), rules.add && h('th', null, ''))),
@@ -282,7 +354,7 @@
         !list.system && h('div', {class: 'line wrapline'},
           h('button', {type: 'button', class: 'danger', disabled: usedBy.length > 0, title: usedBy.length ? 'A field uses this list.' : '',
             on: {click: () => { if (confirm('Delete the list "' + list.label + '"?')) act(del(base), 'List deleted.'); }}}, 'Delete this list'),
-          usedBy.length > 0 && h('span', {class: 'note'}, 'It can be deleted once no field uses it.'))));
+          usedBy.length > 0 && h('span', {class: 'note'}, 'It can be deleted once no field uses it.'))))];
   }
 
   // ---- views ----
@@ -332,85 +404,230 @@
     return w ? w[1] : (OWN[f.test] || f.test);
   }
 
-  function conditionRow(row, i, rows) {
+  function conditionRow(row, i, rows, touch) {
     const kind = row.what.slice(0, 1), f = kind === 'f' ? fieldOf(row.what.slice(2)) : null;
     const ops = f ? (boot.ops[f.type] || []) : [];
     if (f && !ops.find(o => o.key === row.op)) row.op = ops[0] ? ops[0].key : '';
     const op = ops.find(o => o.key === row.op);
     let value = null;
     if (f && op && op.needs_value) {
-      const set = e => { row.value = e.target.value; };
-      if (f.type === 'bool') { if (row.value !== 'false') row.value = 'true'; value = h('select', {'aria-label': 'Value', value: row.value, on: {change: set}}, h('option', {value: 'true'}, 'yes'), h('option', {value: 'false'}, 'no')); }
-      else if (f.vocab_key) { const cs = opts(f.vocab_key); if (!cs.find(c => c.key === row.value)) row.value = cs[0] ? cs[0].key : ''; value = h('select', {'aria-label': 'Value', value: row.value, on: {change: set}}, cs.map(c => h('option', {value: c.key}, c.label + (c.active ? '' : ' (not offered)')))); }
-      else value = h('input', {type: f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : 'text', step: f.type === 'number' ? 'any' : null, 'aria-label': 'Value', value: row.value, required: true, class: 'grow', on: {input: set}});
+      const set = e => { row.value = e.target.value; touch(); };
+      if (f.type === 'bool') { if (row.value !== 'false') row.value = 'true'; value = h('select', {'aria-label': 'Value', value: row.value, data: {f: 'c:' + i + ':value'}, on: {change: set}}, h('option', {value: 'true'}, 'yes'), h('option', {value: 'false'}, 'no')); }
+      else if (f.vocab_key) { const cs = opts(f.vocab_key); if (!cs.find(c => c.key === row.value)) row.value = cs[0] ? cs[0].key : ''; value = h('select', {'aria-label': 'Value', value: row.value, data: {f: 'c:' + i + ':value'}, on: {change: set}}, cs.map(c => h('option', {value: c.key}, c.label + (c.active ? '' : ' (not offered)')))); }
+      else value = h('input', {type: f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : 'text', step: f.type === 'number' ? 'any' : null, 'aria-label': 'Value', value: row.value, required: true, class: 'grow', data: {f: 'c:' + i + ':value'}, on: {input: set}});
     }
     return h('div', {class: 'line wrapline cond'},
       h('span', {class: 'note joiner'}, i === 0 ? 'People where' : 'and'),
-      h('select', {'aria-label': 'What to test', value: row.what, on: {change: e => { row.what = e.target.value; row.op = ''; row.value = ''; draw(); }}}, whats().map(([v, l]) => h('option', {value: v}, l))),
-      f && ops.length > 1 && h('select', {'aria-label': 'Comparison', value: row.op, on: {change: e => { row.op = e.target.value; draw(); }}}, ops.map(o => h('option', {value: o.key}, o.label))),
+      h('select', {'aria-label': 'What to test', value: row.what, data: {f: 'c:' + i + ':what'}, on: {change: e => { row.what = e.target.value; row.op = ''; row.value = ''; touch(); draw(); }}}, whats().map(([v, l]) => h('option', {value: v}, l))),
+      f && ops.length > 1 && h('select', {'aria-label': 'Comparison', value: row.op, data: {f: 'c:' + i + ':op'}, on: {change: e => { row.op = e.target.value; touch(); draw(); }}}, ops.map(o => h('option', {value: o.key}, o.label))),
       f && ops.length === 1 && h('span', {class: 'note'}, ops[0].label),
       value,
-      rows.length > 1 && h('button', {type: 'button', 'aria-label': 'Remove this condition', on: {click: () => { rows.splice(i, 1); draw(); }}}, 'Remove'));
+      rows.length > 1 && h('button', {type: 'button', 'aria-label': 'Remove this condition', on: {click: () => { rows.splice(i, 1); touch(); draw(); }}}, 'Remove'));
+  }
+
+  const VIEW_HELP = [['What it is', 'A view is a saved filter: a line in the filter menu of the rolodex.'],
+    ['rolly\u2019s own views', 'They can be renamed, moved or taken off the menu, but what they show is fixed.'],
+    ['Your views', 'Built from conditions. A person shows only if every condition is true.']];
+  const filterOf = v => { try { return typeof v.filter === 'string' ? JSON.parse(v.filter) : v.filter; } catch { return {test: 'all'}; } };
+  const dirtyViews = () => Object.values(viewDrafts).some(d => d.dirty);
+
+  // The form for a view of the owner's own: a new one, or one being changed.
+  function viewForm(key, v) {
+    const d = viewDrafts[key] || (viewDrafts[key] = {label: v ? v.label : '', rows: v ? fromFilter(filterOf(v)) : [blankRow()], dirty: false});
+    const bar = h('div', {class: 'line wrapline'});
+    const buttons = () => fill(bar,
+      h('button', {type: 'submit', class: 'primary'}, v ? 'Save view' : 'Add view'),
+      d.dirty && h('button', {type: 'button', on: {click: () => { delete viewDrafts[key]; draw(); }}}, 'Discard changes'),
+      d.dirty && h('span', {class: 'unsaved'}, 'Not saved yet'));
+    const touch = () => { if (!d.dirty) { d.dirty = true; buttons(); } };
+    buttons();
+    return h('form', {class: 'block', on: {submit: async e => {
+      e.preventDefault();
+      const filters = d.rows.map(toFilter);
+      const body = {label: d.label, filter: filters.length === 1 ? filters[0] : {test: 'all_of', of: filters}};
+      const before = new Set(views().map(x => x.key));
+      if (await act(post(v ? '/api/admin/views/' + enc(v.key) : '/api/admin/views', body), v ? 'View saved.' : 'View added. It is in the rolodex\u2019s filter menu now.')) {
+        delete viewDrafts[key];
+        const made = views().find(x => !before.has(x.key));
+        if (!v && made) viewSel = made.key;
+        draw();
+      }
+    }}},
+      h('label', {class: 'lab'}, 'Name', h('input', {type: 'text', id: 'vdName', required: true, maxlength: 80, value: d.label, placeholder: 'Gold tier with a birthday', on: {input: e => { d.label = e.target.value; touch(); }}})),
+      d.rows.map((r, i) => conditionRow(r, i, d.rows, touch)),
+      h('div', null, d.rows.length < boot.max_conditions && h('button', {type: 'button', data: {f: 'c:add'}, on: {click: () => { d.rows.push(blankRow()); d.dirty = true; draw(); }}}, '+ Add a condition')),
+      bar);
+  }
+
+  function viewDetail(v, all) {
+    if (!v) return h('div', {class: 'card2', id: 'detail'}, block(h('h3', null, 'Add a view')), viewForm(ADD, null));
+    const path = '/api/admin/views/' + enc(v.key), i = all.findIndex(x => x.key === v.key);
+    return h('div', {class: 'card2', id: 'detail'},
+      v.system ? [block(h('label', {class: 'lab'}, 'Name', text(v.label, 'Name of the view', l => act(post(path, {label: l})), {f: 'v:' + v.key + ':label'}))),
+        block(h('div', {class: 'labrow'}, h('span', {class: 'lab'}, 'What it shows'), helpButton('Views', VIEW_HELP, 'view')), h('p', {class: 'shows'}, inWords(filterOf(v))), h('p', {class: 'effect'}, 'One of rolly\u2019s own, so this is fixed.'))]
+        : viewForm(v.key, v),
+      block(check('Show it on the filter menu', v.active, on => act(post(path, {active: on}), on ? 'Back on the menu.' : 'Taken off the menu.'), {f: 'v:' + v.key + ':on'}),
+        h('div', {class: 'labrow'}, h('span', {class: 'lab'}, 'Place on the menu'), mover(i, all.length, p => act(post(path, {position: p})), v.label, 'v:' + v.key), h('span', {class: 'effect'}, (i + 1) + ' of ' + all.length))),
+      !v.system && block(h('div', null, h('button', {type: 'button', class: 'danger', on: {click: () => { if (confirm('Delete the view "' + v.label + '"?')) { delete viewDrafts[v.key]; act(del(path), 'Deleted.'); } }}}, 'Delete this view'))));
   }
 
   function viewsPane() {
     const all = views();
-    const path = v => '/api/admin/views/' + enc(v.key);
-    const item = (v, i) => {
-      let filter = {test: 'all'};
-      try { filter = typeof v.filter === 'string' ? JSON.parse(v.filter) : v.filter; } catch { /* shown as it is */ }
-      return h('tr', {class: v.active ? '' : 'off'},
-        h('td', null, text(v.label, 'Name of the view', l => act(post(path(v), {label: l})), {f: 'v:' + v.key + ':label'})),
-        h('td', {class: 'note'}, v.system ? 'rolly\u2019s own: ' + inWords(filter) : inWords(filter)),
-        h('td', {class: 'mid'}, h('input', {type: 'checkbox', checked: v.active, 'aria-label': 'Show ' + v.label + ' on the menu', data: {f: 'v:' + v.key + ':on'},
-          on: {change: e => act(post(path(v), {active: e.target.checked}), e.target.checked ? 'Back on the menu.' : 'Taken off the menu.')}})),
-        h('td', null, mover(i, all.length, p => act(post(path(v), {position: p})), v.label, 'v:' + v.key)),
-        h('td', {class: 'nowrap'}, !v.system && [
-          h('button', {type: 'button', data: {f: 'v:' + v.key + ':edit'}, on: {click: () => { viewDraft = {key: v.key, label: v.label, rows: fromFilter(filter)}; draw(); const el = $('vdName'); if (el) el.focus(); }}}, 'Edit'), ' ',
-          h('button', {type: 'button', class: 'danger', on: {click: () => { if (confirm('Delete the view "' + v.label + '"?')) { if (viewDraft && viewDraft.key === v.key) viewDraft = null; act(del(path(v)), 'Deleted.'); } }}}, 'Delete')]));
-    };
-    if (!viewDraft) viewDraft = {key: '', label: '', rows: [blankRow()]};
-    const d = viewDraft;
-    const form = h('form', {class: 'addform', on: {submit: async e => {
-      e.preventDefault();
-      const filters = d.rows.map(toFilter);
-      const body = {label: d.label, filter: filters.length === 1 ? filters[0] : {test: 'all_of', of: filters}};
-      const saved = await act(post(d.key ? '/api/admin/views/' + enc(d.key) : '/api/admin/views', body), d.key ? 'View saved.' : 'View added. It is in the rolodex\u2019s filter menu now.');
-      if (saved) { viewDraft = null; draw(); }
-    }}},
-      h('h3', null, d.key ? 'Change the view' : 'Add a view'),
-      h('label', {class: 'pk'}, h('span', null, 'Name'), h('input', {type: 'text', id: 'vdName', required: true, maxlength: 80, value: d.label, placeholder: 'Gold tier with a birthday', on: {input: e => { d.label = e.target.value; }}})),
-      d.rows.map((r, i) => conditionRow(r, i, d.rows)),
-      h('div', {class: 'line wrapline'},
-        d.rows.length < boot.max_conditions && h('button', {type: 'button', on: {click: () => { d.rows.push(blankRow()); draw(); }}}, '+ Add a condition'),
-        h('button', {type: 'submit', class: 'primary'}, d.key ? 'Save view' : 'Add view'),
-        (d.key || d.label || d.rows.length > 1) && h('button', {type: 'button', on: {click: () => { viewDraft = null; draw(); }}}, 'Cancel')));
-    return h('section', {class: 'panel'}, h('h2', null, 'Views'),
-      h('p', {class: 'sub'}, 'A view is a saved filter. Each one is a line in the rolodex\u2019s filter menu, in this order. rolly\u2019s own views can be renamed, moved or taken off the menu; yours can be anything.'),
-      h('div', {class: 'tablewrap'}, h('table', null,
-        h('thead', null, h('tr', null, h('th', null, 'Name'), h('th', null, 'Shows'), h('th', null, 'On the menu'), h('th', null, 'Order'), h('th', null, ''))),
-        h('tbody', null, all.map(item)))),
-      form);
+    if (viewSel !== ADD && !all.some(v => v.key === viewSel)) viewSel = all[0] ? all[0].key : ADD;
+    const list = h('div', {class: 'card2 listcol'},
+      h('button', {type: 'button', class: 'primary', 'aria-pressed': String(viewSel === ADD), data: {f: 'vl:add'}, on: {click: () => show(() => { viewSel = ADD; })}}, '+ Add a view'),
+      h('h3', null, 'In menu order'),
+      all.map(v => rowButton(v.key === viewSel, 'vl:' + v.key, () => { viewSel = v.key; },
+        h('span', {class: 'rowname' + (v.active ? '' : ' dim')}, v.label),
+        viewDrafts[v.key] && viewDrafts[v.key].dirty && h('span', {class: 'unsaved'}, 'Not saved'),
+        !v.system && h('span', {class: 'tag2'}, 'Yours'), !v.active && h('span', {class: 'tag2'}, 'Off'))));
+    return [head('Views', 'Saved filters for the rolodex\u2019s filter menu, in this order.'),
+      h('div', {class: 'twocol'}, list, viewDetail(all.find(v => v.key === viewSel), all))];
   }
 
   // ---- settings ----
 
-  function settingsPane() {
-    const values = boot.meta.settings;
-    return h('section', {class: 'panel'}, h('h2', null, 'Settings'),
-      h('form', {class: 'settings', on: {submit: e => {
-        e.preventDefault();
-        const out = {};
-        for (const s of boot.settings) out[s.key] = $('set-' + s.key).value;
-        act(post('/api/admin/settings', {values: out}), 'Settings saved.');
-      }}},
-        boot.settings.map(s => h('label', {class: 'pk'}, h('span', null, s.label),
-          s.long ? h('textarea', {id: 'set-' + s.key, rows: 9, value: values[s.key] || ''}) : h('input', {type: 'text', id: 'set-' + s.key, value: values[s.key] || ''}),
-          h('span', {class: 'note'}, s.hint))),
-        h('div', {class: 'line'}, h('button', {type: 'submit', class: 'primary'}, 'Save settings'))));
+  const info = key => boot.settings.find(s => s.key === key);
+  const valueOf = key => key in drafts ? drafts[key] : (boot.meta.settings[key] || '');
+  const keysOn = screen => {
+    const named = Object.values(SETUP.screens).flatMap(s => s.groups.flat());
+    const groups = SETUP.screens[screen].groups.map(g => g.filter(info));
+    if (screen === TABS[0]) groups.push(boot.settings.map(s => s.key).filter(k => !named.includes(k)));
+    return groups.filter(g => g.length);
+  };
+  const changedOn = screen => keysOn(screen).flat().filter(k => k in drafts);
+
+  // The invite as one made-up person would get it, filled in the way internal/core/card.go does it.
+  function preview() {
+    const parts = {first_name: 'Cara', where: 'Example Guild', hint: ', e.g. about: her new garden', owner_name: valueOf('owner_name'),
+      newsletter_name: valueOf('newsletter_name'), signup_url: valueOf('signup_url').trim() || '[your sign-up link]'};
+    return valueOf('invite_template').replace(/\{(\w+)\}/g, (all, k) => Object.prototype.hasOwnProperty.call(parts, k) ? parts[k] : all);
   }
 
+  // ---- picking the meaning-search model ----
+
+  const TYPE = '\u0000type';
+  const bytes = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+  const modelOf = name => ((models && models.models) || []).find(m => m.name === name || m.name === name + ':latest');
+
+  async function askForModels() {
+    const asked = models = {asking: true, models: []};
+    let answer;
+    try { answer = await json('GET', '/api/admin/models'); }
+    catch (err) { if (err instanceof SignedOut) return; answer = {models: [], problem: err.message}; }
+    if (models !== asked) return;   // the set-up was read again meanwhile
+    models = answer;
+    if (tab === 'search') draw();
+  }
+
+  function modelFacts(name) {
+    const m = name && modelOf(name);
+    if (!m) return null;
+    const facts = [
+      ['Size on disk', m.size && bytes(m.size)],
+      ['Detail kept', m.dimensions && num(m.dimensions) + ' numbers per person'],
+      ['Longest text it reads', m.context && num(m.context) + ' tokens, about ' + num(Math.round(m.context * 0.75)) + ' words'],
+      ['Family', m.family], ['Parameters', m.parameters], ['Compression', m.quant],
+      ['Downloaded', m.modified], ['Licence', m.licence],
+    ].filter(([, v]) => v);
+    return [m.name.startsWith('nomic-embed-text') && h('p', {class: 'effect'}, h('span', {class: 'tag2'}, 'Tried with rolly')),
+      facts.length ? h('dl', {class: 'facts'}, facts.map(([k, v]) => [h('dt', null, k), h('dd', null, v)])) : null];
+  }
+
+  // The model box: a list of what the server already has, with what it says about each one. The
+  // box to type a name stays for a server that cannot be asked, or a model not downloaded yet.
+  function modelControl(id, typed) {
+    if (!models) askForModels();
+    const value = valueOf('meaning_model');
+    const box = () => h('input', {type: 'text', id: id + '-name', value, 'aria-label': 'Name of the model', on: {input: e => typed('meaning_model', e.target.value.trim())}});
+    if (models.asking) return [h('select', {id, disabled: true}, h('option', null, 'Asking the model server\u2026'))];
+    const have = models.models || [], found = modelOf(value);
+    if (models.problem || !have.length) return [
+      h('input', {type: 'text', id, value, on: {input: e => typed('meaning_model', e.target.value.trim())}}),
+      h('p', {class: 'aside'}, models.problem || 'The model server has no model for meaning-based search yet. With Ollama, run "ollama pull nomic-embed-text" in a terminal. rolly never downloads one for you.'),
+      h('div', null, h('button', {type: 'button', data: {f: 'models:again'}, on: {click: () => { models = null; draw(); }}}, 'Ask again'))];
+    const chosen = typeModel ? TYPE : found ? found.name : value;
+    const facts = h('div', {class: 'modelfacts', 'aria-live': 'polite'}, modelFacts(chosen));
+    const select = h('select', {id, data: {f: 'models:pick'}, value: chosen, on: {change: e => {
+      const v = e.target.value;
+      typeModel = v === TYPE;
+      if (typeModel) { draw(); const b = $(id + '-name'); if (b) b.focus(); return; }
+      typed('meaning_model', v);
+      draw();
+    }}},
+      h('option', {value: ''}, 'Off'),
+      have.map(m => h('option', {value: m.name}, m.name + (m.size ? '  (' + bytes(m.size) + ')' : ''))),
+      value && !found && h('option', {value}, value + ' (not on the model server)'),
+      h('option', {value: TYPE}, 'Type a name\u2026'));
+    return [select, typeModel && box(),
+      !models.sorted && h('p', {class: 'aside'}, 'This server does not say what each model is for, so every model is listed. Pick one made for embeddings.'),
+      facts];
+  }
+
+  function settingsPane(screen) {
+    const spec = SETUP.screens[screen];
+    const bar = h('div', {class: 'savebar'});
+    const bubble = screen === 'invite' ? h('p', {class: 'bubble'}, preview()) : null;
+    const refresh = () => {
+      const n = changedOn(screen).length;
+      bar.hidden = !n;
+      fill(bar, h('span', null, n + many(n, ' change', ' changes') + ' not saved yet.'),
+        h('button', {type: 'button', on: {click: () => { for (const k of changedOn(screen)) delete drafts[k]; draw(); }}}, 'Discard'),
+        h('button', {type: 'submit', class: 'primary', data: {f: 'set:save'}}, 'Save changes'));
+      if (bubble) bubble.textContent = preview();
+      drawMenu();
+    };
+    const typed = (key, v) => { if (v === (boot.meta.settings[key] || '')) delete drafts[key]; else drafts[key] = v; refresh(); };
+    const row = key => {
+      const s = info(key), words = SETUP.settings[key] || {effect: s.hint}, id = 'set-' + key;
+      const box = key === 'meaning_model' ? null : s.long || key === 'description'
+        ? h('textarea', {id, rows: s.long ? 10 : 3, value: valueOf(key), on: {input: e => typed(key, e.target.value)}})
+        : h('input', {type: 'text', id, value: valueOf(key), inputmode: ['list_page_size', 'cold_after_days'].includes(key) ? 'numeric' : null, on: {input: e => typed(key, e.target.value)}});
+      const chips = s.long && h('div', {class: 'chips'}, SETUP.placeholders.map(([p, label]) => h('button', {type: 'button', title: '{' + p + '}', on: {click: () => {
+        box.setRangeText('{' + p + '}', box.selectionStart, box.selectionEnd, 'end');
+        typed(key, box.value); box.focus();
+      }}}, label)));
+      return block(h('div', {class: 'labrow'}, h('label', {class: 'lab', for: id}, s.label),
+        helpButton(s.label, [['What it does', s.hint], ['Where you will notice it', words.where], ['Good to know', words.tip]], key)),
+        box || modelControl(id, typed), h('p', {class: 'effect'}, words.effect), chips);
+    };
+    const cards = keysOn(screen).map(g => h('div', {class: 'card2'}, g.map(row)));
+    const form = h('form', {class: 'settings', on: {submit: async e => {
+      e.preventDefault();
+      const out = {};
+      for (const k of changedOn(screen)) out[k] = drafts[k];
+      if (await act(post('/api/admin/settings', {values: out}), 'Saved.')) { for (const k of Object.keys(out)) delete drafts[k]; draw(); }
+    }}},
+      bubble ? h('div', {class: 'twocol invite'}, h('div', {class: 'stack2'}, cards),
+        h('aside', {class: 'preview'}, h('h3', null, 'What Cara would get'), bubble, h('p', {class: 'effect'}, 'Cara is made up. The part in [brackets] is for you to write before you send it.')))
+        : h('div', {class: 'stack2 narrow'}, cards),
+      screen === 'search' && h('p', {class: 'effect'}, 'When the model is saved, make the index on ', h('a', {href: '/patterns'}, 'the Patterns page'), ', under "Find by meaning".'),
+      bar);
+    refresh();
+    return [head(spec.title, spec.lead), form];
+  }
+
+  window.addEventListener('beforeunload', e => { if (Object.keys(drafts).length || dirtyViews()) { e.preventDefault(); e.returnValue = ''; } });
+
   // ---- agents ----
+
+  const AGENT_TABS = [['local', 'On this computer'], ['web', 'Remote door'], ['changes', 'What changed']];
+  const waitingCount = () => ((boot.remote && boot.remote.waiting) || []).length;
+  const waitingWords = () => waitingCount() ? num(waitingCount()) + ' waiting' : '';
+
+  // A row of tabs over one part of the screen. Arrow keys move between them.
+  function tabStrip(label, items, current, choose, note) {
+    const move = (e, i) => {
+      const next = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: items.length - 1}[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      choose(items[(next + items.length) % items.length][0]);
+    };
+    return h('div', {class: 'subtabs', role: 'tablist', 'aria-label': label}, items.map(([key, words], i) =>
+      h('button', {type: 'button', role: 'tab', id: 'sub-' + key, 'aria-selected': String(key === current), tabindex: key === current ? '0' : '-1',
+        data: {f: 'sub:' + key}, on: {click: () => choose(key), keydown: e => move(e, i)}},
+        words, h('span', {class: 'count', id: 'count-' + key}, note(key)))));
+  }
 
   function agentsPane() {
     const tokens = boot.tokens || [];
@@ -419,13 +636,14 @@
       try { await navigator.clipboard.writeText(secret); flash('Copied.'); }
       catch { if (box) { box.focus(); box.select(); } flash('Select it and copy it by hand.', true); }
     };
-    return h('section', {class: 'panel'}, h('h2', null, 'Agents'),
+    const choose = key => { agentTab = key; closeHelp(); draw(); const b = $('sub-' + key); if (b) b.focus(); };
+    const local = () => [
       h('p', {class: 'sub'}, 'An agent is an AI helper that looks people up in your rolodex or logs what happened. Each one gets a token: a long secret that says who it is and what it may do. Make one token per agent, so the change history can tell them apart and you can switch one off without touching the others.'),
       h('div', {class: 'callout'},
         h('p', null, h('b', null, 'How an agent connects. '), 'It has to run on this computer, and it needs a token. There are two ways, and the agent\u2019s own settings say which it uses:'),
         h('p', null, 'It starts rolly itself. The command is ', h('code', null, 'rolly mcp'), ', with the token in a setting named ', h('code', null, 'ROLLY_TOKEN'), '.'),
         h('p', null, 'Or it connects to this address while rolly is open: ', h('code', null, location.origin + '/mcp'), ', sending the token as a bearer token.'),
-        h('p', {class: 'note'}, 'The README has the steps for each agent. Agents that run on the web, not on this computer, connect through the remote door, further down.')),
+        h('p', {class: 'note'}, 'The README has the steps for each agent. Agents that run on the web, not on this computer, connect through the remote door, on the next tab.')),
       secret && h('div', {class: 'secret', role: 'alert'},
         h('b', null, 'Copy this token now. rolly does not keep it and cannot show it again.'),
         h('div', {class: 'line'}, h('input', {type: 'text', id: 'secretBox', readonly: true, class: 'grow mono', value: secret, 'aria-label': 'The new token', on: {focus: e => e.target.select()}}),
@@ -449,8 +667,11 @@
           h('td', {class: 'note nowrap'}, t.last_used_at ? day(t.last_used_at) : 'Never'),
           h('td', {class: 'nowrap'}, t.revoked_at ? h('span', {class: 'note'}, 'Revoked ' + day(t.revoked_at))
             : h('button', {type: 'button', class: 'danger', 'aria-label': 'Revoke the token for ' + t.name, on: {click: () => { if (confirm('Revoke the token for "' + t.name + '"? It stops working at once and cannot be switched back on.')) act(post('/api/admin/tokens/' + enc(t.id) + '/revoke'), 'Revoked. It no longer works.'); }}}, 'Revoke'))))))) : h('p', {class: 'empty'}, 'No tokens yet.'),
-      h('div', {id: 'doorBox', class: 'stack'}, doorBlock()),
-      activityBlock());
+    ];
+    const parts = {local, web: () => h('div', {id: 'doorBox', class: 'stack'}, doorBlock()), changes: activityBlock};
+    return h('section', {class: 'panel'}, h('h2', null, 'Agents'),
+      tabStrip('Parts of the Agents screen', AGENT_TABS, agentTab, choose, key => key === 'web' ? waitingWords() : ''),
+      h('div', {class: 'subpane', role: 'tabpanel', 'aria-labelledby': 'sub-' + agentTab}, parts[agentTab]()));
   }
 
   // ---- the remote door ----
@@ -538,6 +759,8 @@
     try { now = await json('GET', '/api/admin/remote'); } catch { return; }
     if (!boot || busy || tab !== 'agents' || JSON.stringify(now) === JSON.stringify(boot.remote)) return;
     boot.remote = now;
+    const count = $('count-web');
+    if (count) count.textContent = waitingWords();   // seen from the other tabs too
     const box = $('doorBox');
     if (!box) return;
     const active = document.activeElement, mark = active && active.dataset ? active.dataset.f : '';
@@ -649,29 +872,56 @@
 
   // ---- drawing ----
 
-  const PANES = {fields: fieldsPane, lists: listsPane, views: viewsPane, settings: settingsPane, agents: agentsPane, file: filePane};
+  const PANES = {rolodex: () => settingsPane('rolodex'), invite: () => settingsPane('invite'), search: () => settingsPane('search'),
+    fields: fieldsPane, lists: listsPane, views: viewsPane, agents: agentsPane, file: filePane};
+
+  // What each line of the side menu says about itself: a count, on or off, or unsaved.
+  function badge(key) {
+    if (!boot) return '';
+    if (SETUP.screens[key] && changedOn(key).length) return 'Not saved';
+    if (key === 'views' && dirtyViews()) return 'Not saved';
+    if (key === 'search') return boot.meta.settings.meaning_model ? 'On' : 'Off';
+    if (key === 'fields') return num(boot.meta.fields.length);
+    if (key === 'lists') return num(lists().length);
+    if (key === 'views') return num(boot.meta.views.length);
+    if (key === 'agents') { const n = (boot.tokens || []).filter(t => !t.revoked_at).length; return n ? num(n) : ''; }
+    return '';
+  }
+  function drawMenu() {
+    for (const b of $('tabs').querySelectorAll('[data-tab]')) {
+      if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      const text = badge(b.dataset.tab), el = b.querySelector('.badge');
+      el.textContent = text; el.classList.toggle('unsaved', text === 'Not saved');
+    }
+  }
+  for (const b of $('tabs').querySelectorAll('[data-tab]')) b.prepend(icon(b.dataset.tab));
+
   function draw() {
     if (!boot) return;
     // Redrawing replaces the controls, so the one being used is found again by its name.
     const active = document.activeElement, mark = active && active.dataset ? active.dataset.f : '', id = active ? active.id : '';
-    for (const b of $('tabs').querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+    if (helpFrom && !helpFrom.isConnected) closeHelp();
     fill($('pane'), PANES[tab]());
+    drawMenu();
     let again = null;
     if (mark) again = [...$('pane').querySelectorAll('[data-f]')].find(el => el.dataset.f === mark);
     if (!again && id) again = $(id);
     if (again && !again.disabled) again.focus();
   }
+  // '#settings' is where the one settings screen used to be.
+  const tabFor = hash => hash === 'settings' || !TABS.includes(hash) ? TABS[0] : hash;
   function go(next) {
-    tab = TABS.includes(next) ? next : TABS[0];
+    tab = tabFor(next);
     if (tab !== 'agents') secret = null;      // a secret is not kept behind another screen
     if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
     flash('');
+    closeHelp();
     draw();
   }
 
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
   window.addEventListener('pagehide', () => { secret = null; });
-  tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : TABS[0];
+  tab = tabFor(location.hash.slice(1));
   load().catch(err => { if (!(err instanceof SignedOut)) { $('app').hidden = false; flash(err.message, true); } });
 })();

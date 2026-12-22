@@ -112,7 +112,7 @@ func TestFindingByMeaningOnTheScreen(t *testing.T) {
 	// Off until a model is named. A search is refused in words, and nobody is listed in its place.
 	var st core.MeaningStatus
 	s.call("GET", "/api/meaning", "", &st)
-	if st.On || st.Ready || !strings.Contains(st.Next, "Settings") {
+	if st.On || st.Ready || !strings.Contains(st.Next, "Meaning search") {
 		t.Fatalf("the status with no model named: %+v", st)
 	}
 	said := func(res *reply) string {

@@ -136,7 +136,7 @@ code{font-family:var(--mono);font-size:12.5px}
 .stat b{line-height:1.2}
 
 /* The fields the owner added in the set-up screens. */
-/* The way into the set-up screens: a lock in the page's top right corner. The pattern reports sit
+/* The way into the set-up screens: a sprocket in the page's top right corner. The pattern reports sit
    beside it. */
 #app>header{position:relative}
 #app>header>div:first-child{padding-right:52px}

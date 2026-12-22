@@ -1,33 +1,141 @@
-/* rolly's set-up screens. They share the rolodex's colours, type and controls (app.css) and add a
-   row of sections, panels, and tables that scroll sideways on a narrow screen instead of squeezing. */
+/* rolly's set-up screens. They share the rolodex's colours and controls (app.css) and add a side
+   menu, list-and-detail screens and a help panel.
+
+   Three sizes of words carry the order of things: a screen's title (22px), the name of a setting
+   (15px, bold), and the one line that says what it does (13px). Shading means something: a plain
+   card holds settings, blue shows what they produce or which thing is picked, amber asks for
+   attention. */
 .btn{display:inline-block;font:inherit;text-decoration:none;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:6px 12px}
 .btn.primary{background:var(--accent);color:var(--panel);border-color:var(--accent)}
 .btn:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
-.pane{display:grid;gap:16px;min-width:0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
-.panel h2{font-family:var(--display);font-size:20px;margin:0}
-.panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0}
-.panel .sub{margin:0}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* The sprocket in the corner turns slowly while set-up is open, and stands still on the rolodex. */
+.turning{animation:turn 8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.turning{animation:none}}
+
+/* The side menu and the screen beside it. */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.rail{display:grid;gap:18px;position:sticky;top:12px}
+.rail .group{display:grid;gap:2px}
+.rail p{margin:0;padding:0 10px 2px;font-size:13px;font-weight:600;color:var(--muted)}
+.rail button{display:flex;align-items:center;gap:10px;text-align:left;border-color:transparent;background:transparent;padding:8px 10px}
+.rail button:hover{background:var(--accent-soft)}
+.rail button[aria-current]{background:var(--panel);border-color:var(--line);box-shadow:inset 3px 0 0 var(--accent);font-weight:600}
+.rail button[aria-current] .ic{color:var(--accent)}
+.badge{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted)}
+.content{display:grid;gap:12px;min-width:0}
+.pane{display:grid;gap:16px;min-width:0;align-content:start}
+.screenhead{display:grid;gap:2px}
+.screenhead h2{font-family:var(--display);font-size:22px;margin:0}
+.screenhead p{margin:0;color:var(--muted);max-width:66ch}
+
+/* Tabs across the top of a screen with more than one part, so only one shows at a time. */
+.subtabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line)}
+.subtabs button{display:flex;align-items:center;gap:8px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:8px 14px}
+.subtabs button:hover{background:var(--accent-soft)}
+.subtabs button[aria-selected="true"]{border-bottom-color:var(--accent);color:var(--fg);font-weight:600}
+.subtabs button:focus-visible{outline-offset:-3px}
+.subtabs .count{font-size:12px;font-weight:600;color:var(--warm)}
+.subtabs .count:empty{display:none}
+.subpane{display:grid;gap:12px;min-width:0;align-content:start}
+.subpane .stack{margin-top:0}
+
+/* What the model server says about the model picked. */
+.modelfacts:empty{display:none}
+.modelfacts{display:grid;gap:8px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0;font-size:13px;background:var(--bg);border-radius:8px;padding:10px 12px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.settings select{width:100%;background:var(--panel)}
+
+/* Cards are made of blocks, one per thing to decide, with a line between. */
+.card2{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;align-content:start;display:grid}
+.block{display:grid;gap:8px;padding:14px 16px;min-width:0;justify-items:stretch}
+.card2>.block+.block,.card2>.block+form,.card2>form+.block{border-top:1px solid var(--line)}
+.block h3{font-family:var(--display);font-size:17px;margin:0}
+.block p{margin:0}
+.lab{font-size:15px;font-weight:600;display:grid;gap:5px;min-width:0}
+.lab input,.lab select{font-size:14px;font-weight:400}
+.labrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.effect{margin:0;font-size:13px;color:var(--muted)}
+.effect.pad{padding:0 10px}
+.aside{font-size:13px;background:var(--bg);border-radius:8px;padding:9px 11px}
+.shows{font-size:14px}
+.unsaved{font-size:12px;font-weight:600;color:var(--warm)}
+.stack2{display:grid;gap:14px;min-width:0;align-content:start}
+.narrow{max-width:72ch}
+.settings{display:grid;gap:14px;min-width:0}
+.settings input,.settings textarea{width:100%;background:var(--panel)}
+.settings textarea{min-height:0;font-size:14px}
+
+/* Two panes: pick on the left, change on the right. */
+.twocol{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:16px;align-items:start}
+.twocol.invite{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .split{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:860px){.split{grid-template-columns:1fr}}
+.listcol{padding:8px;gap:2px}
+.listcol h3{font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 2px;padding:0 10px}
+.listcol .primary{margin-bottom:4px}
+.listcol form{margin-top:8px}
+.row2{display:flex;align-items:center;gap:8px;text-align:left;border-color:transparent;background:transparent;padding:7px 10px}
+.row2:hover{background:var(--bg)}
+.row2[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.rowname{margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.dim{color:var(--muted)}
+.tag2{font-size:11.5px;font-weight:400;padding:0 6px;border-radius:5px;background:var(--chip);color:var(--muted)}
+.who{display:inline-flex;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 0;padding:0 10px;font-size:12px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:4px}
+.key .ic{width:14px;height:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:0;background:transparent}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg button:focus-visible{outline-offset:-3px}
+
+/* The invite as it will read, and the parts that can be put into it. */
+.preview{background:var(--accent-soft);border-radius:10px;padding:16px;display:grid;gap:10px;position:sticky;top:12px;min-width:0}
+.preview h3{font-family:var(--display);font-size:17px;margin:0}
+.bubble{margin:0;background:var(--panel);border-radius:12px 12px 12px 3px;padding:13px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:12.5px;padding:3px 9px;border-radius:999px}
+.savebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;bottom:12px;padding:11px 14px;border-radius:10px;background:var(--warm-soft);border:1px solid var(--warm)}
+.savebar span{margin-right:auto;font-weight:600}
+
+/* Help: an (i) that slides a panel in from the right. */
+.help{display:inline-grid;place-items:center;flex:none;padding:3px;border:0;border-radius:50%;background:transparent;color:var(--muted)}
+.help:hover,.help[aria-expanded="true"]{background:var(--accent-soft);color:var(--accent)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:10;width:min(360px,100%);overflow-y:auto;background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgb(0 0 0/.18);padding:20px;display:grid;gap:14px;align-content:start;transform:translateX(105%);visibility:hidden;transition:transform .2s,visibility .2s}
+/* Opening, it is visible at once, so it can take the keyboard. */
+.drawer.open{transform:none;visibility:visible;transition:transform .2s}
+.drawertop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.drawer h2{font-family:var(--display);font-size:20px;margin:0}
+.drawer section{margin-bottom:14px}
+.drawer h3{font-size:13px;color:var(--muted);margin:0 0 2px}
+.drawer p{margin:0}
+
+/* Lists, agents, and export and import. */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
+.panel h2{font-family:var(--display);font-size:22px;margin:0}
+.panel h3{font-size:15px;margin:0}
+.panel .sub{margin:0}
 .sidelist{display:grid;gap:4px}
 .sideitem{display:grid;gap:1px;text-align:left;background:transparent;border-color:transparent;padding:7px 10px}
 .sideitem:hover{background:var(--accent-soft)}
 .sideitem[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
-.item{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
-.item p{margin:0}
-.item.off,tr.off{opacity:.62}
+tr.off{opacity:.62}
 .line{display:flex;gap:8px;align-items:center;min-width:0}
 .wrapline{flex-wrap:wrap}
 .grow{flex:1 1 180px;min-width:0}
 input[type=text],input[type=date],input[type=number]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
-.item input[type=text],.addform input,.addform select,.settings input,.settings textarea,table input[type=text]{background:var(--panel)}
+.addform input,.addform select,table input[type=text]{background:var(--panel)}
 table input[type=text]{width:100%;min-width:140px}
 table input.short{min-width:90px}
 input.title{font-family:var(--display);font-size:20px;font-weight:600}
 select{max-width:100%}
-.ck{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ck{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
 .ck input,td input[type=checkbox],td input[type=radio]{width:16px;height:16px;accent-color:var(--accent);margin:0}
 /* An on-off switch: a checkbox drawn as a sliding knob, with the word On or Off beside it, so its
    state shows at a glance and never by colour alone. It is still a checkbox to a keyboard and to a
@@ -40,7 +148,7 @@ select{max-width:100%}
 .switch input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.switch input,.switch input::before{transition:none}}
 .pk{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
-.pk>span:first-child{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pk>span:first-child{font-size:13px;font-weight:600}
 .mv{display:inline-flex;gap:4px}
 .mv button{padding:3px 9px}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -54,19 +162,13 @@ button.danger{color:var(--bad)}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tbody tr:last-child td{border-bottom:0}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;white-space:nowrap;background:var(--bg)}
+th{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;background:var(--bg)}
 td.mid,th.mid{text-align:center}
 .nowrap{white-space:nowrap}
 .stack{display:grid;gap:10px;margin-top:6px;min-width:0}
 .stack>*{min-width:0;margin:0}
 code{font-family:var(--mono);font-size:.92em;padding:1px 5px;border-radius:4px;background:var(--panel);border:1px solid var(--line);overflow-wrap:anywhere}
-.legendlist{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:12px}
-.legendlist dt{font-weight:600}
-.legendlist dd{margin:0;color:var(--muted)}
-@media (max-width:520px){.legendlist{grid-template-columns:1fr}.legendlist dd{margin-bottom:6px}}
-.settings{display:grid;gap:14px;max-width:72ch}
-.settings textarea{min-height:180px;font-family:var(--mono);font-size:12.5px}
-.flash{margin:0;padding:9px 12px;border-radius:8px;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.flash{margin:0;padding:9px 12px;border-radius:8px;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok);position:sticky;top:8px;z-index:5}
 .flash.bad{background:var(--warm-soft);color:var(--bad);border-color:var(--bad)}
 .callout{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);display:grid;gap:6px}
 .callout p{margin:0}
@@ -78,3 +180,18 @@ code{font-family:var(--mono);font-size:.92em;padding:1px 5px;border-radius:4px;b
 .secret input{font-size:12.5px}
 ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .secret input.mono{font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+
+@media (max-width:1000px){.twocol,.twocol.invite,.split{grid-template-columns:1fr}.preview{position:static}}
+/* On a phone the menu sits above the screen, each group wrapping in a row of its own. */
+@media (max-width:720px){
+  .shell{grid-template-columns:1fr;gap:14px}
+  .rail{position:static;gap:8px}
+  .rail .group{display:flex;flex-wrap:wrap;gap:4px}
+  .rail p{width:100%;padding-bottom:0}
+  .rail button{padding:6px 9px;gap:7px}
+  .rail button[aria-current]{box-shadow:inset 0 -3px 0 var(--accent)}
+  .badge{margin-left:0}
+  .seg{grid-template-columns:1fr}
+  .seg button+button{border-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer.open{transition:none}}

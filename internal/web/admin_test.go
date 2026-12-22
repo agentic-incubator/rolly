@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -13,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/vector"
 )
 
 // The set-up screens are the owner's. Signed out, nothing is answered, and nothing reads a token.
@@ -24,7 +26,7 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 		t.Fatal("no token was made")
 	}
 	bearer := map[string]string{"Authorization": "Bearer " + made.Secret}
-	for _, path := range []string{"/api/admin", "/api/admin/setup"} {
+	for _, path := range []string{"/api/admin", "/api/admin/setup", "/api/admin/models"} {
 		if res := s.send(s.out, "GET", path, "", nil); res.StatusCode != http.StatusUnauthorized {
 			t.Errorf("GET %s without a session: %d, want 401", path, res.StatusCode)
 		}
@@ -64,15 +66,15 @@ func TestTheSetUpScreensNeedTheOwner(t *testing.T) {
 	if res.StatusCode != 200 || !strings.Contains(string(page), "/static/admin.js") || strings.Contains(string(page), "example.com") {
 		t.Errorf("GET /admin: %d", res.StatusCode)
 	}
-	// It opens on Settings, the first of its sections.
-	if first := regexp.MustCompile(`data-tab="([a-z]+)"`).FindStringSubmatch(string(page)); first == nil || first[1] != "settings" {
-		t.Errorf("the first section is %v, want settings", first)
+	// It opens on the name and list, the first of its sections.
+	if first := regexp.MustCompile(`data-tab="([a-z]+)"`).FindStringSubmatch(string(page)); first == nil || first[1] != "rolodex" {
+		t.Errorf("the first section is %v, want rolodex", first)
 	}
-	// The same lock, open, is the way back.
+	// The same sprocket, turning, is the way back.
 	if !regexp.MustCompile(`<a class="iconbtn corner" id="unlocked" href="/" aria-label="Set-up is open\. Back to the rolodex"`).Match(page) {
-		t.Error("the set-up page has no named open-lock link back to the rolodex")
+		t.Error("the set-up page has no named link back to the rolodex")
 	}
-	// The way in is the lock in the rolodex's corner. A picture alone says nothing to a screen
+	// The way in is the sprocket in the rolodex's corner. A picture alone says nothing to a screen
 	// reader, so the link carries its name.
 	res = s.send(s.out, "GET", "/", "", nil)
 	home, _ := io.ReadAll(res.Body)
@@ -559,5 +561,34 @@ func TestWhatAgentsChangedIsListedAndCanBeUndone(t *testing.T) {
 		if res := s.send(c.client, "GET", "/api/admin/activity", "", c.head); res.StatusCode != http.StatusUnauthorized {
 			t.Errorf("the activity list for %s: %d, want 401", name, res.StatusCode)
 		}
+	}
+}
+
+// The model list comes from the server at the saved address. A stopped server is told in words.
+func TestTheModelListAsksTheSavedAddress(t *testing.T) {
+	s := newSite(t)
+	model := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/tags":
+			_, _ = io.WriteString(w, `{"models":[{"name":"pretend-embed","capabilities":["embedding"]}]}`)
+		case "/api/show":
+			_, _ = io.WriteString(w, `{"model_info":{"bert.embedding_length":384}}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	s.call("POST", "/api/admin/settings", `{"values":{"meaning_url":"`+model.URL+`/v1"}}`, nil)
+	var got struct {
+		Models  []vector.Model
+		Problem string
+	}
+	s.call("GET", "/api/admin/models", "", &got)
+	if got.Problem != "" || len(got.Models) != 1 || got.Models[0].Dimensions != 384 {
+		t.Errorf("got %+v", got)
+	}
+	model.Close()
+	s.call("GET", "/api/admin/models", "", &got)
+	if got.Problem == "" {
+		t.Error("a stopped model server was not reported")
 	}
 }

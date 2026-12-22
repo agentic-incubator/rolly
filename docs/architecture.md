@@ -361,7 +361,7 @@ The lists and fields that were fixed in the old page become things you edit in a
 | **Views** | "Warm or closer", "No email yet", "Ready to invite" | The filter menu, the `run_view` agent tool |
 | **Settings** | Your name, the page title, the invite wording | Screen text and templates |
 
-You reach all of this from the lock in the rolodex's top right corner. The browser draws the screens; the rules
+You reach all of this from the sprocket in the rolodex's top right corner. The browser draws the screens; the rules
 live in the program, which tells the browser what each list allows.
 
 ```mermaid
