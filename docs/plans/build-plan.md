@@ -67,7 +67,9 @@ unmerge, and re-import without losing edits.
 - **Removed photos stay on disk** so a removal can be undone. Clearing out photo files nothing points
   at was pencilled in for step 5 and did not come with it. It deletes files, so it waits for the
   owner to ask for it.
-- **macOS and Linux only so far.** Windows has not been built or tested.
+- **No person has run rolly on Windows.** Since 2026-12-21 it is built for Windows and its tests
+  pass on a Windows machine in the checks, but nobody has opened the screens there. On Windows
+  `rolly doctor` cannot check who else may open the data folder, and says so.
 - **The pre-commit check is not switched on.** `.githooks/pre-commit` refuses a commit that would add
   data files. Turning it on changes this clone's git settings (`git config core.hooksPath .githooks`),
   so it is left for the owner to run. The same rules run as a test either way.
@@ -500,7 +502,7 @@ guide is written once installing works.
   and GoReleaser), and rolly copies their set-up.
 - A one-line installer that picks the right download, checks it against the checksum and puts it in
   place, and a check that installs rolly the way a person would on all three systems.
-- Windows, run and tested for the first time. Today it only builds.
+- Windows, run and tested for the first time.
 - The install guide.
 
 To settle with the owner inside this step:
@@ -545,6 +547,11 @@ computer.
   (GoReleaser empties `dist/` first). It made all six downloads, each about 7 MB and each holding
   the program, `LICENSE`, `THIRD_PARTY_NOTICES.txt` and the README. The Mac one ran, said its
   version, and printed the same notices as the file beside it.
+- **Windows.** Since 2026-12-21 the checks build rolly for Windows and run its tests on a Windows
+  machine, and they pass. Getting there fixed one fault: `rolly doctor` read a file's mode bits
+  to say who else may open the data folder, and Windows does not use those bits, so there it now
+  says it cannot check and tells the user to keep the folder inside their own user folder. The
+  race detector is left to the Linux and Mac machines. No person has run rolly on Windows yet.
 - **Not run yet:** the release workflow itself. release-please, the upload and the signed build
   record have never run for rolly; the first release is their first run, and it needs the owner's
   yes. Once the workflow is on `main`, a bot opens the "chore: release" pull request by itself;
