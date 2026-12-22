@@ -1,0 +1,74 @@
+# Releases are driven by release-please. Every push to main updates one "chore: release X.Y.Z" pull
+# request with the next version and its CHANGELOG entry, built from Conventional Commit titles.
+# Merging that pull request tags the release, and the goreleaser job below then builds macOS, Linux
+# and Windows and uploads the archives with checksums.txt. The tag is made with GITHUB_TOKEN, which
+# does not start other workflows, so the build runs here and not on a tag-push trigger.
+#
+# Borrowed from sully and willy. Homebrew is left out on purpose: the owner did not ask for it.
+#
+# One step needs the repository to be public, and is skipped while it is private:
+#   - the signed record of where the files were built (sully's workflow notes that on this plan
+#     GitHub only offers it for public repositories).
+# UNVERIFIED: none of this has run. Its first real run is the first release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  # The exact Go that builds the release, the same as mise.toml and ci.yml.
+  GO_VERSION: "1.27.5" # renovate: datasource=golang-version depName=go
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write # release-please labels its pull requests
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  goreleaser:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          fetch-depth: 0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: v2.20.3 # renovate: datasource=github-releases depName=goreleaser/goreleaser
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Attest where the release files were built (public repositories only)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ./dist/checksums.txt

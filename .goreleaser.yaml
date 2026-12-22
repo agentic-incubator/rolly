@@ -1,0 +1,38 @@
+# How a release's downloads are built. Borrowed from sully and willy.
+#
+# Never run GoReleaser in your working copy: it fills dist/, and `--clean` empties that folder first.
+# Try it in a throwaway clone instead (docs/plans/build-plan.md, step 9, says how).
+version: 2
+project_name: rolly
+
+builds:
+  - main: ./cmd/rolly
+    binary: rolly
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{.Version}}"]
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+
+# release-please writes the release notes and CHANGELOG.md; GoReleaser only adds the files.
+changelog:
+  disable: true
+
+release:
+  # Named here so the config does not depend on what the git remote happens to be called.
+  github:
+    owner: agentic-incubator
+    name: rolly
+  mode: keep-existing
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # The two licence files are also built into the program (`rolly licenses`).
+    files: [LICENSE, THIRD_PARTY_NOTICES.txt, README.md]
+
+checksum:
+  name_template: checksums.txt
