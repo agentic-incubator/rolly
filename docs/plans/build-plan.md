@@ -19,7 +19,7 @@ Standing rules for every step:
 | 5 | Admin screens | Done (approved 2026-12-19) |
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
-| 8 | Remote door | Built, reviewed, and tried once with Claude on the web on practice data. Waiting for the owner's yes |
+| 8 | Remote door | Done (approved 2026-12-21). Tried once with Claude on the web on practice data; not tried with ChatGPT or real data |
 | 9 | Packaging and releases | Waiting |
 | 10 | Explainer and docs | Waiting |
 
@@ -392,8 +392,8 @@ whether to try it with a tunnel they run.
 **Asks first:** yes, before anything listens beyond this computer.
 
 **How it went (2026-12-20).** Built, tested and reviewed, then tried once by the owner with Claude
-on the web and a practice rolodex. Not yet approved by the owner, and not tried with ChatGPT or
-with real data.
+on the web and a practice rolodex. Approved by the owner on 2026-12-21, with the untried parts
+kept as written limits: ChatGPT, Claude's phone app, real data, and "End" against a live app.
 
 - **The decision record came first** ([ADR-007](../adr/ADR-007-remote-door-sign-in.md)). The owner
   made three choices: a sign-in is approved in rolly on this computer; the owner picks what each

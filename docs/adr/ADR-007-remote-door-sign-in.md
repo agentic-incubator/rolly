@@ -6,8 +6,9 @@ button). Everything else is the builder's proposal, and is the owner's to change
 in-process and reviewed on 2026-12-20; the review changed parts of sections 3, 5, 6 and 8, and each
 change is marked. Tried once on 2026-12-20, by the owner's choice: **Claude on the web, a practice
 rolodex of made-up people, and a tunnel the owner ran** (see "The trial with Claude on the web").
-It is **not tried with ChatGPT, the phone app or real data**, and step 8 is not approved by the
-owner yet.
+It is **not tried with ChatGPT, the phone app or real data**. The owner approved build step 8 on
+2026-12-21, with those untried parts kept as written limits. That approval is of the step; the
+builder's proposals in this record stay the owner's to change.
 
 ## Context
 
