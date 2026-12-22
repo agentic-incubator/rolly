@@ -269,6 +269,8 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
   with a practice rolodex first (`rolly demo <new folder>`).
 - **You run a tunnel.** A tunnel is a program that gives this computer a public web address. rolly
   never starts one and never makes itself public. The tunnel's company can see what passes through it.
+  A free "quick" tunnel gets a new address every time it starts, and a new address ends every
+  connection. For more than a try-out, use a tunnel whose address stays the same.
 - **What an app looks up leaves your computer.** When a chat app looks someone up, that person's
   details go to the app's company as part of the chat.
 - **Only Claude and ChatGPT, and only what you approve.** rolly signs an app in only if it sends
