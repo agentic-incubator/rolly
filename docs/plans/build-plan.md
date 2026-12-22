@@ -5,9 +5,10 @@ An approval covers the step it was given for, not the one after.
 
 Standing rules for every step:
 
-- Commits were local only until 2026-12-21. That day the owner had the private repo made at
-  `agentic-incubator/rolly` and the approved work pushed as `main`. Since then, work goes on a
-  branch and a pull request, and nothing is merged into `main` without the owner's word.
+- Commits were local only until 2026-12-21. That day the owner had the repo made at
+  `agentic-incubator/rolly`, private at first, and the approved work pushed as `main`. Later the
+  same day the owner made the repo public. Since the first push, work goes on a branch and a pull
+  request, and nothing is merged into `main` without the owner's word.
 - Real contact data never enters git. Tests use made-up people.
 - Nothing binds beyond this computer while building or testing.
 - `go vet`, the tests and the linter pass before each commit.
@@ -22,7 +23,7 @@ Standing rules for every step:
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
 | 8 | Remote door | Done (approved 2026-12-21). Tried once with Claude on the web on practice data; not tried with ChatGPT or real data |
-| 9 | Packaging and releases | Waiting |
+| 9 | Packaging and releases | Started 2026-12-21. The licence, the notices and the release set-up are built; no release has been made |
 | 10 | Explainer and docs | Waiting |
 
 ## Step 1: Repo and write-up
@@ -490,9 +491,8 @@ releases are made with release-please, and each release offers ready-made downlo
 system. Homebrew is not needed. The owner placed this step before the explainer, so the install
 guide is written once installing works.
 
-- The GitHub repo. It exists since 2026-12-21: private, at `agentic-incubator/rolly`. The licence
-  (see the open questions) is settled first. A private repo's downloads reach only people let into
-  the repo, so this step must also say who is meant to download rolly, and how.
+- The GitHub repo. It exists since 2026-12-21 at `agentic-incubator/rolly`, and the owner made it
+  public that day, so anyone can fetch a release's downloads without signing in.
 - release-please, which reads the commit messages and works out the version number, the changelog
   and the tag.
 - Ready-made downloads for Mac, Linux and Windows, each for Intel and ARM chips, with a checksum
@@ -521,6 +521,39 @@ no Go, and the install check proves it on all three.
 **Asks first:** yes. Creating the repo, the first push and the first release all reach beyond this
 computer.
 
+**How it is going** (started 2026-12-21, on the owner's word):
+
+- **Who downloads.** The owner chose on 2026-12-21 that rolly goes public, and made the repo
+  public themselves the same day, before any release.
+- **The licence is MIT**, chosen by the owner on 2026-12-21, the same as willy and sully. The
+  copyright line reads "The rolly authors", as willy's reads "The willy authors"; that wording is
+  the builder's and is the owner's to change. Every library built into rolly allows it: four are
+  MIT, seven are BSD 3-Clause, and the SQLite engine is public domain.
+- **Notices.** The owner chose on 2026-12-21 that the licences of what rolly carries are built
+  into the program and also packed into each download. `rolly licenses` prints rolly's own licence
+  and then [THIRD_PARTY_NOTICES.txt](../../THIRD_PARTY_NOTICES.txt): the eleven Go libraries, Go
+  itself, the three typefaces and the Unicode licence for the sorting table. The file is made by
+  `go run ./internal/notices/gen` from licence files already on the computer, and a test fails when
+  it is out of date. It is about 128 KB. Lists of authors and contributors are left out; the
+  licence texts themselves name their copyright holders, as they must.
+- **The release set-up** is copied from sully and willy and cut down: release-please keeps one
+  "chore: release" pull request up to date and writes the changelog, and merging it tags the
+  release; GoReleaser then builds six downloads (Mac, Linux and Windows, each for Intel and ARM
+  chips) with a checksum file. Homebrew is left out, as the owner asked. A check on every pull
+  request keeps its title in the form the changelog is built from.
+- **A practice build** was run on 2026-12-21 in a throwaway copy, never in the working folder
+  (GoReleaser empties `dist/` first). It made all six downloads, each about 7 MB and each holding
+  the program, `LICENSE`, `THIRD_PARTY_NOTICES.txt` and the README. The Mac one ran, said its
+  version, and printed the same notices as the file beside it.
+- **Not run yet:** the release workflow itself. release-please, the upload and the signed build
+  record have never run for rolly; the first release is their first run, and it needs the owner's
+  yes. Once the workflow is on `main`, a bot opens the "chore: release" pull request by itself;
+  merging that pull request is what publishes.
+- **Still to build:** the one-line installer, the check that installs rolly the way a person would
+  on all three systems, and the install guide.
+- **Still to settle with the owner:** where the data goes for someone who installed a download,
+  and the "unknown developer" warnings.
+
 ## Step 10: Explainer and docs
 
 - The explainer page in willy's style.
@@ -533,10 +566,10 @@ computer.
 
 Not decided yet. Each will be put to the owner when its step needs it.
 
-- **Licence.** willy and sully are MIT.
-- **Public or private repo.** Settled for now by the owner on 2026-12-21: a private repo under the
-  `agentic-incubator` organization, with the owner's own GitHub account as the author. Whether it
-  becomes public later is not decided. Step 9 needs the licence, and an answer to who downloads.
+- **Licence.** Settled by the owner on 2026-12-21: MIT, like willy and sully.
+- **Public or private repo.** Settled by the owner on 2026-12-21: a repo under the
+  `agentic-incubator` organization, with the owner's own GitHub account as the author. It was made
+  private that morning, and the owner made it public later the same day.
 - **Themes.** Sorting people into groups by what is known about them. Parked by the owner on
   2026-12-19. The second trial in ADR-005 says what it would take: vectors made for grouping, a way
   to choose how many groups, names for them, and a try on real notes.
