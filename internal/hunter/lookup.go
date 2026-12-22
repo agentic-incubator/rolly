@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/url"
 	"strings"
+	"unicode"
 )
 
 // The two lookups rolly uses. Each sends only what finds the person, and reads only the few facts
@@ -101,7 +102,15 @@ func (c *Client) Find(ctx context.Context, q Query) (Answer, error) {
 
 // fact is one value from Hunter, on one line and never long.
 func fact(s string) string {
+	// Control and hidden format characters are dropped: they could rewrite what a terminal shows. The
+	// two joiners stay, because some names are spelled with them.
 	s = strings.Join(strings.Fields(s), " ")
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) && r != '\u200c' && r != '\u200d' {
+			return -1
+		}
+		return r
+	}, s)
 	if r := []rune(s); len(r) > 200 {
 		return string(r[:200])
 	}

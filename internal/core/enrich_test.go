@@ -103,3 +103,35 @@ func TestHunterIsForTheOwner(t *testing.T) {
 		t.Error("an agent removed it:", err)
 	}
 }
+
+func TestABlockOutlivesUndoingAMerge(t *testing.T) {
+	s, ctx := newService(t)
+	add := func(name string) string {
+		id, _, err := s.AddContact(ctx, Owner, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	first, second := add("Pat Example"), add("Pat Sample")
+	if _, _, err := s.Merge(ctx, Owner, first, second); err != nil {
+		t.Fatal(err)
+	}
+	run, err := s.StartRun(ctx, Owner, []string{"role"}, 10, []string{first})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.RecordLookup(ctx, Owner, run, RunItem{ContactID: first, State: ItemBlocked}, 0, "2030-01-02"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Unmerge(ctx, Owner, first, second); err != nil {
+		t.Fatal(err)
+	}
+	memory, err := s.LookupMemory(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if memory[second].Outcome != ItemBlocked {
+		t.Errorf("the block was lost: %+v", memory)
+	}
+}

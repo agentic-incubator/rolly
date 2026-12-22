@@ -207,10 +207,28 @@ func (s *Service) RecordLookup(ctx context.Context, actor Actor, runID int64, it
 		if item.State != ItemFound && item.State != ItemNothing && item.State != ItemBlocked {
 			return nil
 		}
-		_, err := w.tx.ExecContext(ctx, `INSERT INTO hunter_asked (contact_id, asked_on, outcome) VALUES (?, ?, ?)
-			ON CONFLICT (contact_id) DO UPDATE SET asked_on = excluded.asked_on, outcome = excluded.outcome
-			WHERE hunter_asked.outcome <> 'blocked'`, item.ContactID, today, item.State)
-		return err
+		// A block is the person's own wish, so it is kept under every card merged into theirs: undoing
+		// a merge must not let them be asked about again.
+		ids := []string{item.ContactID}
+		if item.State == ItemBlocked {
+			f, err := loadFamily(ctx, w.tx)
+			if err != nil {
+				return err
+			}
+			for _, other := range f.order {
+				if other != item.ContactID && f.root[other] == item.ContactID {
+					ids = append(ids, other)
+				}
+			}
+		}
+		for _, id := range ids {
+			if _, err := w.tx.ExecContext(ctx, `INSERT INTO hunter_asked (contact_id, asked_on, outcome) VALUES (?, ?, ?)
+				ON CONFLICT (contact_id) DO UPDATE SET asked_on = excluded.asked_on, outcome = excluded.outcome
+				WHERE hunter_asked.outcome <> 'blocked'`, id, today, item.State); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
