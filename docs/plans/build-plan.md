@@ -23,7 +23,7 @@ Standing rules for every step:
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
 | 8 | Remote door | Done (approved 2026-12-21). Tried once with Claude on the web on practice data; not tried with ChatGPT or real data |
-| 9 | Packaging and releases | Started 2026-12-21. The licence and the notices are built; the release set-up comes next; no release has been made |
+| 9 | Packaging and releases | Started 2026-12-21. The licence, the notices and the release set-up are built; no release has been made |
 | 10 | Explainer and docs | Waiting |
 
 ## Step 1: Repo and write-up
@@ -538,14 +538,26 @@ computer.
   `go run ./internal/notices/gen` from licence files already on the computer, and a test fails when
   it is out of date. It is about 128 KB. Lists of authors and contributors are left out; the
   licence texts themselves name their copyright holders, as they must.
+- **The release set-up** is copied from sully and willy and cut down: release-please keeps one
+  "chore: release" pull request up to date and writes the changelog, and merging it tags the
+  release; GoReleaser then builds six downloads (Mac, Linux and Windows, each for Intel and ARM
+  chips) with a checksum file. Homebrew is left out, as the owner asked. A check on every pull
+  request keeps its title in the form the changelog is built from.
+- **A practice build** was run on 2026-12-21 in a throwaway copy, never in the working folder
+  (GoReleaser empties `dist/` first). It made all six downloads, each about 7 MB and each holding
+  the program, `LICENSE`, `THIRD_PARTY_NOTICES.txt` and the README. The Mac one ran, said its
+  version, and printed the same notices as the file beside it.
 - **Windows.** Since 2026-12-21 the checks build rolly for Windows and run its tests on a Windows
   machine, and they pass. Getting there fixed one fault: `rolly doctor` read a file's mode bits
   to say who else may open the data folder, and Windows does not use those bits, so there it now
   says it cannot check and tells the user to keep the folder inside their own user folder. The
   race detector is left to the Linux and Mac machines. No person has run rolly on Windows yet.
-- **Still to build:** the release set-up (release-please and GoReleaser, copied from sully and
-  willy), the one-line installer, the check that installs rolly the way a person would on all
-  three systems, and the install guide. No release has been made.
+- **Not run yet:** the release workflow itself. release-please, the upload and the signed build
+  record have never run for rolly; the first release is their first run, and it needs the owner's
+  yes. Once the workflow is on `main`, a bot opens the "chore: release" pull request by itself;
+  merging that pull request is what publishes.
+- **Still to build:** the one-line installer, the check that installs rolly the way a person would
+  on all three systems, and the install guide.
 - **Still to settle with the owner:** where the data goes for someone who installed a download,
   and the "unknown developer" warnings.
 

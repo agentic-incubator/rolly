@@ -7,9 +7,8 @@ and log what happened over MCP. It holds other people's personal details, so the
 **Where things stand:** build step 8 of 10 (the opt-in remote door, ADR-007) was approved by the
 owner on 2026-12-21. The owner tried it once on 2026-12-20 with Claude on the web, a practice
 rolodex and a tunnel they ran; it has not been tried with ChatGPT or with real data. Step 9
-(packaging and releases) was started on 2026-12-21: the licence is MIT and the notices are built.
-The release set-up comes next, and no release has been made. The first release needs the owner's
-yes. Step 7 (pattern reports,
+(packaging and releases) was started on 2026-12-21: the licence is MIT, the notices and the release
+set-up are built, and no release has been made. The first release needs the owner's yes. Step 7 (pattern reports,
 meaning-based search and the RuVector trial) was approved on 2026-12-19.
 After two RuVector trials (ADR-005) the owner decided on
 2026-12-19 to leave RuVector out: rolly has one engine for meaning-based search, the built-in one.
@@ -45,7 +44,8 @@ before changing anything.
 - **Push, open a pull request or merge** without the owner's word. The repo is public since
   2026-12-21, at `agentic-incubator/rolly`, so everything pushed can be read by anyone. Work goes on
   a branch, and nothing reaches `main` unless the owner says so.
-- **Release** without the owner's word. Publishing a release is the owner's to do.
+- **Release** without the owner's word. Merging the "chore: release" pull request publishes a
+  release. Leave it for the owner.
 
 ## Working
 
@@ -53,6 +53,8 @@ before changing anything.
   adding another.
 - After a library, a typeface or the sorting table changes, run `go run ./internal/notices/gen`. It
   rewrites `THIRD_PARTY_NOTICES.txt`, which is built into the program; a test fails until you do.
+- Never run GoReleaser in this folder. It fills `dist/`, and `--clean` empties that folder first.
+  Try a release build in a throwaway copy.
 - The web screens are plain HTML, CSS and JavaScript built into the program. No build step, and
   nothing loaded from the internet at run time.
 - Every read and change goes through `internal/core`. The web app and the MCP server never write to
@@ -125,6 +127,10 @@ before changing anything.
 | `internal/repocheck/` | One test: git tracks no personal data |
 | `.githooks/pre-commit` | Refuses a commit that adds data files, a backup, a set-up file or a copy made before an upgrade. Each clone turns it on: `git config core.hooksPath .githooks` |
 | `.github/workflows/ci.yml` | The checks CI runs: tidy, vet, lint, tests, builds |
+| `.github/workflows/release.yml` | Keeps the "chore: release" pull request up to date; when the owner merges it, builds and uploads the downloads |
+| `.github/workflows/pr-title.yml` | Checks a pull request's title is a Conventional Commit, because the changelog is built from titles |
+| `.goreleaser.yaml` | How the downloads are built: six systems, a checksum file, the licence files packed in |
+| `release-please-config.json`, `.release-please-manifest.json` | How the next version number and the changelog are worked out |
 | `mise.toml` | The Go and linter versions this repo is built with |
 | `docs/adr/` | Decision records |
 | `docs/architecture.md` | How rolly is put together |
