@@ -444,8 +444,10 @@ with real data.
   then undid, and renewed its one-hour token twice by itself over six hours. The trial found one
   fault: Save on the remote door's form sent an old copy of the form, so switching the door on the
   first time answered "the remote door is off". That is fixed and was checked by hand; the form has
-  no automated test. The owner also asked for two changes to the screens while trying it: room
-  under the corner buttons, and Agents last in the set-up sections. The full account is in ADR-007.
+  no automated test. The owner also asked for three changes to the screens while trying it: room
+  under the corner buttons, Agents last in the set-up sections, and an on-off switch in place of
+  the door's tick box. The tunnel did not last the night, so "End" was not seen refusing a real
+  app. The full account is in ADR-007.
 - **A lesson from the trial that is not about the door.** A coding agent on this computer, asked
   the look-up by mistake, read the practice folder from disk and wrote to its database as the
   owner. The door's rules do not hold a program that can open the data folder.
