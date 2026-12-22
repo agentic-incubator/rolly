@@ -46,6 +46,7 @@ go build -o rolly ./cmd/rolly
 | `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
 | `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
 | `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
+| `rolly licenses` | Prints rolly's licence and the licences of everything built into it. |
 | `rolly import page <folder>` | Brings in a copy of the rolodex page's data: contacts, your marks, LinkedIn connections and photos. |
 | `rolly import linkedin <Connections.csv>` | Brings in a LinkedIn connections file. |
 | `rolly import photos <photos-thumbs.json>` | Brings in a photos file. |
@@ -339,6 +340,12 @@ repo's history. A test fails, and a commit check can refuse, if a data file is e
 backup file holds the same details, so keep it as private as the folder itself. One limit is worth knowing: when a cloud AI looks someone up, that person's details go
 to that AI's company as part of the chat. Only a model running on your own computer keeps a lookup
 fully private.
+
+## Licence
+
+rolly is free software under the [MIT licence](LICENSE). The libraries, typefaces and sorting table
+built into it keep their own licences, gathered in [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
+`rolly licenses` prints both, so every copy of the program carries them.
 
 ## Thanks
 
