@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/remote"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/remote"
 )
 
 // Every address in these tests is made up, except the return address, which is the one the hosted

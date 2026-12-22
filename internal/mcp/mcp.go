@@ -35,7 +35,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/core"
 )
 
 // Protocol revisions this server speaks.

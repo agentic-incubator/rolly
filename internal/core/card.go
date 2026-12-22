@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // Invite is the newsletter helper for one person. rolly never sends anything: Text is a draft for the

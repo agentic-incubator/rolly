@@ -37,8 +37,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/mcp"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/mcp"
 )
 
 // How long the short-lived things last, and how many there may be.

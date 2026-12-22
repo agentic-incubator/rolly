@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/pacphi/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/core"
 )
 
 // MimeType is what a browser should be told the file is.

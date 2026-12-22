@@ -24,7 +24,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // DefaultName is the folder `rolly init` makes when it is not told where: .rolly in the folder it is

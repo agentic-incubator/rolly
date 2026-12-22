@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 // Get returns one person as the owner sees them.

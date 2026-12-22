@@ -6,7 +6,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/pacphi/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/core"
 )
 
 // cmdInsights prints one pattern report, or says which reports there are.

@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/pagerules"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/pagerules"
 )
 
 const fieldChannels = meta.FieldChannels

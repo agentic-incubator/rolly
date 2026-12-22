@@ -8,11 +8,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/pacphi/rolly/internal/backup"
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/datadir"
-	"github.com/pacphi/rolly/internal/meta"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/backup"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/datadir"
+	"github.com/agentic-incubator/rolly/internal/meta"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // gitProblem turns how git sees the data folder into what to say about it. ok is false when the

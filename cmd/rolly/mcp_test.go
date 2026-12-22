@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/core"
-	"github.com/pacphi/rolly/internal/datadir"
-	"github.com/pacphi/rolly/internal/store"
+	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/datadir"
+	"github.com/agentic-incubator/rolly/internal/store"
 )
 
 // makeToken makes a token in a practice rolodex, the way the set-up screens do.

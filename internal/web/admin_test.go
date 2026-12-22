@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pacphi/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/core"
 )
 
 // The set-up screens are the owner's. Signed out, nothing is answered, and nothing reads a token.
