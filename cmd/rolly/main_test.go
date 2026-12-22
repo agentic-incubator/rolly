@@ -386,13 +386,14 @@ func TestDoctorSpeaksUp(t *testing.T) {
 
 func TestCommandLine(t *testing.T) {
 	w := newWorld(t)
-	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find", "show", "insights")
+	wantAll(t, w.ok("help"), "Commands:", "init", "doctor", "import", "backup", "find", "show", "insights", "licenses")
 	wantAll(t, w.ok("help", "import"), "rolly import page <folder>", "rolly import linkedin")
 	wantAll(t, w.ok("find", "--help"), "rolly find")
 	wantAll(t, w.ok("--version"), "rolly dev (database version 5)")
+	wantAll(t, w.ok("licenses"), "under the MIT licence", "MIT License", "Copyright (c) 2026 The rolly authors", "Third-party notices for rolly", "modernc.org/sqlite v", "SIL OPEN FONT LICENSE", "UNICODE LICENSE V3")
 	for _, args := range [][]string{{}, {"fly"}, {"--nope"}, {"init", "extra"}, {"import"}, {"import", "fax", "x"}, {"import", "page"}, {"import", "page", "x", "--marks", "sometimes"},
 		{"find", "--limit", "0"}, {"find", "--limit", "9999"}, {"find", "--wat"}, {"find", "--offset", "-1"}, {"show"}, {"show", "a", "b"}, {"meta"}, {"meta", "paint"}, {"meta", "source"}, {"meta", "source", "x"},
-		{"meta", "source", "x", "--core", "maybe"}, {"meta", "set", "owner_name"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}} {
+		{"meta", "source", "x", "--core", "maybe"}, {"meta", "set", "owner_name"}, {"backup", "extra"}, {"doctor", "extra"}, {"version", "extra"}, {"licenses", "extra"}} {
 		if _, errOut, code := w.rolly(args...); code != exitUsage || errOut == "" {
 			t.Errorf("rolly %v: want a usage error, got exit %d %q", args, code, errOut)
 		}
