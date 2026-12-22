@@ -63,6 +63,7 @@ type Contact struct {
 	MergedInto      string         `json:"merged_into,omitempty"` // set when this person was folded into another
 	Merged          []MergeReceipt `json:"merged,omitempty"`      // what was folded into this person
 	Photo           *PhotoRef      `json:"photo,omitempty"`
+	Hunter          *ContactHunter `json:"hunter,omitempty"` // nil when Hunter said nothing
 	Interactions    int            `json:"interactions"`
 	LastInteraction *Interaction   `json:"last_interaction,omitempty"`
 }

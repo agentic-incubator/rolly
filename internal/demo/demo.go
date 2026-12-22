@@ -199,7 +199,35 @@ func Fill(ctx context.Context, s *core.Service, scratch string) error {
 	if _, _, err = s.Merge(ctx, core.Owner, "d15", "d16"); err != nil {
 		return err
 	}
-	return patterns(ctx, s)
+	if err := patterns(ctx, s); err != nil {
+		return err
+	}
+	return filledByHunter(ctx, s)
+}
+
+// filledByHunter gives two people a made-up answer from Hunter, so the practice rolodex shows what
+// filling gaps looks like. Nothing was asked of anyone.
+func filledByHunter(ctx context.Context, s *core.Service) error {
+	day := s.Now().In(s.Zone).Format("2006-01-02")
+	for _, p := range []struct {
+		id string
+		in core.Enrichment
+	}{
+		{"g01", core.Enrichment{
+			Fields: map[string]any{meta.FieldRole: "Product designer", meta.FieldCompany: "Example Studio", meta.FieldPhones: []any{"+1 555 0100"}},
+			Lookup: core.Lookup{Date: day, Kind: "enrichment"},
+		}},
+		{"g03", core.Enrichment{
+			Fields:  map[string]any{meta.FieldEmails: []any{"cara.at.work@example.org"}},
+			Waiting: map[string]any{meta.FieldRole: "Head of programmes", meta.FieldLocation: "Leeds"},
+			Lookup:  core.Lookup{Date: day, Kind: "email_finder", Score: 72, Email: "inferred"},
+		}},
+	} {
+		if _, err := s.AddEnrichment(ctx, core.Owner, p.id, p.in); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // patterns gives four people a history with a shape, so that every pattern report has something to

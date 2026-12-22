@@ -88,8 +88,8 @@ func TestStarterMatchesThePage(t *testing.T) {
 	if got := m.Default(VocabCloseness); got != "not_rated" {
 		t.Errorf("default closeness = %q", got)
 	}
-	if len(m.Views) != 14 {
-		t.Errorf("%d starter views, want the page's 14", len(m.Views))
+	if len(m.Views) != 15 {
+		t.Errorf("%d starter views, want the page's 14 and \"Enriched by Hunter\"", len(m.Views))
 	}
 	var searchable []string
 	for _, f := range m.Fields {

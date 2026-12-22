@@ -803,24 +803,42 @@ type SettingInfo struct {
 	Label string `json:"label"`
 	Hint  string `json:"hint"`
 	Long  bool   `json:"long,omitempty"` // a few lines of text
+	// Default is what "Reset to defaults" puts back. Only some settings offer it.
+	Default string `json:"default,omitempty"`
 }
 
 // SettingInfos are the settings, in the order the screen shows them.
 var SettingInfos = []SettingInfo{
-	{meta.SettingTitle, "Title", "The heading at the top of the rolodex and the name of the Excel file.", false},
-	{meta.SettingDescription, "Description", "The line under the heading.", false},
-	{meta.SettingOwnerName, "Your first name", "Signs the invite.", false},
-	{meta.SettingNewsletterName, "Newsletter name", "Named in the invite.", false},
-	{meta.SettingSignupURL, "Sign-up link", "Where the invite sends people. It must start with https:// or http://.", false},
-	{meta.SettingInviteTemplate, "Invite wording", "The text \"Copy invite\" copies. These are filled in for each person: {first_name}, {owner_name}, {where}, {hint}, {newsletter_name}, {signup_url}.", true},
-	{meta.SettingPageSize, "People per page", "How many people the list shows before \"Show more\". Between 20 and 1000.", false},
-	{meta.SettingColdDays, "Going cold after", "How many days with nothing logged before someone you rated warm or closer counts as going cold. Between 7 and 3650.", false},
-	{meta.SettingMeaningModel, "Meaning search: model", "The name of an embedding model on this computer, for example nomic-embed-text. Leave it empty to keep meaning-based search off. After changing it, make the index again.", false},
-	{meta.SettingMeaningURL, "Meaning search: address", "Where that model's server listens. It must be on this computer: Ollama is at http://127.0.0.1:11434/v1, LM Studio at http://127.0.0.1:1234/v1.", false},
+	{Key: meta.SettingTitle, Label: "Title", Hint: "The heading at the top of the rolodex and the name of the Excel file."},
+	{Key: meta.SettingDescription, Label: "Description", Hint: "The line under the heading."},
+	{Key: meta.SettingOwnerName, Label: "Your first name", Hint: "Signs the invite."},
+	{Key: meta.SettingNewsletterName, Label: "Newsletter name", Hint: "Named in the invite."},
+	{Key: meta.SettingSignupURL, Label: "Sign-up link", Hint: "Where the invite sends people. It must start with https:// or http://."},
+	{Key: meta.SettingInviteTemplate, Label: "Invite wording", Hint: "The text \"Copy invite\" copies. These are filled in for each person: {first_name}, {owner_name}, {where}, {hint}, {newsletter_name}, {signup_url}.", Long: true},
+	{Key: meta.SettingPageSize, Label: "People per page", Hint: "How many people the list shows before \"Show more\". Between 20 and 1000."},
+	{Key: meta.SettingColdDays, Label: "Going cold after", Hint: "How many days with nothing logged before someone you rated warm or closer counts as going cold. Between 7 and 3650."},
+	{Key: meta.SettingMeaningModel, Label: "Meaning search: model", Hint: "The name of an embedding model on this computer, for example nomic-embed-text. Leave it empty to keep meaning-based search off. After changing it, make the index again."},
+	{Key: meta.SettingMeaningURL, Label: "Meaning search: address", Hint: "Where that model's server listens. It must be on this computer: Ollama is at http://127.0.0.1:11434/v1, LM Studio at http://127.0.0.1:1234/v1."},
+}
+
+func init() {
+	for _, n := range meta.HunterNumbers {
+		SettingInfos = append(SettingInfos, SettingInfo{Key: n.Key, Label: n.Label, Hint: n.Hint, Default: strconv.Itoa(n.Default)})
+	}
 }
 
 // checkSetting checks one setting's new value and returns it tidied.
 func checkSetting(key, value string) (string, error) {
+	for _, n := range meta.HunterNumbers {
+		if n.Key != key {
+			continue
+		}
+		v, err := strconv.Atoi(strings.TrimSpace(value))
+		if err != nil || v < n.Min || v > n.Max {
+			return "", fmt.Errorf("%w: \"%s\" must be a whole number between %d and %d", ErrInvalid, n.Label, n.Min, n.Max)
+		}
+		return strconv.Itoa(v), nil
+	}
 	switch key {
 	case meta.SettingInviteTemplate:
 		value = strings.ReplaceAll(value, "\r\n", "\n")
@@ -863,6 +881,14 @@ func checkSetting(key, value string) (string, error) {
 			return "0", nil
 		}
 		return "", fmt.Errorf("%w: the remote door is either on or off", ErrInvalid)
+	case meta.SettingHunterOn:
+		switch strings.ToLower(strings.TrimSpace(value)) {
+		case "1", "on", "true", "yes":
+			return "1", nil
+		case "", "0", "off", "false", "no":
+			return "0", nil
+		}
+		return "", fmt.Errorf("%w: Hunter is either on or off", ErrInvalid)
 	case meta.SettingRemoteAddress:
 		return checkRemoteAddress(value)
 	case meta.SettingSignupURL:

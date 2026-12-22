@@ -43,7 +43,7 @@ type site struct {
 	out     *http.Client // not signed in
 }
 
-func newSite(t *testing.T) *site {
+func newSite(t *testing.T, change ...func(*Config)) *site {
 	t.Helper()
 	ctx := context.Background()
 	dir := t.TempDir()
@@ -66,7 +66,11 @@ func newSite(t *testing.T) *site {
 		t.Fatal(err)
 	}
 	door := remote.New(svc, mcp.New(svc, "test", io.Discard), time.Now, io.Discard)
-	srv, err := New(Config{Core: svc, DB: db, Folders: f, Now: time.Now, Remote: door, RemoteLocal: "http://127.0.0.1:1"})
+	cfg := Config{Core: svc, DB: db, Folders: f, Now: time.Now, Remote: door, RemoteLocal: "http://127.0.0.1:1"}
+	for _, c := range change {
+		c(&cfg)
+	}
+	srv, err := New(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}

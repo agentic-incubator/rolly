@@ -25,6 +25,9 @@ type recordData struct {
 	Memberships *[]Membership     `json:"memberships,omitempty"` // nil means "says nothing about sources"
 	IsNew       bool              `json:"is_new,omitempty"`      // edit layer: the owner added this person
 	Raw         map[string]string `json:"raw,omitempty"`         // LinkedIn: the row as it was read
+	NoFill      []string          `json:"no_fill,omitempty"`     // edit: boxes the owner emptied, so Hunter leaves them
+	Waiting     map[string]any    `json:"waiting,omitempty"`     // Hunter: answers the owner has not accepted
+	Lookup      *Lookup           `json:"lookup,omitempty"`      // Hunter: the receipt
 }
 
 type record struct {

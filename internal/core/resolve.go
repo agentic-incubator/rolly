@@ -91,6 +91,9 @@ type picture struct {
 	aliases []string
 	edited  bool
 	isNew   bool
+	hunter  []recordData    // what Hunter said, this person first, then anyone merged in
+	filled  map[string]bool // fields that hold something from Hunter
+	edits   map[string]bool // fields the owner's edit gave a value
 }
 
 // rebuild works out the cached picture again for the given contacts and everyone in their merge
@@ -178,12 +181,16 @@ func (s *Service) rebuild(ctx context.Context, tx *sql.Tx, m *meta.Meta, ids []s
 
 // resolveLayers does steps 1 to 4: sources, edit, marks.
 func resolveLayers(m *meta.Meta, row contactRow, recs []record) *picture {
-	p := &picture{row: row, fields: map[string]any{}}
-	var sources []record
+	p := &picture{row: row, fields: map[string]any{}, filled: map[string]bool{}, edits: map[string]bool{}}
+	var sources, hunter []record
 	var edit, mine *recordData
 	for i := range recs {
 		switch recs[i].layer {
 		case layerSource:
+			if recs[i].kind == kindHunter {
+				hunter = append(hunter, recs[i])
+				continue
+			}
 			sources = append(sources, recs[i])
 		case layerEdit:
 			edit = &recs[i].data
@@ -215,11 +222,19 @@ func resolveLayers(m *meta.Meta, row contactRow, recs []record) *picture {
 				delete(p.fields, k)
 			} else {
 				p.fields[k] = v
+				p.edits[k] = !empty(v)
 			}
 		}
 		if edit.Memberships != nil {
 			p.members = append([]Membership(nil), *edit.Memberships...)
 		}
+	}
+	var noFill []string
+	if edit != nil {
+		noFill = edit.NoFill
+	}
+	for _, h := range hunter {
+		layHunter(m, p, h.data, noFill)
 	}
 	if empty(p.fields[meta.FieldEvidenceLvl]) {
 		p.fields[meta.FieldEvidenceLvl] = m.Default(meta.VocabEvidence)
@@ -346,8 +361,10 @@ func fold(m *meta.Meta, a, s *picture) {
 				a.aliases = append(a.aliases, name)
 			}
 		case meta.MergeFill:
-			if empty(av) && !empty(sv) {
+			// What an import said beats what Hunter filled.
+			if !empty(sv) && (empty(av) || a.filled[fd.Key] && !s.filled[fd.Key]) {
 				a.fields[fd.Key] = sv
+				a.filled[fd.Key] = s.filled[fd.Key]
 			}
 		case meta.MergeMinRank:
 			ar, aok := m.Rank(fd.VocabKey, str(av))
@@ -357,8 +374,10 @@ func fold(m *meta.Meta, a, s *picture) {
 			}
 		case meta.MergeUnion:
 			a.fields[fd.Key] = unionList(fd.Type, list(av), list(sv))
+			a.filled[fd.Key] = a.filled[fd.Key] || s.filled[fd.Key]
 		}
 	}
+	a.hunter = append(a.hunter, s.hunter...)
 	for _, sm := range s.members {
 		merged := false
 		for i := range a.members {
@@ -529,6 +548,7 @@ func finish(m *meta.Meta, p *picture, root string, h historySummary, photos *pho
 	if root != p.row.id {
 		c.MergedInto = root
 	}
+	c.Hunter = hunterOf(p)
 	c.Staff = c.Str(meta.FieldStaffGroup) != ""
 	c.Photo = photos.of(c.ID, c.List(meta.FieldLinks))
 	// "Marked" is the page's test: the owner has set a channel, a status, a note, a rating or a

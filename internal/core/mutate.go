@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"slices"
 	"time"
 
 	"github.com/agentic-incubator/rolly/internal/meta"
@@ -237,7 +238,7 @@ func (w *writer) basePicture(contactID string) (*picture, error) {
 	}
 	var sources []record
 	for _, r := range recs[contactID] {
-		if r.layer == layerSource {
+		if r.layer == layerSource && r.kind != kindHunter {
 			sources = append(sources, r)
 		}
 	}
@@ -268,9 +269,14 @@ func (w *writer) saveEdit(contactID string, patch EditPatch) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
+	all, err := loadRecords(w.ctx, w.tx, []string{contactID})
+	if err != nil {
+		return 0, err
+	}
+	full := resolveLayers(w.m, base.row, all[contactID]) // what the card shows, Hunter included
 	next := &recordData{Fields: map[string]any{}}
 	if cur != nil {
-		next.IsNew, next.Memberships = cur.IsNew, cur.Memberships
+		next.IsNew, next.Memberships, next.NoFill = cur.IsNew, cur.Memberships, slices.Clone(cur.NoFill)
 		for k, v := range cur.Fields {
 			next.Fields[k] = v
 		}
@@ -289,6 +295,16 @@ func (w *writer) saveEdit(contactID string, patch EditPatch) (int64, error) {
 			if v == "" {
 				v = textUnnamed
 			}
+		}
+		// The edit form sends every box. One still showing what Hunter filled is not an edit:
+		// keeping it would leave Hunter's answer behind after the owner removes it.
+		if full.filled[key] && sameJSON(v, full.fields[key]) {
+			continue
+		}
+		// Emptying a box that showed something is a choice Hunter must not undo.
+		next.NoFill = slices.DeleteFunc(next.NoFill, func(k string) bool { return k == key })
+		if empty(v) && !empty(full.fields[key]) {
+			next.NoFill = append(next.NoFill, key)
 		}
 		next.Fields[key] = v
 	}

@@ -372,7 +372,7 @@ func (w *writer) storeLinkedIn(sum *ImportSummary, rows []pagerules.Row) error {
 // behind on an empty shell.
 func (w *writer) canLeave(contactID string, recordID int64) (bool, error) {
 	var others int
-	if err := w.tx.QueryRowContext(w.ctx, `SELECT count(*) FROM record WHERE contact_id = ? AND layer = 'source' AND id != ?`, contactID, recordID).Scan(&others); err != nil {
+	if err := w.tx.QueryRowContext(w.ctx, `SELECT count(*) FROM record WHERE contact_id = ? AND layer = 'source' AND source_kind != 'hunter' AND id != ?`, contactID, recordID).Scan(&others); err != nil {
 		return false, err
 	}
 	if others > 0 {
@@ -389,14 +389,14 @@ func (w *writer) dropIfEmpty(contactID string) error {
 		return err
 	}
 	var records int
-	if err := w.tx.QueryRowContext(w.ctx, `SELECT count(*) FROM record WHERE contact_id = ?`, contactID).Scan(&records); err != nil {
+	if err := w.tx.QueryRowContext(w.ctx, `SELECT count(*) FROM record WHERE contact_id = ? AND source_kind != 'hunter'`, contactID).Scan(&records); err != nil {
 		return err
 	}
 	owned, err := w.hasOwnerData(contactID)
 	if err != nil || records > 0 || owned || row.createdBy != KindImport {
 		return err
 	}
-	for _, stmt := range []string{`DELETE FROM membership WHERE contact_id = ?`, `DELETE FROM contact_resolved WHERE contact_id = ?`, `DELETE FROM embedding WHERE contact_id = ?`, `DELETE FROM contact WHERE id = ?`} {
+	for _, stmt := range []string{`DELETE FROM record WHERE contact_id = ?`, `DELETE FROM membership WHERE contact_id = ?`, `DELETE FROM contact_resolved WHERE contact_id = ?`, `DELETE FROM embedding WHERE contact_id = ?`, `DELETE FROM contact WHERE id = ?`} {
 		if _, err := w.tx.ExecContext(w.ctx, stmt, contactID); err != nil {
 			return err
 		}

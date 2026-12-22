@@ -64,6 +64,8 @@
   let comparing = false;      // the compare-and-merge screen is open in the card
   let lastFk = '';
   let lastRemoved = null;     // the history entry just removed, for Undo
+  let lastHunter = null;      // the Hunter data just removed, for Undo
+  let cardTab = 'contact';    // the part of the card being shown; it stays as you move between people
   let noteTimer = null;
   let notePending = null;
 
@@ -90,6 +92,7 @@
     clearTimeout(noteTimer); notePending = null; boot = null; listSeq++;   // answers still on their way are dropped
     list = {rows: [], total: 0, stats: null}; sel = null; card = null; cardJSON = '';
     mergeSel.length = 0; comparing = false; lastRemoved = null; st.q = ''; $('q').value = '';
+    document.dispatchEvent(new Event('rolly:wipe'));   // the fill-gaps box lives outside #app
     fill($('rows')); fill($('card')); fill($('stats')); fill($('mergeInfo'));
   }
   // A late answer that finds the session gone calls this again with no message; what the form
@@ -114,6 +117,7 @@
     const title = setting('title') || 'rolly';
     document.title = title;
     $('title').textContent = title;
+    $('hunterNote').hidden = setting('hunter_on') !== '1';
     $('description').textContent = setting('description') || 'The people you know, in one list. Everything here stays on this computer.';
     const core = choices('source').filter(o => flag(o, 'core'));
     for (const k of [...st.sources]) if (!core.some(o => o.key === k)) st.sources.delete(k);
@@ -151,7 +155,7 @@
     el.style.background = `hsl(${Number(row.hue) || 0} 35% 42%)`;
     return el;
   }
-  const TAG = {source: 'tag', closeness: 'tag cl', channel: 'tag ch'};
+  const TAG = {source: 'tag', closeness: 'tag cl', channel: 'tag ch', hunter: 'tag hu'};
 
   let listSeq = 0;
   async function refreshList() {
@@ -194,7 +198,7 @@
       h('div', {class: 'fill'},
         h('div', {class: 'nm'}, mergeMode ? h('input', {type: 'checkbox', class: 'mck', data: {mid: r.id, name: r.name}, checked: mergeSel.some(x => x.id === r.id), 'aria-label': 'Select to merge'}) : null, r.name),
         h('div', {class: 'meta'}, r.detail)),
-      h('div', {class: 'tags'}, (r.tags || []).map(t => h('span', {class: TAG[t.kind] || 'tag'}, t.label)))))
+      h('div', {class: 'tags'}, (r.tags || []).map(t => h('span', {class: TAG[t.kind] || 'tag', data: t.kind === 'hunter' ? {icon: 'filled'} : {}}, t.label)))))
       : h('div', {class: 'empty'}, 'No one matches these filters.'));
     box.scrollTop = keepTop;
     $('moreWrap').hidden = list.total <= list.rows.length;
@@ -217,7 +221,7 @@
   // ---- the card ----
 
   const sec = (title, ...kids) => h('div', {class: 'sec'}, h('h3', null, title), ...kids);
-  const copyLine = (shownText, copy) => h('div', {class: 'copyline'}, h('span', {class: 'mono'}, shownText), h('button', {type: 'button', data: {copy}}, 'Copy'));
+  const copyLine = (shownText, copy, icon) => h('div', {class: 'copyline'}, h('span', {class: 'mono', data: icon ? {icon} : {}}, shownText), h('button', {type: 'button', data: {copy}}, 'Copy'));
   const bare = u => u.replace(/^https?:\/\/(www\.)?/, '');
   // Only web links become links. Anything else a record holds under "links" is shown as plain text.
   const linkLine = u => /^https?:\/\//i.test(u) ? h('div', null, h('a', {href: u, target: '_blank', rel: 'noopener noreferrer'}, bare(u))) : h('div', {class: 'plainlink'}, u);
@@ -236,14 +240,14 @@
     const sum = log.length ? `${log.length} ${many(log.length, 'interaction', 'interactions')} \u00b7 last ${log[0].date}${kinds.length ? ' \u00b7 ' + kinds.join(', ') : ''}` : 'Nothing logged yet. Add calls, meetups, DMs and favours as bullets.';
     const items = log.map(l => l.id === editing ? h('li', null, entryForm(l)) : h('li', null,
       h('div', {class: 'lg-t'}, h('span', {class: 'lg-d'}, l.date || 'no date'), h('span', {class: 'lg-k'}, label('interaction_type', l.type)), l.text),
-      h('div', {class: 'lg-b'}, h('button', {type: 'button', data: {ledit: l.id}, 'aria-label': 'Edit this entry'}, 'Edit'), h('button', {type: 'button', data: {ldel: l.id}, 'aria-label': 'Remove this entry'}, '\u00d7'))));
+      h('div', {class: 'lg-b'}, h('button', {type: 'button', data: {ledit: l.id}, 'aria-label': 'Edit this entry'}, 'Edit'), h('button', {type: 'button', class: 'danger', data: {ldel: l.id}, 'aria-label': 'Remove this entry'}, '\u00d7'))));
     return [h('h3', null, 'Relationship history'), h('p', {class: 'logsum'}, sum), items.length ? h('ul', {class: 'log'}, items) : null, entryForm(null)];
   }
   function inviteKids() {
     const inv = card.invite || {};
     if (inv.subscribed) return [h('h3', null, 'Newsletter'), h('div', {class: 'note'}, inv.newsletter ? `Subscribed to ${inv.newsletter}.` : 'Subscribed to your newsletter.')];
     if (!inv.ready) return [];
-    return [h('h3', null, 'Newsletter invite'), h('textarea', {id: 'nlText', rows: '7', 'aria-label': 'Invite draft', value: inv.text || ''}),
+    return [h('h3', null, 'Newsletter invite'), h('textarea', {id: 'nlText', rows: String(Math.min(12, (inv.text || '').split('\n').length + 2)), 'aria-label': 'Invite draft', value: inv.text || ''}),
       h('div', {class: 'formbtns'}, h('button', {type: 'button', data: {copyNl: '1'}}, 'Copy invite'), h('button', {type: 'button', id: 'nlSent', class: 'primary'}, 'I sent it')),
       h('div', {class: 'note'}, 'Edit it so it sounds like you, then send it yourself. Nothing is sent from here.')];
   }
@@ -296,6 +300,23 @@
   }
   const fieldLabelFor = (f, id) => h('label', f.type === 'multi_choice' ? {id: id + '_l'} : {for: id}, f.label);
 
+  // What Hunter said about this person: what it filled, and what it says differently.
+  function hunterSec(c) {
+    const box = (...kids) => h('div', {class: 'sec'}, h('h3', null, 'Hunter'), ...kids);
+    const x = c.hunter;
+    if (!x) {
+      return lastHunter && lastHunter.id === c.id ? box(h('div', {class: 'note'}, 'Removed. ', h('button', {type: 'button', data: {hundo: '1'}}, 'Undo'))) : null;
+    }
+    const names = keys => keys.map(k => fieldLabel(k).toLowerCase()).join(', ');
+    const how = [x.date && (x.name ? 'Hunter calls them ' + x.name + ' \u00b7 ' : '') + 'looked up ' + x.date, x.score ? 'score ' + x.score : '', x.email === 'inferred' ? 'the email is a guess from the company\u2019s pattern' : x.email === 'found' ? 'the email was found on a public page' : ''].filter(Boolean).join(' \u00b7 ');
+    return box(
+      h('div', {class: 'note'}, how),
+      x.filled.length ? h('div', {class: 'note fg'}, 'Filled in: ' + names(x.filled) + '.') : null,
+      x.says.map(s => h('div', {class: 'copyline'}, h('span', null, 'Hunter says ' + fieldLabel(s.field).toLowerCase() + ': ', h('b', null, s.value)),
+        h('button', {type: 'button', data: {haccept: s.field, hvalue: s.value}, 'aria-label': 'Use ' + s.value}, 'Use this'))),
+      h('div', null, h('button', {type: 'button', class: 'danger', data: {hremove: '1'}}, 'Remove Hunter\u2019s data')));
+  }
+
   function drawCard(opts) {
     comparing = false; drawnShape = JSON.stringify(boot.meta);
     const c = card.contact, f = c.fields, row = card.row;
@@ -306,52 +327,79 @@
     const sources = (c.memberships || []).map(mem => h('div', {class: 'prog'},
       h('b', null, label('source', mem.source) + (mem.detail ? ' \u00b7 ' + mem.detail : '')),
       h('span', null, `Seen in ${(mem.seen_in || []).join(', ')}${mem.posts ? ` \u00b7 ${mem.posts} ${many(mem.posts, 'post', 'posts')}` : ''}${mem.last_seen ? ` \u00b7 last ${mem.last_seen}` : ''}`)));
-    const emails = list('emails').length ? list('emails').map(e => copyLine(e, e)) : h('div', {class: 'note'}, 'No email found yet.');
+    const emails = list('emails').length ? list('emails').map(e => copyLine(e, e, 'email')) : h('div', {class: 'note'}, 'No email found yet.');
     const merged = (c.merged || []).length ? sec('Merged records',
       c.merged.map(r => h('div', {class: 'copyline'}, h('span', null, (r.name || 'Unknown') + ' ', h('span', {class: 'note'}, 'merged ' + new Date(r.at || 0).toISOString().slice(0, 10))), h('button', {type: 'button', data: {unmerge: r.id}}, 'Unmerge'))),
       h('div', {class: 'note'}, 'Their details are combined into this record. Unmerge brings the other record back and takes out what it added to the log and notes.')) : null;
     const invite = inviteKids();
     const aboutThem = extraFields('record'), myMarks = extraFields('mine');
     const filled = aboutThem.filter(x => !isBlank(f[x.key]));
+    const log = card.history || [];
+    const about = [
+      f.linkedin_headline ? sec('LinkedIn headline', h('div', {class: 'note fg'}, f.linkedin_headline)) : null,
+      f.linkedin_about ? sec('LinkedIn about', h('div', {class: 'note fg pre'}, f.linkedin_about)) : null,
+      filled.length ? sec('More about them', h('dl', {class: 'kv'}, filled.map(x => [h('dt', null, x.label), h('dd', null, shownValue(x, f[x.key]))]))) : null,
+      myMarks.length ? h('div', {class: 'sec', id: 'xfSec'}, h('h3', null, 'Your fields'), h('div', {class: 'xfs'}, myMarks.map(x => h('div', {class: 'xf'}, fieldLabelFor(x, 'm_' + x.key), fieldInput(x, f[x.key], 'm_' + x.key))))) : null,
+      merged,
+      list('merge_notes').length ? h('div', {class: 'note'}, `Merged from: ${list('merge_notes').join('; ')}. These were tidied up before the import.`) : null,
+    ].filter(Boolean);
     fill($('card'),
-      h('div', {class: 'cardtop'}, h('button', {type: 'button', id: 'editBtn'}, 'Edit details'), h('button', {type: 'button', id: 'hideBtn'}, c.hidden ? 'Unhide' : 'Hide from list')),
+      h('div', {class: 'cardhead'},
+        // The picture is the way to add or change the photo: orange ring, small camera.
+        h('button', {type: 'button', id: 'photoBtn', class: 'avbtn', 'aria-label': c.photo ? 'Change photo' : 'Add photo', title: c.photo ? 'Change photo' : 'Add photo'},
+          avatar(row, 56), h('span', {class: 'cam', data: {icon: 'photo'}})),
+        h('div', {class: 'fill'}, h('h2', null, f.name || 'New contact', c.hunter ? h('span', {class: 'tag hu', data: {icon: 'filled'}}, 'Hunter') : null),
+          h('div', {class: 'who'}, who),
+          c.edited ? h('div', {class: 'note'}, 'Details edited by you.') : null,
+          c.staff ? h('div', {class: 'warn'}, `${f.staff_group || 'Community'} staff: not an outreach target.`) : null)),
+      h('div', {class: 'cardtop'},
+        h('label', {class: 'xck'}, 'Closeness', h('select', {id: 'closeness', value: closeness}, withCurrent('closeness', closeness).map(o => h('option', {value: o.key}, o.label)))),
+        h('label', {class: 'xck'}, 'Status', h('select', {id: 'status', 'aria-label': 'Outreach status', value: status}, withCurrent('status', status).map(o => h('option', {value: o.key}, o.label)))),
+        h('span', {class: 'grow'}),
+        c.photo && c.photo.origin === 'mine' ? h('button', {type: 'button', id: 'photoRm', class: 'danger'}, 'Remove my photo') : null,
+        h('input', {type: 'file', id: 'photoFile', accept: 'image/*', hidden: true, 'aria-label': 'Choose a photo'}),
+        h('button', {type: 'button', id: 'editBtn'}, 'Edit details'), !c.hidden && h('button', {type: 'button', id: 'fillOne'}, 'Fill gaps'), !c.hidden && h('button', {type: 'button', id: 'colleaguesBtn'}, 'Find colleagues'), h('button', {type: 'button', id: 'hideBtn'}, c.hidden ? 'Unhide' : 'Hide from list')),
       h('form', {id: 'editForm', hidden: !(opts && opts.edit)},
         h('label', {for: 'f_n'}, 'Name'), h('input', {id: 'f_n', value: f.name || ''}),
         h('label', {for: 'f_e'}, 'Emails, one per line'), h('textarea', {id: 'f_e', rows: '2', value: list('emails').join('\n')}),
         h('label', {for: 'f_r'}, 'Role / headline'), h('input', {id: 'f_r', value: f.role || ''}),
         h('label', {for: 'f_c'}, 'Company'), h('input', {id: 'f_c', value: f.company || ''}),
         h('label', {for: 'f_l'}, 'Location'), h('input', {id: 'f_l', value: f.location || ''}),
+        h('label', {for: 'f_t'}, 'Phone numbers, one per line'), h('textarea', {id: 'f_t', rows: '2', value: list('phones').join('\n')}),
         h('label', {for: 'f_d'}, chat), h('input', {id: 'f_d', value: f.chat_handle || ''}),
         h('label', {for: 'f_k'}, 'Links, one per line (LinkedIn, Instagram, website, WhatsApp)'), h('textarea', {id: 'f_k', rows: '3', value: list('links').join('\n')}),
         h('label', {for: 'f_p'}, 'Sources, one per line as Source | cohort'), h('textarea', {id: 'f_p', rows: '3', value: (c.memberships || []).map(mem => label('source', mem.source) + (mem.detail ? ' | ' + mem.detail : '')).join('\n')}),
         aboutThem.map(x => [fieldLabelFor(x, 'x_' + x.key), fieldInput(x, f[x.key], 'x_' + x.key)]),
         h('div', {class: 'formbtns'}, h('button', {type: 'submit', class: 'primary'}, 'Save details'), h('button', {type: 'button', id: 'cancelEdit'}, 'Cancel'), c.edited ? h('button', {type: 'button', id: 'resetEdit'}, 'Restore original') : null)),
-      h('div', {class: 'phrow'}, avatar(row, 72), h('div', {class: 'phbtns'},
-        h('button', {type: 'button', id: 'photoBtn'}, c.photo ? 'Change photo' : 'Add photo'),
-        c.photo && c.photo.origin === 'mine' ? h('button', {type: 'button', id: 'photoRm'}, 'Remove my photo') : null,
-        h('input', {type: 'file', id: 'photoFile', accept: 'image/*', hidden: true, 'aria-label': 'Choose a photo'}))),
-      h('div', null, h('h2', null, f.name || 'New contact'),
-        c.edited ? h('div', {class: 'note'}, 'Details edited by you.') : null,
-        h('div', {class: 'who'}, who),
-        c.staff ? h('div', {class: 'warn'}, `${f.staff_group || 'Community'} staff: not an outreach target.`) : null),
-      f.linkedin_headline ? sec('LinkedIn headline', h('div', {class: 'note fg'}, f.linkedin_headline)) : null,
-      f.linkedin_about ? sec('LinkedIn about', h('div', {class: 'note fg pre'}, f.linkedin_about)) : null,
-      sec('How you know them', sources, list('evidence').length ? h('ul', {class: 'ev'}, list('evidence').map(v => h('li', null, v))) : null),
-      sec('Contact', emails,
-        list('other_emails').length ? h('div', {class: 'note'}, 'Also mentioned in their posts: ', h('span', {class: 'mono'}, list('other_emails').join(', '))) : null,
-        f.chat_handle ? copyLine(`${chat} ${f.chat_handle}`, f.chat_handle) : null,
-        list('links').map(linkLine)),
-      filled.length ? sec('More about them', h('dl', {class: 'kv'}, filled.map(x => [h('dt', null, x.label), h('dd', null, shownValue(x, f[x.key]))]))) : null,
-      merged,
-      sec('How close you are', h('div', {class: 'closeness'}, withCurrent('closeness', closeness).map(o => h('button', {type: 'button', class: 'chip', data: {close: o.key}, 'aria-pressed': String(closeness === o.key)}, o.label)))),
-      h('div', {class: 'sec', id: 'logSec'}, historyKids()),
-      h('div', {class: 'sec', id: 'nlSec', hidden: !invite.length}, invite),
-      h('div', {class: 'sec', id: 'chSec'}, channelKids()),
-      sec('Outreach', h('div', {class: 'status'}, h('select', {id: 'status', 'aria-label': 'Outreach status', value: status}, withCurrent('status', status).map(o => h('option', {value: o.key}, o.label))))),
-      sec('Other notes', h('textarea', {id: 'note', 'aria-label': 'Other notes', placeholder: 'What they need, family, interests, anything to remember', value: f.note || ''})),
-      myMarks.length ? h('div', {class: 'sec', id: 'xfSec'}, h('h3', null, 'Your fields'), h('div', {class: 'xfs'}, myMarks.map(x => h('div', {class: 'xf'}, fieldLabelFor(x, 'm_' + x.key), fieldInput(x, f[x.key], 'm_' + x.key))))) : null,
-      list('merge_notes').length ? h('div', {class: 'note'}, `Merged from: ${list('merge_notes').join('; ')}. These were tidied up before the import.`) : null,
+      h('div', {class: 'subtabs', role: 'tablist', 'aria-label': 'Parts of the card'}, TABS.map(([key, words]) =>
+        h('button', {type: 'button', role: 'tab', id: 'tab-' + key, 'aria-controls': 'pane-' + key, 'aria-selected': String(key === cardTab), tabindex: key === cardTab ? '0' : '-1', data: {tab: key}},
+          words, key === 'history' ? h('span', {class: 'count', id: 'logCount'}, log.length ? String(log.length) : '') : null))),
+      pane('contact',
+        sec('Reach them', emails,
+          list('phones').map(p => copyLine(p, p, 'phone')),
+          list('other_emails').length ? h('div', {class: 'note'}, 'Also mentioned in their posts: ', h('span', {class: 'mono'}, list('other_emails').join(', '))) : null,
+          f.chat_handle ? copyLine(`${chat} ${f.chat_handle}`, f.chat_handle) : null,
+          list('links').map(linkLine)),
+        sec('How you know them', sources, list('evidence').length ? h('ul', {class: 'ev'}, list('evidence').map(v => h('li', null, v))) : null),
+        hunterSec(c)),
+      pane('history',
+        h('div', {class: 'sec', id: 'logSec'}, historyKids()),
+        sec('Other notes', h('textarea', {id: 'note', 'aria-label': 'Other notes', placeholder: 'What they need, family, interests, anything to remember', value: f.note || ''}))),
+      pane('outreach',
+        h('div', {class: 'sec', id: 'chSec'}, channelKids()),
+        h('div', {class: 'sec', id: 'nlSec', hidden: !invite.length}, invite)),
+      pane('about', about.length ? about : h('div', {class: 'note'}, 'Nothing more about them yet.')),
       h('div', {class: 'note', id: 'saveState'}, savedLine()));
+  }
+  const TABS = [['contact', 'Contact'], ['history', 'History'], ['outreach', 'Outreach'], ['about', 'About']];
+  const pane = (key, ...kids) => h('div', {class: 'pane', id: 'pane-' + key, role: 'tabpanel', 'aria-labelledby': 'tab-' + key, hidden: key !== cardTab}, ...kids);
+  function showTab(key) {
+    cardTab = key;
+    for (const [k] of TABS) {
+      const tab = $('tab-' + k), on = k === key;
+      tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
+      $('pane-' + k).hidden = !on;
+    }
   }
   const emptyCard = () => { comparing = false; card = null; cardJSON = ''; fill($('card'), h('div', {class: 'empty'}, EMPTY_CARD)); };
   const saved = text => { const ss = $('saveState'); if (ss) ss.textContent = text; };
@@ -375,6 +423,7 @@
     if (sel !== id || comparing) return;
     card = got; cardJSON = JSON.stringify(got);
     const log = $('logSec'); if (log) fill(log, historyKids(editing));
+    const count = $('logCount'); if (count) count.textContent = got.history && got.history.length ? String(got.history.length) : '';
     const nl = $('nlSec'); if (nl) { const kids = inviteKids(); nl.hidden = !kids.length; fill(nl, kids); }
     const ch = $('chSec'); if (ch) fill(ch, channelKids());
   }
@@ -398,19 +447,39 @@
   const person = id => '/api/people/' + encodeURIComponent(id);
   const lines = el => el.value.split(/\n+/).map(s => s.trim()).filter(Boolean);
 
+  // The fill-gaps steps live in fill.js. They are told who is chosen: one person, or the list as
+  // filtered now.
+  const openFill = one => document.dispatchEvent(new CustomEvent('rolly:fill', {detail: {
+    one, views: boot.meta.views.filter(v => v.active),
+    list: {q: st.q, sources: [...st.sources], view: st.view, details: st.details, staff: !st.hideStaff}, count: list.total,
+  }}));
+  $('fillBtn').addEventListener('click', () => openFill(null));
+  $('card').addEventListener('click', e => {
+    if (e.target.closest('#colleaguesBtn') && card) document.dispatchEvent(new CustomEvent('rolly:colleagues', {detail: {id: sel, name: card.contact.fields.name || 'this person'}}));
+  });
+  document.addEventListener('rolly:changed', poll);
+
   $('card').addEventListener('click', async e => {
     const t = e.target;
+    if (t.closest('#fillOne') && card) { openFill({id: sel, name: card.contact.fields.name}); return; }
     if (t.id === 'editBtn') { $('editForm').hidden = !$('editForm').hidden; if (!$('editForm').hidden) $('f_n').focus(); return; }
     if (t.id === 'cancelEdit') { $('editForm').hidden = true; return; }
     if (t.id === 'hideBtn' && sel) { const hide = !card.contact.hidden; act(() => api('POST', person(sel) + '/hidden', {hidden: hide})); return; }
+    const use = t.closest('[data-haccept]');
+    if (use && sel) { act(() => api('POST', person(sel) + '/hunter/accept', {field: use.dataset.haccept, value: use.dataset.hvalue})); return; }
+    if (t.closest('[data-hremove]') && sel) {
+      if (!confirm('Remove what Hunter said about this person? Anything you chose to use stays.')) return;
+      const id = sel; act(async () => { const res = await api('DELETE', person(id) + '/hunter'); lastHunter = {id, change: res.change}; }); return;
+    }
+    if (t.closest('[data-hundo]') && lastHunter) { const {change} = lastHunter; lastHunter = null; act(() => api('POST', '/api/undo', {change})); return; }
     if (t.id === 'resetEdit' && sel) { act(() => api('POST', person(sel) + '/restore', {})); return; }
-    if (t.id === 'photoBtn') { $('photoFile').click(); return; }
+    if (t.closest('#photoBtn')) { $('photoFile').click(); return; }
     if (t.id === 'photoRm' && sel) { act(() => api('DELETE', person(sel) + '/photo')); return; }
     const nl = t.closest('[data-copy-nl]');
     if (nl) { const p = navigator.clipboard ? navigator.clipboard.writeText($('nlText').value) : Promise.reject(new Error('no clipboard')); p.then(() => { nl.textContent = 'Copied'; }, () => { nl.textContent = 'Select it'; }); return; }
     if (t.id === 'nlSent' && sel) { act(() => api('POST', person(sel) + '/invite-sent', {})); return; }
-    const cl = t.closest('[data-close]');
-    if (cl && sel) { card.contact.fields.closeness = cl.dataset.close; for (const b of $('card').querySelectorAll('[data-close]')) b.setAttribute('aria-pressed', String(b.dataset.close === cl.dataset.close)); await setMine(sel, 'closeness', cl.dataset.close); syncInvite(); return; }
+    const tab = t.closest('[data-tab]');
+    if (tab) { showTab(tab.dataset.tab); return; }
     const le = t.closest('[data-ledit]');
     if (le && sel) { fill($('logSec'), historyKids(le.dataset.ledit)); const i = $('logSec').querySelector('li textarea[name=text]'); if (i) i.focus(); return; }
     if (t.closest('[data-lcancel]') && sel) { fill($('logSec'), historyKids()); return; }
@@ -450,6 +519,7 @@
       if (def) { const v = fieldValue(def, xf); card.contact.fields[def.key] = v; await setMine(sel, def.key, v); }
       return;
     }
+    if (e.target.id === 'closeness' && sel) { card.contact.fields.closeness = e.target.value; await setMine(sel, 'closeness', e.target.value); syncInvite(); return; }
     if (e.target.id === 'status' && sel) { card.contact.fields.status = e.target.value; await setMine(sel, 'status', e.target.value); syncInvite(); return; }
     if (e.target.id !== 'photoFile' || !sel) return;
     const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -485,7 +555,7 @@
     if (e.target.id !== 'editForm' || !sel) return;
     const text = id => $(id).value.trim();
     const body = {
-      fields: {name: text('f_n'), emails: lines($('f_e')), role: text('f_r'), company: text('f_c'), location: text('f_l'), chat_handle: text('f_d'), links: lines($('f_k'))},
+      fields: {name: text('f_n'), emails: lines($('f_e')), role: text('f_r'), company: text('f_c'), location: text('f_l'), chat_handle: text('f_d'), phones: lines($('f_t')), links: lines($('f_k'))},
       sources: lines($('f_p')).map(l => { const [n, c] = l.split('|').map(s => s.trim()); return {source: n, detail: c || ''}; }),
     };
     for (const x of extraFields('record')) { const el = $('x_' + x.key); if (el) body.fields[x.key] = fieldValue(x, el); }
@@ -496,6 +566,13 @@
     if (e.target.id !== 'note' || !sel) return;
     notePending = {id: sel, value: e.target.value}; clearTimeout(noteTimer);
     noteTimer = setTimeout(flushNote, 700);
+  });
+  $('card').addEventListener('keydown', e => {
+    const tab = e.target.closest('[data-tab]'); if (!tab) return;
+    const i = TABS.findIndex(x => x[0] === tab.dataset.tab);
+    const next = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: TABS.length - 1}[e.key];
+    if (next === undefined) return;
+    e.preventDefault(); const key = TABS[(next + TABS.length) % TABS.length][0]; showTab(key); $('tab-' + key).focus();
   });
   $('card').addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' && e.target.name === 'text' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.form) { e.preventDefault(); e.target.form.requestSubmit(); } });
 

@@ -99,6 +99,8 @@ func init() {
 		{"show", "Show everything about one person", "show [--json] <id>", cmdShow},
 		{"insights", "Read a pattern report: who is going cold, where you talk, who helped whom",
 			"insights [--json]\n  rolly insights <report> [--limit <n>] [--offset <n>] [--json]", cmdInsights},
+		{"enrich", "Fill gaps with Hunter.io: roles, emails and more (needs your Hunter key)",
+			"enrich <id> [--want role,emails,company,location,phones] [--company <name>] [--domain <domain>] [--dry-run]\n  rolly enrich --view <view> | --details <which> | --everyone [--want ...] [--dry-run] [--yes]\n  rolly enrich --resume | --undo", cmdEnrich},
 		{"embed", "Make the index that finds people by meaning (needs a model on this computer)", "embed [--status] [--json]", cmdEmbed},
 		{"similar", "Find people by meaning: like one person, or like some words",
 			"similar [--limit <n>] [--json] <id>\n  rolly similar [--limit <n>] [--json] --to \"<words>\"", cmdSimilar},

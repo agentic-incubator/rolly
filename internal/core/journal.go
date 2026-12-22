@@ -214,6 +214,9 @@ func (w *writer) undo(c Change, d changeDetail) error {
 	case actContactAdd:
 		return w.undoAdd(id, d)
 
+	case actHunterAdd, actHunterRemove:
+		return w.undoHunter(c, d)
+
 	case actContactHide:
 		var before, after bool
 		_ = json.Unmarshal(d.Before, &before)
@@ -363,7 +366,8 @@ func (w *writer) undoAdd(id string, d changeDetail) error {
 	}
 	for what, query := range map[string]string{
 		"a history entry":    `SELECT count(*) FROM interaction WHERE contact_id = ?1`,
-		"a mark or a note":   `SELECT count(*) FROM record WHERE contact_id = ?1 AND layer != 'edit'`,
+		"a mark or a note":   `SELECT count(*) FROM record WHERE contact_id = ?1 AND layer = 'mine'`,
+		"facts from Hunter":  `SELECT count(*) FROM record WHERE contact_id = ?1 AND layer = 'source'`,
 		"a merge":            `SELECT count(*) FROM merge WHERE primary_id = ?1 OR secondary_id = ?1`,
 		"a photo":            `SELECT count(*) FROM photo WHERE origin = 'mine' AND match_key = ?1`,
 		"a merged-in person": `SELECT count(*) FROM contact WHERE merged_into = ?1`,

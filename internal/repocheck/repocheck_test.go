@@ -52,7 +52,7 @@ func looksLikeData(path string) string {
 		return "it is a database file"
 	case strings.HasPrefix(base, "rolly-backup-"), strings.HasPrefix(base, "rolly-setup-"), strings.HasPrefix(base, "rolly-before-upgrade-"):
 		return "it is a backup"
-	case base == "connections.csv" || base == "photos-thumbs.json":
+	case base == "connections.csv" || base == "photos-thumbs.json" || base == "hunter.key":
 		return "it has the name of a LinkedIn or photos export"
 	case strings.HasSuffix(base, ".xlsx"):
 		return "it is a spreadsheet export"
@@ -89,7 +89,7 @@ func TestNoPersonalDataIsTracked(t *testing.T) {
 }
 
 func TestLooksLikeData(t *testing.T) {
-	for _, path := range []string{".rolly/rolly.db", "x/.rolly/photos/a.jpg", "notes/Connections.csv", "a/rolly.db-wal", "old.sqlite", "rolly-backup-20261218-093000.zip", "notes/rolly-setup-2026-12-18.json", "out/export.xlsx", "photos-thumbs.json"} {
+	for _, path := range []string{".rolly/rolly.db", "x/.rolly/photos/a.jpg", "notes/Connections.csv", "a/rolly.db-wal", "old.sqlite", "rolly-backup-20261218-093000.zip", "notes/rolly-setup-2026-12-18.json", "out/export.xlsx", "photos-thumbs.json", "x/hunter.key"} {
 		if looksLikeData(path) == "" {
 			t.Errorf("%s should be caught", path)
 		}

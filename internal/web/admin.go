@@ -47,6 +47,8 @@ func (h *handler) adminRoutes(mux *http.ServeMux, api func(pattern string, fn fu
 	h.remoteRoutes(api)
 	api("GET /api/admin/activity", h.activity)
 	api("GET /api/admin/models", h.models)
+	h.hunterRoutes(api)
+	h.enrichRoutes(api)
 }
 
 // modelList is what the meaning-search screen picks from. Problem says why there is no list, in

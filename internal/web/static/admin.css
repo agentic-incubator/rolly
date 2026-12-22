@@ -3,9 +3,9 @@
 
    Three sizes of words carry the order of things: a screen's title (22px), the name of a setting
    (15px, bold), and the one line that says what it does (13px). Shading means something: a plain
-   card holds settings, blue shows what they produce or which thing is picked, amber asks for
-   attention. */
-.btn{display:inline-block;font:inherit;text-decoration:none;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--fg);padding:6px 12px}
+   card holds settings, blue shows what they produce, orange marks what you can act on or have
+   picked, purple asks for attention. */
+.btn{display:inline-block;font:inherit;text-decoration:none;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:6px 12px}
 .btn.primary{background:var(--accent);color:var(--panel);border-color:var(--accent)}
 .btn:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -43,13 +43,23 @@
 .subpane{display:grid;gap:12px;min-width:0;align-content:start}
 .subpane .stack{margin-top:0}
 
+/* Hunter: the three set-up steps, and the settings most people leave alone. */
+.steps{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--muted)}
+.steps li[aria-current]{color:var(--fg);font-weight:600;box-shadow:0 3px 0 var(--accent)}
+.settings input[type=password],.block input[type=password]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%}
+.block input[inputmode=numeric]{max-width:14ch}
+.aside.bad{color:var(--bad);background:var(--bad-soft)}
+.block h3[tabindex]:focus{outline:none}
+.advanced>summary{cursor:pointer;padding:12px 16px;font-weight:600}
+.advanced>.block{border-top:1px solid var(--line)}
+
 /* What the model server says about the model picked. */
 .modelfacts:empty{display:none}
 .modelfacts{display:grid;gap:8px}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0;font-size:13px;background:var(--bg);border-radius:8px;padding:10px 12px}
 .facts dt{color:var(--muted)}
 .facts dd{margin:0;overflow-wrap:anywhere}
-.settings select{width:100%;background:var(--panel)}
+.settings select{width:100%;background-color:var(--panel)}
 
 /* Cards are made of blocks, one per thing to decide, with a line between. */
 .card2{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;align-content:start;display:grid}
@@ -96,7 +106,7 @@
 .seg button:focus-visible{outline-offset:-3px}
 
 /* The invite as it will read, and the parts that can be put into it. */
-.preview{background:var(--accent-soft);border-radius:10px;padding:16px;display:grid;gap:10px;position:sticky;top:12px;min-width:0}
+.preview{background:var(--info-soft);border-radius:10px;padding:16px;display:grid;gap:10px;position:sticky;top:12px;min-width:0}
 .preview h3{font-family:var(--display);font-size:17px;margin:0}
 .bubble{margin:0;background:var(--panel);border-radius:12px 12px 12px 3px;padding:13px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -130,7 +140,7 @@ tr.off{opacity:.62}
 .wrapline{flex-wrap:wrap}
 .grow{flex:1 1 180px;min-width:0}
 input[type=text],input[type=date],input[type=number]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
-.addform input,.addform select,table input[type=text]{background:var(--panel)}
+.addform input,.addform select,table input[type=text]{background-color:var(--panel)}
 table input[type=text]{width:100%;min-width:140px}
 table input.short{min-width:90px}
 input.title{font-family:var(--display);font-size:20px;font-weight:600}
@@ -152,7 +162,7 @@ select{max-width:100%}
 .mv{display:inline-flex;gap:4px}
 .mv button{padding:3px 9px}
 button:disabled{opacity:.45;cursor:not-allowed}
-button.danger{color:var(--bad)}
+button.danger{color:var(--bad);border-color:var(--line)}
 .addform{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:8px;min-width:0}
 .addform .line{align-items:flex-end}
 .addform p{margin:0}
@@ -169,8 +179,8 @@ td.mid,th.mid{text-align:center}
 .stack>*{min-width:0;margin:0}
 code{font-family:var(--mono);font-size:.92em;padding:1px 5px;border-radius:4px;background:var(--panel);border:1px solid var(--line);overflow-wrap:anywhere}
 .flash{margin:0;padding:9px 12px;border-radius:8px;background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok);position:sticky;top:8px;z-index:5}
-.flash.bad{background:var(--warm-soft);color:var(--bad);border-color:var(--bad)}
-.callout{margin:0;padding:10px 12px;border-radius:8px;background:var(--accent-soft);display:grid;gap:6px}
+.flash.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.callout{margin:0;padding:10px 12px;border-radius:8px;background:var(--info-soft);display:grid;gap:6px}
 .callout p{margin:0}
 .drop{display:grid;gap:8px;justify-items:center;text-align:center;padding:28px 16px;border:2px dashed var(--line);border-radius:10px;background:var(--bg)}
 .drop.over{border-color:var(--accent);background:var(--accent-soft)}
@@ -195,3 +205,6 @@ ul.plain{list-style:none;margin:0;padding:0;display:grid;gap:6px}
   .seg button+button{border-left:0;border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){.drawer,.drawer.open{transition:none}}
+
+/* Menus and lists you pick from are plain until picked: orange there would be everywhere. */
+.rail button,.seg button,.row2,.sideitem{color:var(--fg)}

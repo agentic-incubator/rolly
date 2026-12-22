@@ -31,8 +31,15 @@ type SetupFile struct {
 }
 
 // settingsThatStay are never written to the set-up file and never read from one. The remote door
-// belongs to one computer and one tunnel: copying a file must not open it somewhere else.
-var settingsThatStay = map[string]bool{meta.SettingRemoteOn: true, meta.SettingRemoteAddress: true}
+// belongs to one computer and one tunnel: copying a file must not open it somewhere else. Hunter
+// spends money and sends details out, so a file must not turn it on or raise its limits.
+var settingsThatStay = map[string]bool{meta.SettingRemoteOn: true, meta.SettingRemoteAddress: true, meta.SettingHunterOn: true}
+
+func init() {
+	for _, n := range meta.HunterNumbers {
+		settingsThatStay[n.Key] = true
+	}
+}
 
 // ExportSetup writes the lists, fields, views and settings as a file. Tokens are not part of it.
 func (s *Service) ExportSetup(ctx context.Context) (data []byte, fileName string, err error) {
@@ -198,7 +205,8 @@ func (s *Service) ImportSetup(ctx context.Context, actor Actor, data []byte) (Se
 					case nil:
 						if flag.Pick != "" {
 							change.Flags[flag.Name] = ""
-						} else if !flag.One {
+						} else if !flag.One && flag.Name != meta.FlagNoLookup {
+							// A file that says nothing never lifts "never look up".
 							change.Flags[flag.Name] = false
 						}
 					}

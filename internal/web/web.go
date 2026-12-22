@@ -33,7 +33,9 @@ import (
 
 	"github.com/agentic-incubator/rolly/internal/auth"
 	"github.com/agentic-incubator/rolly/internal/core"
+	"github.com/agentic-incubator/rolly/internal/enrich"
 	"github.com/agentic-incubator/rolly/internal/export"
+	"github.com/agentic-incubator/rolly/internal/hunter"
 	"github.com/agentic-incubator/rolly/internal/intake"
 	"github.com/agentic-incubator/rolly/internal/mcp"
 	"github.com/agentic-incubator/rolly/internal/meta"
@@ -61,6 +63,10 @@ type Config struct {
 	Log     io.Writer // failures are noted here; contact details never are
 	Version string    // this rolly's version, told to agents that connect
 
+	// Hunter.io (ADR-008): where its key is kept. HunterURL is empty except in tests.
+	HunterKeys hunter.Keys
+	HunterURL  string
+
 	// The remote door (ADR-007). Remote is nil when this rolly has none. RemoteLocal is where its
 	// port is open on this computer, or "" when the door was off as rolly started.
 	Remote      *remote.Door
@@ -72,6 +78,7 @@ type Server struct {
 	cfg    Config
 	gate   *auth.Gate
 	static fs.FS
+	enrich *enrich.Service
 }
 
 // New makes the web app and its sign-in code.
@@ -90,7 +97,7 @@ func New(cfg Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Server{cfg: cfg, gate: gate, static: static}, nil
+	return &Server{cfg: cfg, gate: gate, static: static, enrich: newEnrich(cfg)}, nil
 }
 
 // Code returns the sign-in code. `rolly serve` shows it, inside a link, to the person who started it.
@@ -357,6 +364,7 @@ func (h *handler) sessionCookie(value string, maxAge int) *http.Cookie {
 }
 
 func (h *handler) signOut(w http.ResponseWriter, r *http.Request) error {
+	h.enrich.Forget() // strangers' details from a search are not left waiting
 	if c, err := r.Cookie(h.cookie); err == nil {
 		h.gate.SignOut(c.Value)
 	}
