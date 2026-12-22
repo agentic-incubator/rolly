@@ -523,8 +523,8 @@ computer.
 
 **How it is going** (started 2026-12-21, on the owner's word):
 
-- **Who downloads.** The owner chose on 2026-12-21 that rolly goes public, and made the repo
-  public themselves the same day, before any release.
+- **Who downloads.** Anyone. The owner chose on 2026-12-21 to go public at the first release,
+  and then made the repo public themselves later that day, before any release.
 - **The licence is MIT**, chosen by the owner on 2026-12-21, the same as willy and sully. The
   copyright line reads "The rolly authors", as willy's reads "The willy authors"; that wording is
   the builder's and is the owner's to change. Every library built into rolly allows it: four are
@@ -569,7 +569,7 @@ Not decided yet. Each will be put to the owner when its step needs it.
 - **Licence.** Settled by the owner on 2026-12-21: MIT, like willy and sully.
 - **Public or private repo.** Settled by the owner on 2026-12-21: a repo under the
   `agentic-incubator` organization, with the owner's own GitHub account as the author. It was made
-  private that morning, and the owner made it public later the same day.
+  private, and the owner made it public later the same day.
 - **Themes.** Sorting people into groups by what is known about them. Parked by the owner on
   2026-12-19. The second trial in ADR-005 says what it would take: vectors made for grouping, a way
   to choose how many groups, names for them, and a try on real notes.
