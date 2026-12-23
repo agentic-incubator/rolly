@@ -118,7 +118,7 @@ anything to anyone.**
 
 | Way | How |
 |---|---|
-| One person | Press **+ Add contact**, type, then **Save details** |
+| One person | Press **Add contact**, type, then **Save details** |
 | From LinkedIn | Press **Import LinkedIn connections** and pick your `Connections.csv` file |
 | Photos | Press **Import photos** and pick a photos file (`photos-thumbs.json`) |
 
@@ -159,7 +159,10 @@ Rules that protect you:
 
 - It only fills **empty** boxes. It never replaces what you have.
 - You see the most it could cost **before** you press Start.
-- If Hunter's name for a person looks different, it waits for you to press **Use this**.
+- If Hunter's name for a person looks different, or it gives no name, it waits for you to press
+  **Use this**.
+- If there is nothing to search with, type the company or its web address, then press
+  **Check again**.
 - "Nothing found" is normal. Hunter does not know everyone.
 - **Undo this run** takes it all back.
 
@@ -192,7 +195,9 @@ It is optional. You need a **model server** (a program that runs AI on your comp
 
 1. Get a model: `ollama pull nomic-embed-text` (about 270 MB).
 2. In set-up, open **Meaning search** and pick it.
-3. On Patterns, choose **Find by meaning**, then **Make the index**.
+3. On Patterns, choose **Find by meaning**, then **Make the index**. Later the button reads
+   **Update the index**.
+4. Describe who you want and press **Find**.
 
 ## 10. AI agents
 
@@ -256,6 +261,8 @@ rolodex. Your Hunter key is not in it.
 ./rolly init --data-dir <that folder>
 ```
 
+From then on rolly uses that folder.
+
 ## 14. When something goes wrong
 
 | You see | Try this |
@@ -265,6 +272,7 @@ rolodex. Your Hunter key is not in it.
 | rolly cannot find your folder | Run `./rolly doctor` |
 | Hunter finds nothing | That person may not be known to Hunter |
 | "Nothing you ticked is missing" | The card already has those details |
+| "No email, LinkedIn link or company to match on" | Add a company or web address, then **Check again** |
 | Meaning search says the server is not running | Start Ollama |
 
 ## 15. Words used here
