@@ -31,6 +31,10 @@ One Go program. The screens are plain HTML, CSS and JavaScript built into it.
 `mise.toml` pins the Go and linter versions. Only two libraries are used: `modernc.org/sqlite` and
 `BurntSushi/toml`. Ask before adding another.
 
+Building needs Go 1.26 or newer; rolly is built and tested with 1.27.5. When the first release is
+out, drop **Build it yourself, until the first release** from the user guide and the "no release
+yet" notes there and in the README.
+
 ```bash
 go build -o rolly ./cmd/rolly
 ```
