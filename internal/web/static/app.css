@@ -288,3 +288,10 @@ button.only{display:inline-grid;place-items:center;flex:none;width:30px;height:3
 .sums dd{margin:0;font-weight:600}
 .results{list-style:none;padding:0!important;display:flex;flex-direction:column;gap:var(--gap)}
 .results li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:var(--gap)}
+
+/* Rolly, beside the title. The drawing's outlines are dark, so on a dark page it gets a pale edge. */
+.brand{display:flex;align-items:center;gap:10px}
+.mascot{flex:none;width:42px;height:45px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mascot{filter:drop-shadow(0 0 1px #fff6e0) drop-shadow(0 0 1px #fff6e0)}}
+:root[data-theme="dark"] .mascot{filter:drop-shadow(0 0 1px #fff6e0) drop-shadow(0 0 1px #fff6e0)}
+@media (min-width:861px) and (max-height:899px){#app .mascot{width:32px;height:34px}}
