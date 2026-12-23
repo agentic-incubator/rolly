@@ -4,6 +4,9 @@ What is **not built**, **needs testers** or is **not settled**. If something is 
 on it yet.
 Nothing here is a promise or a date.
 
+The newest release is 0.2.0. Unless a row says otherwise, what is built here has been in rolly
+since 0.1.0.
+
 **Want to help?** Items marked **Needs testers** are built. [Help test rolly](help-test.md).
 
 ## Contents
@@ -38,11 +41,11 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| R2 | Installing from a release, and the install guide | **Needs testers** | Release 0.1.0 is out. The install check passed on Linux, Windows and an Intel Mac, and an Apple-chip Mac was tried by hand. No new person has followed the guide. |
+| R2 | Installing from a release, and the install guide | **Needs testers** | Releases have been out since 0.1.0. The install check passed for 0.2.0 on Linux, Windows and an Intel Mac. The only Apple-chip Mac try was by hand, with 0.1.0. No new person has followed the guide. |
 | R3 | The `~/.rolly` folder for every copy | **Needs testers** | Built ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). Not tried on Windows or Linux by a person. |
 | R4 | Telling people what to do about "unknown developer" warnings | **Needs testers** | Written in the user guide. The install line did not set one off on a Mac; a download through a browser has not been tried. No signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 | R5 | Named collections (`--collection`) | **Needs testers** | Built. No screen for switching: you choose when you start rolly. |
-| R6 | The install check on Macs | **Partly built** | It runs on its own after a release, but GitHub often has no Mac free, so it may not run at all. More are not expected before March 2027. |
+| R6 | The install check on Macs | **Partly built** | Since 0.2.0 it starts on its own after a release. For 0.2.0 the Intel Mac check passed. The Apple-chip one got no Mac and was cancelled. More Macs are not expected before March 2027. |
 
 ## Screens and computers
 
@@ -120,7 +123,7 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| O1 | Explainer page, privacy guide, agent skills | **Partly built** | Build step 10. The explainer page ([index.html](index.html)) is written but not published. The other two are not started. |
+| O1 | Explainer page, privacy guide, agent skills | **Partly built** | Build step 10. The [explainer page](https://agentic-incubator.github.io/rolly/) is online, since 0.2.0. The other two are not started. |
 
 ## Left out on purpose
 
@@ -227,4 +230,4 @@ suggested: usually the cheapest step that settles the question.
 | X1 | Ask one reviewer before the next release | An automated security review now, a person later; Call the door experimental |
 | X2 | Write the missing tests | — |
 | X3 | Keep and document | Limit requests per caller |
-| O1 | Privacy guide first | Explainer page first; Agent skills first |
+| O1 | Privacy guide first | Agent skills first |

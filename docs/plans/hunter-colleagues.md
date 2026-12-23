@@ -1,6 +1,6 @@
 # Finding colleagues
 
-**Status: built and merged** (pull request 7, December 2026). The owner tried one real search on a
+**Status: built, in rolly since 0.1.0** (pull request 7). The owner tried one real search on a
 practice rolodex. A search starts from one person's card; ticking several people is in the
 [roadmap](../roadmap.md#hunter).
 

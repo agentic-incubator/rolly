@@ -23,8 +23,8 @@ Standing rules for every step:
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
 | 8 | Remote door | Done (approved 2026-12-21). Tried once with Claude on the web on practice data; not tried with ChatGPT or real data |
-| 9 | Packaging and releases | Started 2026-12-21. The licence, the notices and the release set-up are built; 0.1.0 was released 2026-12-23 |
-| 10 | Explainer and docs | Waiting |
+| 9 | Packaging and releases | Started 2026-12-21. The licence, the notices and the release set-up are built; releases since 0.1.0, newest 0.2.0 (2026-12-23) |
+| 10 | Explainer and docs | The explainer is online (since 0.2.0). The rest is waiting |
 
 Outside the ten steps: Hunter gap filling and finding colleagues are built (see
 [hunter-enrichment.md](hunter-enrichment.md)). What is open is in the [roadmap](../roadmap.md).
@@ -560,7 +560,8 @@ computer.
   says it cannot check and tells the user to keep the folder inside their own user folder. The
   race detector is left to the Linux and Mac machines. No person has run rolly on Windows yet.
 - **The first release,** 0.1.0, was made on 2026-12-23. It was the first run of release-please, the
-  upload and the signed build record, and all three worked.
+  upload and the signed build record, and all three worked. 0.2.0 followed the same day. Its
+  install check passed on Linux, Windows and an Intel Mac; the Apple-chip Mac job got no machine.
 - **The install scripts** are `install.sh` (Mac and Linux) and `install.ps1` (Windows).
   `install_test.go` runs them against a pretend release served on the same computer, so CI checks
   them on the systems it tests. The Mac one was tried by hand against 0.1.0 on an Apple-chip Mac.
@@ -568,13 +569,15 @@ computer.
   and are checked by the same test.
 - **The install guide** is section 1 of the user guide, not a page of its own (the owner's choice,
   2026-12-23).
-- **Still to settle with the owner:** where the data goes for someone who installed a download,
-  and the "unknown developer" warnings.
+- **Settled by the owner on 2026-12-23** ([ADR-009](../adr/ADR-009-rolly-folder-and-collections.md)):
+  data goes in `~/.rolly`, and downloads stay unsigned, with the warnings explained in the user
+  guide.
 
 ## Step 10: Explainer and docs
 
 - The explainer page in willy's style. Written on 2026-12-23 as [`docs/index.html`](../index.html), a
-  story called “The Party List”. It is not published yet.
+  story called “The Party List”. It is [online](https://agentic-incubator.github.io/rolly/),
+  since 0.2.0.
 - The README, the privacy guide and agent skills.
 - An honesty pass: every claim in the docs checked against what the code does.
 

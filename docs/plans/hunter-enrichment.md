@@ -253,11 +253,11 @@ get. Removing a person's enrichment must be easy, which the layer design gives.
 | Step | What | Needs |
 |---|---|---|
 | 0 | A throwaway 25-person trial on the free plan, outside rolly. **Done 2026-12-22** | |
-| A | ADR-008 and the README privacy wording | Your yes |
-| B | Set-up wizard, key file and the Hunter settings section. **Built 2026-12-22, waiting for review** | The settings redesign merged |
-| C | Phone field, Hunter layer, tag, undo. **Built 2026-12-22, waiting for review** | |
-| D | Fill-gaps wizard, for one person and for many, and the command line. **Built 2026-12-22, waiting for review.** Tested against a pretend Hunter only | |
-| E | Agents can read Hunter facts | |
+| A | ADR-008 and the README privacy wording. **Done, in rolly since 0.1.0** | Your yes |
+| B | Set-up wizard, key file and the Hunter settings section. **Built 2026-12-22, in rolly since 0.1.0** | The settings redesign merged |
+| C | Phone field, Hunter layer, tag, undo. **Built 2026-12-22, in rolly since 0.1.0** | |
+| D | Fill-gaps wizard, for one person and for many, and the command line. **Built 2026-12-22, in rolly since 0.1.0.** Tested against a pretend Hunter only | |
+| E | Agents can read Hunter facts. **Not built** | |
 
 ## Decisions to make
 
