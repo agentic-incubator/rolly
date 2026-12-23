@@ -138,7 +138,8 @@ No automated test runs the screens' JavaScript. After changing it, click through
 - Work on a branch. **Push, open a pull request or merge only when the owner says so.**
 - Commits and pull request titles are Conventional Commits (`feat:`, `fix:`, `docs:`).
 - Continuous integration (CI) runs lint, tests on Linux, Windows and macOS, and a build for every
-  system. The macOS test is **optional**, because GitHub often has no Mac free. Read its line if it
+  system. The macOS test is **optional** and has its own workflow (`ci-macos.yml`), because GitHub often
+  has no Mac free. Read its line if it
   is red.
 - `release-please` keeps a "chore: release" pull request. **Merging it publishes a release.** Leave
   it to the owner. No release has been made yet.
