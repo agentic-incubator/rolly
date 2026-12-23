@@ -1,10 +1,15 @@
 # What Hunter.io does with the data you send it
 
 This matters **only if you choose to use Hunter**. Without your Hunter key, rolly sends Hunter
-nothing. A lookup is sent only when you press Start in "Fill gaps", "Search" in "Find colleagues", or run
-`rolly enrich`. The set-up
-screen's "Test the key" button sends Hunter your key, and nothing about anyone. Hunter may save
-people it finds to the leads list in your Hunter account; you can switch that off there.
+nothing. rolly sends a person's or company's details only when you:
+
+- press **Start**, **Carry on** or **Try these again** in "Fill gaps",
+- press **See how many there are** or **Search** in "Find colleagues", or
+- run `rolly enrich` without `--dry-run`.
+
+rolly also sends your key on its own, to read your credits: when you press **Test the key**, and
+before a run or a search. Hunter may save people it finds to the leads list in your Hunter account;
+you can switch that off there.
 
 This is a summary of Hunter's own pages, read on 2026-12-22. It is not legal advice, and Hunter can
 change its rules at any time. Read the linked pages before you decide.
@@ -32,8 +37,7 @@ chose. No names. It is sent when you press "See how many there are" or "Search".
 Three points to think about:
 
 - **Claimed addresses.** If someone has asked Hunter to stop processing their address, Hunter refuses
-  the lookup and says you should not process it either. rolly plans to mark that person "do not look
-  up".
+  the lookup and says you should not process it either. rolly keeps nothing about them and will not ask about them again.
 - **Its public database.** Hunter builds a database from public web pages. It says a domain you
   search for by hand on its website may be added to a list to explore. It does not say whether names
   or emails sent through the API are added.

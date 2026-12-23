@@ -1,0 +1,292 @@
+# rolly user guide
+
+rolly is a **rolodex**: a place to keep the people you know. It runs on your own computer.
+
+![Your browser talks to rolly, which keeps everything in a folder on your computer](images/big-picture.svg)
+
+## Contents
+
+1. [Getting started](#1-getting-started)
+2. [The main screen](#2-the-main-screen)
+3. [Finding people](#3-finding-people)
+4. [One person's card](#4-one-persons-card)
+5. [Adding people](#5-adding-people)
+6. [Merging cards](#6-merging-cards)
+7. [Filling gaps with Hunter](#7-filling-gaps-with-hunter)
+8. [Finding colleagues](#8-finding-colleagues)
+9. [Patterns and finding by meaning](#9-patterns-and-finding-by-meaning)
+10. [AI agents](#10-ai-agents)
+11. [Set-up](#11-set-up)
+12. [Privacy](#12-privacy)
+13. [Backups](#13-backups)
+14. [When something goes wrong](#14-when-something-goes-wrong)
+15. [Words used here](#15-words-used-here)
+
+---
+
+## 1. Getting started
+
+There is **no installer yet**. You make the program yourself, once. You need:
+
+- a **terminal** (the window where you type commands),
+- [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
+
+![Four steps: build, set up, open, add people](images/first-run.svg)
+
+Type these one at a time.
+
+```bash
+git clone https://github.com/agentic-incubator/rolly
+```
+
+```bash
+cd rolly
+```
+
+```bash
+go build -o rolly ./cmd/rolly
+```
+
+**Want to practise first?** This makes a folder of made-up people:
+
+```bash
+./rolly demo ~/rolly-practice
+```
+
+```bash
+./rolly serve --data-dir ~/rolly-practice
+```
+
+**Ready for your own people?**
+
+```bash
+./rolly init
+```
+
+```bash
+./rolly serve
+```
+
+`rolly serve` prints a link. Click it. That signs your browser in.
+
+- To **stop** rolly, press **Ctrl+C** in the terminal.
+- The link stops working when rolly stops. Next time, use the new link.
+
+## 2. The main screen
+
+![The filter bar at the top, the list on the left and one card on the right](images/screen.svg)
+
+| Part | What it is for |
+|---|---|
+| Filter bar | Searching, filtering and the main buttons |
+| List | The people who match. Click one |
+| Card | Everything about that person |
+
+The button at the top right switches between light and dark. The one at the bottom right signs you
+out.
+
+## 3. Finding people
+
+- **Search** by name, email, company or role.
+- **Source buttons** show people you know from that place.
+- **Views** are saved filters, such as "Known to me", "Possible duplicates" or "Enriched by Hunter".
+- **Any details** shows who has an email, and who does not.
+- **Sort** changes the order. The **A→Z** button flips it.
+
+## 4. One person's card
+
+A card has four **tabs**.
+
+| Tab | What is there |
+|---|---|
+| **Contact** | Emails, phone numbers and links, how you know them, and anything Hunter found |
+| **History** | Calls, messages and meetings you wrote down, and other notes |
+| **Outreach** | Where you have talked, and a newsletter invite when one is ready |
+| **Details** | Extra background and fields, and cards merged into this one |
+
+Above the tabs you can mark how close you are and where things stand.
+
+**Buttons:** *Edit details* changes the card. *Fill gaps* and *Find colleagues* use Hunter.
+*Hide from list* tucks someone away without deleting them.
+
+**Changing your mind:** on an edited card, *Edit details* offers *Restore original*.
+
+**Newsletter:** rolly writes a draft. You copy it and send it yourself. **rolly never sends
+anything to anyone.**
+
+## 5. Adding people
+
+| Way | How |
+|---|---|
+| One person | Press **Add contact**, type, then **Save details** |
+| From LinkedIn | Press **Import LinkedIn connections** and pick your `Connections.csv` file |
+| Photos | Press **Import photos** and pick a photos file (`photos-thumbs.json`) |
+
+Every import saves a backup first. You can run it again without losing your notes.
+
+**Taking data out:** **Export to Excel (.xlsx)** makes a spreadsheet with everyone's details,
+phone numbers included. Keep the file private.
+
+## 6. Merging cards
+
+Sometimes one person has two or more cards. **Merge** makes them one.
+
+![Tick, choose, merge, and unmerge if you need to](images/merge.svg)
+
+1. Press **Merge…**.
+2. Tick 2 to 20 cards.
+3. Press **Compare and merge…**.
+4. Choose the card to **keep**. Press **Merge**.
+
+Nothing is deleted. On the kept card, open **Details** and press **Unmerge** to bring one back.
+
+## 7. Filling gaps with Hunter
+
+**Hunter.io** is a paid service with a free allowance. It can look up a missing role, email,
+company, location or phone number. It is **off** until you add your own **key** (a long password
+from your Hunter account). Each lookup can use **credits**, Hunter's points.
+
+**Set it up once:** click the **sprocket**, then **Hunter**. Follow *What happens*, *Your key*,
+*Your limits*, then **Turn on**.
+
+![Pick, what, check, start, results](images/fill-gaps.svg)
+
+- **One person:** press **Fill gaps** on their card.
+- **Several:** press **Fill gaps…** in the filter bar, tick people, then **Fill gaps for them…**.
+- **Everyone showing:** press **Fill gaps…**, then **Use the whole list**.
+
+Rules that protect you:
+
+- It only fills **empty** boxes. It never replaces what you have.
+- You see the most it could cost **before** you press Start.
+- If Hunter's name for a person looks different, or it gives no name, it waits for you to press
+  **Use this**.
+- If there is nothing to search with, type the company or its web address, then press
+  **Check again**.
+- "Nothing found" is normal. Hunter does not know everyone.
+- **Undo this run** takes it all back.
+
+## 8. Finding colleagues
+
+Find other people who work where someone you know works.
+
+![Card, who, check, search, tick](images/colleagues.svg)
+
+1. Open a card and press **Find colleagues**.
+2. Check the company's web address. Choose departments, seniority or job titles.
+   *See how many there are* is free.
+3. Choose how many (up to 10) and check the most it could cost.
+4. Press **Search**.
+5. Tick who to keep and press **Add ticked people**. **Only ticked people are added.**
+
+These people never gave you their details. Keep only those you have a good reason to keep.
+
+## 9. Patterns and finding by meaning
+
+The **chart** button opens **Patterns**: who you are losing touch with, where you talk to people,
+and who helped whom. It counts what you wrote down. No AI is used.
+
+**Find by meaning** finds people by what is known about them, not only by exact words.
+
+![You ask in your own words, a model on your computer finds the note](images/meaning.svg)
+
+It is optional. You need a **model server** (a program that runs AI on your computer), such as
+[Ollama](https://ollama.com):
+
+1. Get a model: `ollama pull nomic-embed-text` (about 270 MB).
+2. In set-up, open **Meaning search** and pick it.
+3. On Patterns, choose **Find by meaning**, then **Make the index**. Later the button reads
+   **Update the index**.
+4. Describe who you want and press **Find**.
+
+## 10. AI agents
+
+An **agent** is an AI helper. You can let one look people up or note that you had a call.
+
+![The agent asks rolly, rolly checks the token and writes every change down](images/agents.svg)
+
+1. In set-up, open **Agents** and make a **token** (a secret pass). Copy it. It is shown once.
+2. Add rolly to your agent. The exact lines are in the
+   [README](../README.md#connecting-an-ai-agent). Claude Code and Codex have been tried.
+3. Ask: "look up Ada Example in my rolodex".
+4. See what it changed on the **Agents** screen. Each change has **Undo**.
+
+**Careful:** what a cloud AI looks up is sent to that AI's company.
+
+Chat apps on the web need the **remote door**, which is more work and has been tried only once.
+Read [the README](../README.md#connecting-a-chat-app-on-the-web) first.
+
+## 11. Set-up
+
+Click the **sprocket**.
+
+| Section | What you do there |
+|---|---|
+| Name and list | Title, page size, when someone is "going cold" |
+| Newsletter invite | Your name, the newsletter and the wording |
+| Meaning search | Pick a model, or Off |
+| Hunter | Key and limits |
+| Fields | Add your own, such as a birthday |
+| Lists | Rename or add choices |
+| Views | Save your own filters |
+| Agents | Tokens, the remote door, and what changed |
+| Export and import | Move your set-up (not your people) |
+
+## 12. Privacy
+
+Your rolodex stays on your computer. Details leave it only in these ways, and only if you set them
+up.
+
+![A cloud AI, Hunter or a tunnel](images/privacy.svg)
+
+- rolly **never** emails or messages anyone.
+- Hunter is sent an email or LinkedIn profile name, or a name with a company or web address.
+  A colleague search sends the company's web address and your choices.
+  **Never your notes or history.**
+- Read [what Hunter does with data](hunter-data.md) before you turn it on.
+- Your Hunter key is saved as plain text in your data folder. Keep that folder private.
+
+## 13. Backups
+
+```bash
+./rolly backup
+```
+
+This saves your people and photos into one file in the `backups` folder. Keep it as private as the
+rolodex. Your Hunter key is not in it.
+
+**To get a backup back:** unzip it into a new, empty folder, then run:
+
+```bash
+./rolly init --data-dir <that folder>
+```
+
+From then on rolly uses that folder.
+
+## 14. When something goes wrong
+
+| You see | Try this |
+|---|---|
+| "This browser is not signed in", or the link fails | Run `./rolly serve` again and use the new link |
+| rolly will not start because another one is running | Stop the other one, or add `--port 7700` |
+| rolly cannot find your folder | Run `./rolly doctor` |
+| Hunter finds nothing | That person may not be known to Hunter |
+| "Nothing you ticked is missing" | The card already has those details |
+| "No email, LinkedIn link or company to match on" | Add a company or web address, then **Check again** |
+| Meaning search says the server is not running | Start Ollama |
+
+## 15. Words used here
+
+| Word | Meaning |
+|---|---|
+| Card | One person's page |
+| Source | How you know someone |
+| View | A saved filter |
+| Merge | Make several cards into one |
+| Key | A password for a service |
+| Credit | A point Hunter charges |
+| Token | A secret pass for an agent |
+| Terminal | The window where you type commands |
+
+Some things are not built or not tried yet. See the [roadmap](roadmap.md), or
+[help test them](help-test.md).

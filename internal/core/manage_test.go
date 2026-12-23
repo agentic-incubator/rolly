@@ -151,17 +151,17 @@ func TestANewFieldAndANewChoiceShowEverywhere(t *testing.T) {
 		t.Errorf("a group of one should be stored plain: %s %v", one.Filter, err)
 	}
 
-	// The Excel file: the page's 25 columns first, then the owner's, in their order.
+	// The Excel file: the page's 25 columns and the phones first, then the owner's, in their order.
 	book, err := s.Export(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
 	people := book.Sheets[0]
 	head := people.Rows[0]
-	if len(head) != 30 || len(people.Widths) != 30 {
-		t.Fatalf("the Contacts sheet has %d columns and %d widths, want 30", len(head), len(people.Widths))
+	if len(head) != 31 || len(people.Widths) != 31 {
+		t.Fatalf("the Contacts sheet has %d columns and %d widths, want 31", len(head), len(people.Widths))
 	}
-	same(t, "new columns", head[25:], []any{"Tier", "Birthday", "Nickname", "Children", "Sends a card"})
+	same(t, "new columns", head[26:], []any{"Tier", "Birthday", "Nickname", "Children", "Sends a card"})
 	var bo, ada []any
 	for _, row := range people.Rows[1:] {
 		switch row[0] {
@@ -171,8 +171,8 @@ func TestANewFieldAndANewChoiceShowEverywhere(t *testing.T) {
 			ada = row
 		}
 	}
-	same(t, "Bo's new cells", bo[25:], []any{"Gold", "1990-05-17", "Bobcat", 0, ""})
-	same(t, "Ada's new cells", ada[25:], []any{"", "", "", 3, "yes"})
+	same(t, "Bo's new cells", bo[26:], []any{"Gold", "1990-05-17", "Bobcat", 0, ""})
+	same(t, "Ada's new cells", ada[26:], []any{"", "", "", 3, "yes"})
 
 	// A field taken out of the Excel file, and one switched off, lose their columns and nothing else.
 	if _, err := s.UpdateField(ctx, Owner, nick.Key, FieldInput{Exported: ptr(false)}); err != nil {
@@ -185,7 +185,7 @@ func TestANewFieldAndANewChoiceShowEverywhere(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	same(t, "columns after the switches", book.Sheets[0].Rows[0][25:], []any{"Tier", "Birthday", "Children"})
+	same(t, "columns after the switches", book.Sheets[0].Rows[0][26:], []any{"Tier", "Birthday", "Children"})
 	if mustGet(t, s, ctx, "c1").Fields[vip.Key] != true {
 		t.Error("switching a field off lost what it held")
 	}

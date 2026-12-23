@@ -1,11 +1,9 @@
 # Filling gaps with Hunter.io: proposal
 
-Status: **to be built, in steps** (decided 2026-12-22). All six decisions below are made and recorded
-in [ADR-008](../adr/ADR-008-hunter-gap-filling.md). Each step waits for the owner's yes. Step B is built
-(2026-12-22) and waits for the owner's review: the set-up wizard, the key file and the Hunter
-section. rolly cannot look anyone up yet.
-Written on 2026-12-21. Hunter facts were read from its own pages that day (links at the end).
-Two other services, Exa and Parallel, are compared in [enrichment-services.md](enrichment-services.md).
+**Status: built and merged** (pull requests 7 and 8, December 2026), except step E (agents seeing
+what Hunter found). This is the plan as it was written; where it differs from the program, the
+program, [ADR-008](../adr/ADR-008-hunter-gap-filling.md) and the [user guide](../user-guide.md)
+are right. What is open is in the [roadmap](../roadmap.md#hunter).
 
 ## In one minute
 
@@ -260,21 +258,6 @@ get. Removing a person's enrichment must be easy, which the layer design gives.
 | C | Phone field, Hunter layer, tag, undo. **Built 2026-12-22, waiting for review** | |
 | D | Fill-gaps wizard, for one person and for many, and the command line. **Built 2026-12-22, waiting for review.** Tested against a pretend Hunter only | |
 | E | Agents can read Hunter facts | |
-
-## Other work in progress
-
-As of 2026-12-22. This branch sits on top of `main`.
-
-- **Settings redesign** (`feat/settings-redesign`): built, not merged. It puts the set-up screens in
-  a side menu, and both touch `admin.html` and `admin.js`. It is merged first (decision 6), and
-  Hunter becomes one more menu item.
-- **Step 8, the remote door:** approved and on `main`. Hunter adds nothing to that door.
-- **Step 9, packaging and releases:** started. The licence and notices are on `main`; the release
-  set-up is in an open pull request. Hunter needs no new library, so it adds nothing to the notices.
-- **Windows:** `main` now builds and tests on Windows. A key file that only you can read needs care
-  there, since rolly cannot yet check who else may open a folder on Windows.
-- **Migration numbers:** this work uses `0006`, `0007` and `0008`. Whoever merges second renumbers.
-- **Build plan:** this is not one of its ten steps. Its own steps are in the table above.
 
 ## Decisions to make
 

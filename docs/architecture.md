@@ -1,8 +1,6 @@
 # How rolly is put together
 
-> **This is the design, and part of it is built.** The [build plan](plans/build-plan.md) says what
-> gets built in which order, and "Built so far" below says what works today. The reasons behind each
-> choice are in the [decision records](adr/README.md).
+> **This describes rolly as built. What is planned or not yet tried is in the [roadmap](roadmap.md).
 
 rolly is a private rolodex that runs on your own computer. It shows your contacts in a browser, keeps
 everything in one folder you choose, and lets AI agents look people up and log what happened, through
@@ -47,7 +45,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 
 | Part | Job |
 |---|---|
-| `cmd/rolly` | The commands: `init`, `serve`, `mcp`, `import`, `export`, `backup`, `token`, `meta`, `insights`, `embed`, `similar`, `doctor` |
+| `cmd/rolly` | The commands: `init`, `doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `enrich`, `embed`, `similar`, `meta`, `demo`, `licenses`, `version` |
 | `internal/datadir` | Finds the data folder, reads and writes the settings file, and asks git whether the folder is safe from commits |
 | `internal/store` | The SQLite database: tables and upgrades between versions. It opens a database but never makes one by accident |
 | `internal/meta` | The definitions of fields, lists, views and settings, and the starter set |
@@ -65,9 +63,11 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/remote` | The opt-in remote door: the sign-in addresses a hosted chat app needs, and `/mcp` for an app the owner approved. It keeps no rules of its own: what a connection may do is decided in `internal/core` (`remote.go`) |
 | `internal/hunter` | Talks to Hunter.io to fill gaps, only when the owner asks (ADR-008). One fixed address, the key in a header and in a file of its own, no redirects, patient retries |
 
-Built so far (build step 8, approved by the owner on 2026-12-21): every part above, and the commands `init`,
-`doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `embed`, `similar`, `meta`
-and `demo`. The rest are planned.
+| `internal/enrich` | Who can be looked up with Hunter, what it may cost, the run itself, and finding colleagues |
+| `internal/notices`, `licenses.go` | Gathers the licences of everything built in, and builds them into the program |
+| `internal/repocheck` | One test: git tracks no personal data |
+
+Every part and command above is built. There is no release yet.
 
 ## The browser door
 
@@ -111,21 +111,23 @@ the database changes, whoever changed it. When it moves, the list and the open c
 If you are typing in the card, the redraw waits until you are done.
 
 **Lists are worked out in the core.** The browser sends the search words, the filters and the sort,
-and gets back the rows to show, 200 at a time. The same code serves `rolly find`, and will serve the
+and gets back the rows to show, 200 at a time. The same code serves `rolly find`, and serves the
 agents' tools, so a list means the same thing through every door. Names are sorted in the order a
 browser sorts them, using a table built into the program.
 
 ## Where data lives
 
 One folder holds everything ([ADR-004](adr/ADR-004-data-folder-configurable.md)). By default it is
-`.rolly/` beside the code, ignored by git. You can put it anywhere with `rolly init --data-dir`.
+`.rolly/` in the folder you run `rolly init` from, ignored by git. You can put it anywhere with
+`rolly init --data-dir`, and point one run elsewhere with `--data-dir` or `ROLLY_DATA_DIR`.
 
 ```text
 .rolly/
   rolly.db      the SQLite database
   photos/       image files
   imports/      files brought in, kept so an import can be re-run
-  backups/      backup files: the database and photos, one zip file each
+  backups/      backup zips (database and photos), and a .db copy made before each upgrade
+  hunter.key    your Hunter key, if you added one; backups leave it out
 ```
 
 rolly saves the folder's full path in a small per-user settings file. That way an agent that starts
@@ -172,7 +174,9 @@ The order matters, and it is the page's order:
    unmerge gives both people back exactly as they were.
 
 What Hunter said, if you asked it ([ADR-008](adr/ADR-008-hunter-gap-filling.md)), is one more source
-layer. It is laid last, fills only boxes that are still empty, and is never a person's first record.
+layer. It is laid after your edits and before your marks, fills only boxes that are still empty,
+and is never a person's first record. (A person you add from "Find colleagues" is your own
+addition with Hunter's facts laid over it.)
 A box you emptied stays empty. Removing the layer takes back everything it filled.
 
 ### Taking a change back
@@ -223,7 +227,7 @@ erDiagram
     int id PK
     text contact_id FK
     text layer "source, edit or mine"
-    text source_kind "page or linkedin"
+    text source_kind "page, linkedin or hunter"
     text source_key
     json data
   }
@@ -353,7 +357,7 @@ erDiagram
 
 Also there, and left out of the pictures to keep them readable: `SETTING`, `IMPORT_RUN` (a log of
 imports) and `EMBEDDING` (one vector per person for meaning-based search: a copy that can be thrown
-away and made again). A keyword-search index is planned.
+away and made again), and the tables for agents at the remote door and for Hunter runs.
 
 ## Metadata: the part you manage
 
@@ -366,7 +370,7 @@ The lists and fields that were fixed in the old page become things you edit in a
 | **Views** | "Warm or closer", "No email yet", "Ready to invite" | The filter menu, the `run_view` agent tool |
 | **Settings** | Your name, the page title, the invite wording | Screen text and templates |
 
-You reach all of this from the sprocket in the rolodex's top right corner. The browser draws the screens; the rules
+You reach all of this from the sprocket at the right end of the rolodex's row of filters. The browser draws the screens; the rules
 live in the program, which tells the browser what each list allows.
 
 ```mermaid
@@ -418,11 +422,12 @@ safe set of tools ([ADR-003](adr/ADR-003-agent-writes-tracked-and-reversible.md)
 | `add_contact`, `update_contact` | Adds or corrects a person | write |
 | `undo_change` | Reverses a change this token made | write |
 
-Both of the last two follow the same sight rules as the rest. A report that would give away a field
+`insights` and `similar_contacts` follow the same sight rules as the rest. A report that would give away a field
 the owner holds back from agents is refused or loses that column. `similar_contacts` is refused
 while any field the index is built from is held back, because who comes up would give it away.
 
-Not offered to agents at all: merge, hide, import, full export, and anything in the admin screens.
+Not offered to agents at all: merge, hide, import, full export, Hunter lookups and finding colleagues, and anything in the admin
+screens.
 
 **Two ways in, one set of rules.** `rolly mcp` talks over standard input and output to an agent that
 starts it. `rolly serve` answers agents at `/mcp`. Both hand each request to the same code, and both
@@ -548,7 +553,8 @@ in the database (version 5): `remote_client`, `remote_grant` and `remote_token`.
   (their licences travel with them), and the Excel file is written by rolly itself.
 
 One limit that no design removes: when a cloud AI looks someone up, that person's details go to that
-AI's company as part of the chat. Only a model on your own computer keeps a lookup fully private.
+AI's company as part of the chat. Only a model on your own computer keeps a lookup fully private. And if you turn on Hunter, the details a lookup needs go to
+Hunter.io.
 
 ## Learning from your contacts
 
@@ -604,6 +610,9 @@ flowchart LR
 
 `internal/enrich` decides who can be looked up and what it may cost, and does the run. It reads and
 changes the rolodex only through `internal/core`, and talks to Hunter only through `internal/hunter`.
-A preview sends nothing. A run saves a copy of the rolodex first, keeps each person's place as it
+A preview sends nothing about anyone. A run saves a copy of the rolodex first, keeps each person's place as it
 goes, and stops at the credit limit. The set-up screen, the steps in `static/fill.js` and
 `rolly enrich` are its only callers: no agent can start a lookup.
+
+"Find colleagues" counts for free, then searches a company's web domain for at most 10 people.
+Results stay in memory, and only the people the owner ticks are added.

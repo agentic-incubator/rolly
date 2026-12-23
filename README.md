@@ -10,19 +10,19 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 [sully](https://github.com/agentic-incubator/sully) sorts mail, and rolly remembers people.
 
 > [!NOTE]
-> **Early days.** The rolodex opens in your browser: the list, the card, filters, merging, imports
-> and the Excel file. The set-up screens are built too: your own fields, lists and views. Agents on
-> this computer can connect: Claude Code and Codex have been tried, the others not yet. The
-> [build plan](docs/plans/build-plan.md) says what comes next.
+> **Early days, and no release yet:** you build rolly from source. New here? Read the
+> [user guide](docs/user-guide.md). Working on the code? Read the
+> [maintainer guide](docs/maintainer-guide.md). What is not built or not yet tried is in the
+> [roadmap](docs/roadmap.md).
 
-## What it will do
+## What it does
 
 - **The same rolodex you know.** A searchable list on the left, one person's card on the right.
-  Filters, sorting, a duplicate finder, merge and unmerge, a history of every call and message.
+  Filters, sorting, a "Possible duplicates" view, merging 2 to 20 records and unmerging them, a history of every call and message.
 - **Lists and fields you manage.** Closeness levels, interaction types, sources and your own extra
   fields are set up in an admin screen, not typed into code.
-- **Nothing lost.** rolly keeps what each source said and lays your edits on top, so you can always
-  restore, unmerge or undo.
+- **Nothing lost.** rolly keeps what each source said and lays your edits on top, so edits can be
+  restored and merges undone. Imports save a backup first, which is how you take one back.
 - **A guarded door for agents.** Agents connect over MCP. They can look people up and do everyday
   logging. Every change they make is recorded and can be reversed. Merging, importing and exporting
   stay with you.
@@ -30,10 +30,13 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
   apps exists only if you switch it on.
 - **Learning from your contacts.** Who is going cold, where you really talk to people, who is like
   whom.
+- **Filling gaps, if you choose.** With your own Hunter.io key, rolly can look up a missing role,
+  email, company, location or phone, and find colleagues of someone you know. It is off until you
+  set it up.
 
 ## What works today
 
-Build it with Go 1.26 or newer, then run it from a terminal:
+Build it with Go 1.26 or newer (it is built and tested with 1.27.5), then run it from a terminal:
 
 ```bash
 go build -o rolly ./cmd/rolly
@@ -56,6 +59,8 @@ go build -o rolly ./cmd/rolly
 | `rolly insights` | Lists the pattern reports. `rolly insights going_cold` prints one: who is going cold, who is out of rhythm, where you talk, give and take, shared ground. |
 | `rolly embed` | Makes the index that finds people by meaning. `rolly embed --status` says where it stands. See [Finding people by meaning](#finding-people-by-meaning). |
 | `rolly similar` | Finds people by meaning: `rolly similar <id>` for people like one person, `rolly similar --to "<words>"` for people who match a description. |
+| `rolly enrich <id>` | Fills a person's gaps with Hunter.io, sending at once. `--view`, `--details` or `--everyone` choose many, and need `--yes`. `--dry-run` sends nothing; `--resume` and `--undo` carry on or take back a run. |
+| `rolly version` | Prints the version. |
 | `rolly meta show` | Shows the lists, fields and views. |
 | `rolly meta source <name>` | Sets a source's short label (`--short`), whether it is a core source (`--core yes` or `no`) and its place in the list (`--position`). |
 | `rolly meta set <setting> <value>` | Fills in a setting, such as `owner_name` or `newsletter_name`. |
@@ -75,7 +80,7 @@ stop rolly, press Ctrl+C in the terminal.
 
 ### Patterns
 
-The chart icon in the top corner of the rolodex opens **Patterns**: who is going cold, who you are out
+The chart icon at the right end of the row of filters opens **Patterns**: who is going cold, who you are out
 of rhythm with, where you really talk to people, who helped whom, and what people have in common.
 These are counted on your computer from what you logged. No AI is involved and nothing else needs
 installing.
@@ -87,8 +92,7 @@ about them, so "someone who could help me get a book published" can find the per
 "literary agent". It is optional, and it is off until you set it up:
 
 1. **Have a model server on this computer.** rolly was tried with [Ollama](https://ollama.com).
-   LM Studio answers the same kind of request and should work, but has not been tried. rolly only
-   ever talks to a server on this computer, so nobody's details leave it.
+   For this, rolly only ever talks to a model server on this computer, so nobody's details leave it.
 2. **Get an embedding model.** With Ollama, for example:
 
    ```bash
@@ -107,7 +111,7 @@ its place.
 
 ### Shaping it to fit you
 
-Click the sprocket in the top right corner of the rolodex (or open `/admin`) to change what rolly keeps
+Click the sprocket at the right end of the row of filters (or open `/admin`) to change what rolly keeps
 and shows. Nothing here needs code. A side menu groups the screens, and an **i** button beside
 something explains it.
 
@@ -146,7 +150,7 @@ the web) cannot reach your computer by themselves. They need the remote door: se
 
 **The four steps**
 
-1. **Make a token.** Start `rolly serve`, click the sprocket in the top right corner, open **Agents**,
+1. **Make a token.** Start `rolly serve`, click the sprocket, open **Agents**,
    and make one token for each agent. Choose "Look people up" unless the agent should also make
    changes. Copy the secret: rolly shows it once.
 2. **Tell the agent how to reach rolly.** Use the lines for your agent below.
@@ -166,14 +170,10 @@ with where the program is, such as `/Users/you/rolly/rolly`. (Until rolly has an
 puts it where your computer looks for programs, so the full path is needed.)
 
 > [!NOTE]
-> **What has been tried, and what has not.** On 2026-12-19 two real agents each looked a made-up
-> person up and logged an interaction: Claude Code 2.1.353 starting rolly itself, and Codex 0.177.1
-> by address. So those two agents and those two ways in are known to work. The `mcp add` commands
-> below were **not** run: each agent was given matching settings for one run only (Claude Code
-> through a throwaway file, Codex through options on its command line), and the commands come from
-> each agent's own help. Claude Code by address, Codex starting rolly itself, and every other agent
-> here have not been tried: their lines come from that agent's help or documentation, read the same
-> day, and the source is named.
+> **What has been tried.** On 2026-12-19 two real agents each looked a made-up person up and logged
+> an interaction: Claude Code 2.1.353 starting rolly itself, and Codex 0.177.1 by address. The
+> exact commands below come from each agent's own help; the trial used the same settings for one
+> run. Other agents and other ways in are in the [roadmap](docs/roadmap.md#agents-that-need-testers).
 
 **Claude Code** (tried, starting rolly itself; lines from `claude mcp add --help`, version 2.1.353)
 
@@ -181,21 +181,11 @@ puts it where your computer looks for programs, so the full path is needed.)
 claude mcp add rolly -e ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
 ```
 
-Or, by address:
-
-```bash
-claude mcp add --transport http rolly http://127.0.0.1:7655/mcp --header "Authorization: Bearer <your token>"
-```
-
 Check it with `claude mcp list`.
 
 **Codex** (tried, by address; lines from `codex mcp add --help`, version 0.177.1)
 
-```bash
-codex mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
-```
-
-Or, by address. Codex reads the token from a setting named `ROLLY_TOKEN` in the terminal you start
+Codex reads the token from a setting named `ROLLY_TOKEN` in the terminal you start
 it from:
 
 ```bash
@@ -203,48 +193,6 @@ codex mcp add rolly --url http://127.0.0.1:7655/mcp --bearer-token-env-var ROLLY
 ```
 
 Check it with `codex mcp list`.
-
-**OpenCode** (not tried; from [its MCP page](https://opencode.ai/docs/mcp-servers/); `opencode mcp add --help`
-in version 1.19.6 lists the same `--env`, `--url` and `--header` options)
-
-```bash
-opencode mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
-```
-
-Check it with `opencode mcp list`.
-
-**The Claude desktop app** (not tried; from the
-[guide to local servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
-Open Settings, then Developer, then **Edit Config**, and add rolly to the file it opens
-(`claude_desktop_config.json`). Then quit the app fully and open it again.
-
-```json
-{
-  "mcpServers": {
-    "rolly": {
-      "command": "<full path to rolly>",
-      "args": ["mcp"],
-      "env": { "ROLLY_TOKEN": "<your token>" }
-    }
-  }
-}
-```
-
-**Antigravity** (not tried; from [its MCP page](https://antigravity.google/docs/mcp)). The same lines as the
-Claude desktop app, in the file `~/.gemini/config/mcp_config.json`. In the editor: the **…** menu
-at the top of the agent panel, then **MCP Servers**, **Manage MCP Servers**, **View raw config**.
-
-**Hermes** (not tried; from [its MCP page](https://hermesagent.com/docs/user-guide/features/mcp)). Add this to
-`~/.hermes/config.yaml`, then check it with `hermes mcp test rolly`.
-
-```yaml
-mcp_servers:
-  rolly:
-    command: "<full path to rolly>"
-    args: ["mcp"]
-    env:
-      ROLLY_TOKEN: "<your token>"
-```
 
 **Good to know**
 
@@ -268,11 +216,11 @@ look people up in your rolodex you open rolly's **remote door**. It is off unles
 
 **Read this first**
 
-- **Tried once with Claude on the web, not yet with ChatGPT.** The sign-in follows the published
-  rules for both apps and passes rolly's own tests. In one trial on 2026-12-20, Claude on the web
+- **Tried once, with Claude on the web.** The sign-in follows the published
+  rules for Claude and ChatGPT and passes rolly's own tests. In one trial on 2026-12-20, Claude on the web
   connected to a practice rolodex through a tunnel, looked people up, added a note, and kept
-  working for six hours. Nobody has tried ChatGPT, Claude's phone app or a real rolodex. Try it
-  with a practice rolodex first (`rolly demo <new folder>`).
+  working for six hours. Try it with a practice rolodex first (`rolly demo <new folder>`); what has
+  not been tried is in the [roadmap](docs/roadmap.md#chat-apps-on-the-web).
 - **You run a tunnel.** A tunnel is a program that gives this computer a public web address. rolly
   never starts one and never makes itself public. The tunnel's company can see what passes through it.
   A free "quick" tunnel gets a new address every time it starts, and a new address ends every
@@ -333,6 +281,10 @@ one connecting an app.
 
 ## Read more
 
+- [User guide](docs/user-guide.md)
+- [Maintainer guide](docs/maintainer-guide.md)
+- [Roadmap](docs/roadmap.md)
+- [Help test rolly](docs/help-test.md): try what needs testers and tell us how it went
 - [How rolly is put together](docs/architecture.md)
 - [The decisions, and why](docs/adr/README.md)
 - [The build plan](docs/plans/build-plan.md)
@@ -341,24 +293,25 @@ one connecting an app.
 ## A word on privacy
 
 rolly holds other people's details. They are kept in a folder on your computer and never enter this
-repo's history. A test fails, and a commit check can refuse, if a data file is ever added to git. A
+repo's history. A test fails if a data file is ever added to git, and a commit check refuses it once you turn the
+check on (`git config core.hooksPath .githooks`). A
 backup file holds the same details, so keep it as private as the folder itself.
 
 Details leave your computer only through something you set up:
 
 - **A cloud AI.** When it looks someone up, that person's details go to that AI's company as part of
   the chat. Only a model running on your own computer keeps a lookup fully private.
-- **Filling gaps with Hunter.io.** This is off unless you choose it. With no
-  Hunter key, rolly sends Hunter nothing. If you add your key and start a run, rolly sends what Hunter
-  needs to find each person you picked: an email or LinkedIn profile name, or a name with a company.
-  It never sends your notes or history, and you see who will be looked up before anything goes.
-  You can also ask Hunter for other people at a company ("Find colleagues" on a person's card). That
-  sends the company's web address and your choices, and only the people you tick are added.
-  Hunter then handles those details under its own rules. In short, as read on 2026-12-22: it logs
-  requests and keeps the logs for 3 months, says it does not sell personal data for money, and uses
-  outside companies to run its service. It does not say whether its own models learn from what you
-  send. Hunter may also save found people to the leads list in your Hunter account; you can switch
-  that off there. [What Hunter does with your data](docs/hunter-data.md) has the details and links.
+- **A remote door.** If you switch it on and run a tunnel, the tunnel's company can see what
+  passes through it, and the chat app's company gets what it looks up.
+- **Hunter.io.** Off unless you add your own key. With no key, rolly sends Hunter nothing.
+  - *Filling gaps* sends what Hunter needs to find each person: an email or LinkedIn profile name,
+    or a name with a company or web address. On screen you see how many people will be looked up
+    before you press Start. In the terminal, many people need `--yes`; one id is sent at once.
+  - *Find colleagues* sends the company's web address and your choices. Only the people you tick
+    are added.
+  - Your notes and history are never sent. Hunter handles what it gets under its own rules, and may
+    save found people to the leads list in your Hunter account. See
+    [What Hunter does with your data](docs/hunter-data.md).
 
 ## Licence
 
@@ -370,7 +323,7 @@ built into it keep their own licences, gathered in [THIRD_PARTY_NOTICES.txt](THI
 
 rolly borrows its shape from [willy](https://github.com/agentic-incubator/willy) and
 [sully](https://github.com/agentic-incubator/sully) (both MIT): one Go program, a settings file in
-TOML, a `doctor` command, and commands laid out one per file. The door for agents is adapted from
+TOML, and a `doctor` command. The door for agents is adapted from
 sully's MCP server, and so is the way other people's text is wrapped before an agent reads it.
 Finding people by meaning follows sully's vector search: small packed vectors kept in SQLite, and
 a model that runs on your own computer.

@@ -12,7 +12,7 @@ the same with the starter set.
 |---|---|
 | **B** | Seen working in a real browser, on made-up people (`rolly demo`) |
 | **P** | Same answer as the page's own code, run on a practice copy of the owner's data |
-| **T** | An automated test, run on every commit |
+| **T** | An automated test, run in CI on every pull request and push to main |
 | **O** | Seen by the owner in their own browser, on their own data |
 | **A** | Run once with a real AI agent, on made-up people |
 
@@ -125,11 +125,11 @@ copied.
 
 ## Merging
 
-- [x] "Merge two…" turns on tick boxes in the list; at most two can be ticked, and ticking a third
-      drops the earliest (B)
+- [x] "Merge…" turns on tick boxes in the list; 2 to 20 people can be ticked. The page allowed two;
+      several is new in rolly (T)
 - [x] A bar shows who is ticked, with "Compare and merge…" and "Clear" (B)
-- [x] A compare screen shows both records and suggests which to keep as the main one (the one with
-      more history, notes and contact details), with "Merge" and "Cancel" (B, T, P)
+- [x] A compare screen shows every ticked record and suggests which to keep as the main one (the one
+      with more history, notes and contact details), with "Merge" and "Cancel" (B, T, P)
 - [x] Merging combines: emails, links (the same LinkedIn profile is not repeated), sources, evidence,
       the interaction log, notes (marked with where they came from), channels and photo (T)
 - [x] Empty fields on the main record are filled from the other; the closer rating wins; a set status
@@ -185,7 +185,8 @@ copied.
 ## Exporting
 
 - [x] One Excel file with four sheets: Contacts, Interactions, Sources, About (B, T)
-- [x] Contacts has 25 columns, in the page's order (T, P)
+- [x] Contacts has the page's 25 columns, in the page's order (T, P), then "Phone numbers", which is
+      new in rolly (T)
 - [x] Column filters are on and column widths are set (T)
 - [x] The file name carries today's date (B, T)
 - [x] Merged-away records are left out; hidden and edited ones are flagged (T, P)

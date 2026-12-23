@@ -1,7 +1,7 @@
 # ADR-008: Filling gaps with Hunter.io, only when the owner asks
 
 **Status:** Accepted in part (2026-12-22). The owner made the choices marked **Owner's choice**.
-Everything else is the builder's proposal, and is the owner's to change. Nothing is built yet. The
+Everything else is the builder's proposal, and is the owner's to change. Built and merged, except agents seeing where a fact came from (section 6). The
 full design, with the two wizards and the retry settings, is in
 [the Hunter proposal](../plans/hunter-enrichment.md).
 
@@ -53,7 +53,7 @@ encrypted. On Windows rolly cannot yet check who else may open it, so that needs
 
 ### 6. Agents only read (**Owner's choice**)
 
-Agents see what Hunter found, where it came from and who has gaps. No MCP tool starts a lookup. One
+Agents may only read. Showing them where a fact came from and who has gaps is not built yet. No MCP tool starts a lookup. One
 for a single person could be added later, with its own decision.
 
 ### 7. Two wizards, and patience with a busy network (**Owner's choice**)
