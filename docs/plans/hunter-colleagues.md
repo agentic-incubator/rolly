@@ -1,7 +1,8 @@
-# Finding colleagues (proposal)
+# Finding colleagues
 
-**Status: built 2026-12-22, waiting for review. Tested against a pretend Hunter only.** Asked for
-by the owner on 2026-12-22.
+**Status: built and merged** (pull request 7, December 2026). The owner tried one real search on a
+practice rolodex. A search starts from one person's card; ticking several people is in the
+[roadmap](../roadmap.md#hunter).
 
 ## The idea
 

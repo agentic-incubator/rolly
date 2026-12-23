@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" role="img" aria-label="An AI agent asks rolly; it cannot merge, import or export" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title>An AI agent asks rolly; it cannot merge, import or export</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#55607a"/></marker></defs>
+<rect width="760" height="220" rx="12" fill="#ffffff" stroke="#c9cfdc"/>
+<rect x="20" y="30" width="200" height="110" rx="8" fill="#f4f5f9" stroke="#c9cfdc"/>
+<text x="120.0" y="58" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">AI agent</text>
+<text x="120.0" y="84" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">Claude Code,</text>
+<text x="120.0" y="104" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">Codex</text>
+<rect x="290" y="30" width="180" height="110" rx="8" fill="#fdeee4" stroke="#b8480f"/>
+<text x="380.0" y="58" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">rolly</text>
+<text x="380.0" y="84" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">checks the</text>
+<text x="380.0" y="104" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">token</text>
+<rect x="540" y="30" width="200" height="110" rx="8" fill="#f4f5f9" stroke="#c9cfdc"/>
+<text x="640.0" y="58" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">Your folder</text>
+<text x="640.0" y="84" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">every change</text>
+<text x="640.0" y="104" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">is written down</text>
+<line x1="228" y1="85" x2="282" y2="85" stroke="#55607a" stroke-width="2" marker-end="url(#a)"/>
+<line x1="478" y1="85" x2="532" y2="85" stroke="#55607a" stroke-width="2" marker-end="url(#a)"/>
+<text x="380" y="178" font-size="14" fill="#1d2430" font-weight="600" text-anchor="middle">Agents can look people up and log what happened.</text>
+<text x="380" y="202" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">They cannot merge, hide, import, export everything or open set-up.</text>
+</svg>

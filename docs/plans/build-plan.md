@@ -26,6 +26,9 @@ Standing rules for every step:
 | 9 | Packaging and releases | Started 2026-12-21. The licence, the notices and the release set-up are built; no release has been made |
 | 10 | Explainer and docs | Waiting |
 
+Outside the ten steps: Hunter gap filling and finding colleagues are built (see
+[hunter-enrichment.md](hunter-enrichment.md)). What is open is in the [roadmap](../roadmap.md).
+
 ## Step 1: Repo and write-up
 
 The folder, a local git repo, the [decision records](../adr/README.md), the

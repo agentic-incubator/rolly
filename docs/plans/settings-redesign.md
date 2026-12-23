@@ -1,12 +1,7 @@
 # Set-up screens: review and proposed redesign
 
-Status: on 2026-12-21 the owner chose to have steps A to C built. They are built on the
-`feat/settings-redesign` branch and **wait for the owner's review**. While reviewing on
-2026-12-22 the owner asked for three more things, now built: step D as tabs on the Agents screen, a
-pick list of downloaded models on Meaning search, and a sprocket in place of the lock, turning while
-set-up is open.
-Sketch to click through: [settings-redesign-mockup.html](settings-redesign-mockup.html).
-The findings below describe the screens before the change. Reviewed against a practice rolodex of made-up people.
+**Status: built and merged** (pull request 5, December 2026). The sections on what was wrong
+describe the screens as they were before.
 
 ## What is wrong now
 

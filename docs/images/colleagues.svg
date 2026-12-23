@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 160" width="1100" role="img" aria-label="Finding colleagues with Hunter" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title>Finding colleagues with Hunter</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#55607a"/></marker></defs>
+<rect width="1100" height="160" rx="12" fill="#ffffff" stroke="#c9cfdc"/>
+<rect x="20" y="20" width="180" height="120" rx="8" fill="#f4f5f9" stroke="#c9cfdc"/>
+<text x="110.0" y="48" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">1. Card</text>
+<text x="110.0" y="74" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">press Find</text>
+<text x="110.0" y="94" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">colleagues</text>
+<line x1="208" y1="80" x2="232" y2="80" stroke="#55607a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="240" y="20" width="180" height="120" rx="8" fill="#f4f5f9" stroke="#c9cfdc"/>
+<text x="330.0" y="48" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">2. Who</text>
+<text x="330.0" y="74" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">web address,</text>
+<text x="330.0" y="94" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">roles</text>
+<line x1="428" y1="80" x2="452" y2="80" stroke="#55607a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="460" y="20" width="180" height="120" rx="8" fill="#f4f5f9" stroke="#c9cfdc"/>
+<text x="550.0" y="48" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">3. Check</text>
+<text x="550.0" y="74" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">most it could</text>
+<text x="550.0" y="94" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">cost</text>
+<line x1="648" y1="80" x2="672" y2="80" stroke="#55607a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="680" y="20" width="180" height="120" rx="8" fill="#f4f5f9" stroke="#c9cfdc"/>
+<text x="770.0" y="48" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">4. Search</text>
+<text x="770.0" y="74" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">Hunter lists</text>
+<text x="770.0" y="94" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">people</text>
+<line x1="868" y1="80" x2="892" y2="80" stroke="#55607a" stroke-width="2" marker-end="url(#a)"/>
+<rect x="900" y="20" width="180" height="120" rx="8" fill="#fdeee4" stroke="#b8480f"/>
+<text x="990.0" y="48" font-size="15" fill="#1d2430" font-weight="600" text-anchor="middle">5. Tick</text>
+<text x="990.0" y="74" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">only ticked ones</text>
+<text x="990.0" y="94" font-size="13" fill="#55607a" font-weight="400" text-anchor="middle">are added</text>
+</svg>
