@@ -61,6 +61,8 @@
   let revision = 0;           // moves whenever anything in the rolodex changes
   let mergeMode = false;
   const mergeSel = [];        // up to two {id, name}
+  let pickMode = false;
+  const picked = new Map();     // id -> name, the people ticked for filling gaps
   let comparing = false;      // the compare-and-merge screen is open in the card
   let lastFk = '';
   let lastRemoved = null;     // the history entry just removed, for Undo
@@ -91,7 +93,7 @@
   function wipe() {
     clearTimeout(noteTimer); notePending = null; boot = null; listSeq++;   // answers still on their way are dropped
     list = {rows: [], total: 0, stats: null}; sel = null; card = null; cardJSON = '';
-    mergeSel.length = 0; comparing = false; lastRemoved = null; st.q = ''; $('q').value = '';
+    mergeSel.length = 0; picked.clear(); setPick(false); comparing = false; lastRemoved = null; st.q = ''; $('q').value = '';
     document.dispatchEvent(new Event('rolly:wipe'));   // the fill-gaps box lives outside #app
     fill($('rows')); fill($('card')); fill($('stats')); fill($('mergeInfo'));
   }
@@ -196,17 +198,22 @@
     fill(box, list.rows.length ? list.rows.map(r => h('div', {class: `row dot-${r.dot}${sel === r.id ? ' sel' : ''}`, tabindex: '0', data: {id: r.id}},
       h('span', {class: 'dot', 'aria-hidden': 'true'}), avatar(r, 36),
       h('div', {class: 'fill'},
-        h('div', {class: 'nm'}, mergeMode ? h('input', {type: 'checkbox', class: 'mck', data: {mid: r.id, name: r.name}, checked: mergeSel.some(x => x.id === r.id), 'aria-label': 'Select to merge'}) : null, r.name),
+        h('div', {class: 'nm'}, mergeMode ? h('input', {type: 'checkbox', class: 'mck', data: {mid: r.id, name: r.name}, checked: mergeSel.some(x => x.id === r.id), 'aria-label': 'Select to merge'}) : null, pickMode ? h('input', {type: 'checkbox', class: 'mck', data: {pid: r.id, name: r.name}, checked: picked.has(r.id), 'aria-label': 'Fill gaps for ' + r.name}) : null, r.name),
         h('div', {class: 'meta'}, r.detail)),
       h('div', {class: 'tags'}, (r.tags || []).map(t => h('span', {class: TAG[t.kind] || 'tag', data: t.kind === 'hunter' ? {icon: 'filled'} : {}}, t.label)))))
       : h('div', {class: 'empty'}, 'No one matches these filters.'));
     box.scrollTop = keepTop;
     $('moreWrap').hidden = list.total <= list.rows.length;
+    pickBar();
   }
   const markSelected = () => { for (const r of $('rows').querySelectorAll('.row')) r.classList.toggle('sel', r.dataset.id === sel); };
 
   $('rows').addEventListener('click', e => {
     const ck = e.target.closest('.mck');
+    if (ck && ck.dataset.pid) {
+      if (ck.checked) picked.set(ck.dataset.pid, ck.dataset.name); else picked.delete(ck.dataset.pid);
+      pickBar(); return;
+    }
     if (ck) {
       const i = mergeSel.findIndex(x => x.id === ck.dataset.mid);
       if (ck.checked) { if (i < 0) mergeSel.push({id: ck.dataset.mid, name: ck.dataset.name}); while (mergeSel.length > 2) mergeSel.shift(); }
@@ -447,13 +454,36 @@
   const person = id => '/api/people/' + encodeURIComponent(id);
   const lines = el => el.value.split(/\n+/).map(s => s.trim()).filter(Boolean);
 
-  // The fill-gaps steps live in fill.js. They are told who is chosen: one person, or the list as
-  // filtered now.
-  const openFill = one => document.dispatchEvent(new CustomEvent('rolly:fill', {detail: {
-    one, views: boot.meta.views.filter(v => v.active),
-    list: {q: st.q, sources: [...st.sources], view: st.view, details: st.details, staff: !st.hideStaff}, count: list.total,
-  }}));
-  $('fillBtn').addEventListener('click', () => openFill(null));
+  // The fill-gaps steps live in fill.js. They are told who is chosen: one person, the people ticked
+  // in the list, or the whole list as filtered now.
+  const openFill = (who, title) => document.dispatchEvent(new CustomEvent('rolly:fill', {detail: {who, title}}));
+  const wholeList = () => ({q: st.q, sources: [...st.sources], view: st.view, details: st.details, staff: !st.hideStaff});
+  function pickBar() {
+    $('pickBar').hidden = !pickMode; if (!pickMode) return;
+    const n = picked.size;
+    $('pickInfo').textContent = n === 0 ? 'Tick the people to fill gaps for.' : n === 1 ? '1 person ticked.' : n + ' people ticked.';
+    $('pickGo').disabled = n === 0;
+    $('pickAll').textContent = 'Use the whole list (' + list.total + ')';
+  }
+  function setPick(on) {
+    pickMode = on;
+    if (!on) picked.clear();
+    $('fillBtn').setAttribute('aria-pressed', String(on));
+    pickBar();
+  }
+  // Ticking and merging share the list's boxes, so only one is on at a time.
+  $('fillBtn').addEventListener('click', async () => {
+    if (pickMode) { setPick(false); drawList(); return; }
+    // A run still going, or Hunter not set up, is shown first: there is nothing to tick for yet.
+    const now = await api('GET', '/api/enrich').catch(() => null);
+    if (now && (!now.ready || now.run && (now.run.working || now.run.state === 'paused'))) { openFill({}, 'Fill gaps'); return; }
+    if (mergeMode) $('mergeMode').click();
+    setPick(true); drawList();
+  });
+  $('pickGo').addEventListener('click', () => { if (picked.size) openFill({ids: [...picked.keys()]}, 'Fill gaps for ' + (picked.size === 1 ? [...picked.values()][0] : picked.size + ' people')); });
+  $('pickAll').addEventListener('click', () => openFill(wholeList(), 'Fill gaps for the whole list'));
+  $('pickClear').addEventListener('click', () => { picked.clear(); pickBar(); drawList(); });
+  document.addEventListener('rolly:filling', () => { setPick(false); drawList(); });
   $('card').addEventListener('click', e => {
     if (e.target.closest('#colleaguesBtn') && card) document.dispatchEvent(new CustomEvent('rolly:colleagues', {detail: {id: sel, name: card.contact.fields.name || 'this person'}}));
   });
@@ -461,7 +491,7 @@
 
   $('card').addEventListener('click', async e => {
     const t = e.target;
-    if (t.closest('#fillOne') && card) { openFill({id: sel, name: card.contact.fields.name}); return; }
+    if (t.closest('#fillOne') && card) { openFill({id: sel}, 'Fill gaps for ' + card.contact.fields.name); return; }
     if (t.id === 'editBtn') { $('editForm').hidden = !$('editForm').hidden; if (!$('editForm').hidden) $('f_n').focus(); return; }
     if (t.id === 'cancelEdit') { $('editForm').hidden = true; return; }
     if (t.id === 'hideBtn' && sel) { const hide = !card.contact.hidden; act(() => api('POST', person(sel) + '/hidden', {hidden: hide})); return; }
@@ -589,7 +619,7 @@
     $('mergeInfo').textContent = mergeSel.length === 0 ? 'Tick two people in the list to merge them.' : mergeSel.length === 1 ? `Selected: ${names[0]}. Tick one more.` : `Selected: ${names[0]} and ${names[1]}.`;
     $('mergeGo').disabled = mergeSel.length !== 2;
   }
-  $('mergeMode').addEventListener('click', e => { mergeMode = !mergeMode; if (!mergeMode) mergeSel.length = 0; e.currentTarget.setAttribute('aria-pressed', String(mergeMode)); mergeBar(); drawList(); });
+  $('mergeMode').addEventListener('click', e => { if (!mergeMode && pickMode) setPick(false); mergeMode = !mergeMode; if (!mergeMode) mergeSel.length = 0; e.currentTarget.setAttribute('aria-pressed', String(mergeMode)); mergeBar(); drawList(); });
   $('mergeClear').addEventListener('click', () => { mergeSel.length = 0; mergeBar(); drawList(); });
   $('mergeGo').addEventListener('click', async () => {
     if (mergeSel.length !== 2) return;

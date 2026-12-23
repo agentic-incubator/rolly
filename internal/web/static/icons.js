@@ -30,7 +30,7 @@
     [/^(undo|discard|restore|reset)/i, 'undo'], [/^(\u00d7|remove|delete|clear)/i, 'remove'],
     [/^(hide from|unhide)/i, 'hide'], [/^(import|choose a file)/i, 'import'],
     [/^export/i, 'export'], [/^(merge|compare and merge|unmerge)/i, 'merge'],
-    [/^contact$/i, 'contact'], [/^history/i, 'history'], [/^outreach$/i, 'outreach'], [/^about$/i, 'about'],
+    [/^fill gaps/i, 'filled'], [/^contact$/i, 'contact'], [/^history/i, 'history'], [/^outreach$/i, 'outreach'], [/^about$/i, 'about'],
   ];
   // In these rows the same few actions repeat, so the icon stands alone.
   const TIGHT = '.lg-b button, .copyline button';

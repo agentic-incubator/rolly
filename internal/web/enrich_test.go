@@ -41,6 +41,18 @@ func TestFillingGapsFromTheScreen(t *testing.T) {
 	if res := s.send(s.out, "POST", "/api/enrich/runs", ask, nil); res.StatusCode != http.StatusUnauthorized {
 		t.Errorf("started by a stranger: %d", res.StatusCode)
 	}
+	// Ticked people are the only ones chosen, each counted once.
+	var list struct {
+		Rows []struct {
+			ID string `json:"id"`
+		} `json:"rows"`
+	}
+	s.call("GET", "/api/people?q=Almond", "", &list)
+	var two enrich.Preview
+	s.call("POST", "/api/enrich/preview", `{"want":["role"],"who":{"ids":["`+list.Rows[0].ID+`","`+list.Rows[1].ID+`","`+list.Rows[0].ID+`"]}}`, &two)
+	if two.Chosen != 2 {
+		t.Errorf("chose %d of 2 ticked", two.Chosen)
+	}
 	s.call("PUT", "/api/admin/hunter", `{"key":"pretend-key-123"}`, nil)
 	var state enrichState
 	s.call("POST", "/api/enrich/runs", ask, &state)
