@@ -306,8 +306,9 @@ A backup covers one collection. Back up each one, such as with
 
 - It restores only into a folder with no contacts in it. It never writes over your people.
 - To look at a backup beside what you have, add `--collection old-copy`.
-- Agent tokens come back as they were when the backup was made. One you switched off later works
-  again, so check **Agents** in set-up. Connected chat apps and the remote door come back too.
+- For safety, a restore switches off every agent token, disconnects chat apps and switches the
+  remote door off. Otherwise an old backup could bring back access you had removed. Make new tokens
+  in set-up, under **Agents**.
 - Your Hunter key is not in a backup. Add it again.
 
 ## 14. When something goes wrong

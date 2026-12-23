@@ -172,8 +172,8 @@ When a newer rolly needs to change the database's shape, it first saves a copy o
 your `backups` folder, tells you where, and stops if it cannot make the copy.
 
 Every import saves a backup first, and can be run again without losing your notes or edits. To put a
-backup back, run `rolly restore <backup.zip>`. It restores only into a folder with no contacts in
-it, so add `--collection <name>` to put it beside the ones you have. To keep your data somewhere
+backup back, run `rolly restore <backup.zip>`. It switches off agent tokens, chat apps and the
+remote door, so make those again. It restores only into a folder with no contacts in it, so add `--collection <name>` to put it beside the ones you have. To keep your data somewhere
 else, say where when you set up: `rolly init --data-dir ~/rolodex`.
 
 ## Connecting an AI agent

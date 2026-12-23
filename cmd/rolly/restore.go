@@ -68,7 +68,7 @@ func cmdRestore(ctx context.Context, a *app, args []string) error {
 		drop()
 		return err
 	}
-	tokens, err := openRestored(ctx, a, found)
+	cut, err := openRestored(ctx, a, found)
 	if err != nil {
 		res.Undo(found.Dir)
 		drop()
@@ -79,29 +79,26 @@ func cmdRestore(ctx context.Context, a *app, args []string) error {
 	if err != nil {
 		return err
 	}
-	if tokens > 0 {
-		a.out("%s came back with it, including any you switched off since the backup was made. Check them in set-up, under Agents.\n",
-			plural(tokens, "agent token", "agent tokens"))
+	if cut.Tokens > 0 {
+		a.out("%s switched off. To let an agent in, make it a new token in set-up, under Agents.\n",
+			plural(cut.Tokens, "agent token was", "agent tokens were"))
+	}
+	if cut.RemoteDoor || cut.RemoteApps > 0 {
+		a.out("The remote door is off and no chat app is connected. Switch it on and connect them again if you want them.\n")
 	}
 	a.out("A backup does not hold your Hunter key. Add it again in set-up if you use Hunter.\n")
 	a.out("Git: %s.\nNext: `rolly doctor%s` to check it.\n", git, next)
 	return nil
 }
 
-// openRestored opens the restored database, which upgrades an older one, and counts the agent
-// tokens that work.
-func openRestored(ctx context.Context, a *app, found datadir.Found) (int, error) {
+// openRestored opens the restored database, which upgrades an older one, and takes away the access
+// that came back with it.
+func openRestored(ctx context.Context, a *app, found datadir.Found) (core.Cut, error) {
 	db, err := store.Open(ctx, found.DB())
 	if err != nil {
-		return 0, err
+		return core.Cut{}, err
 	}
 	a.sayUpgrade(db)
-	tokens, err := core.New(db, found.Photos()).Tokens(ctx)
-	n := 0
-	for _, t := range tokens {
-		if t.RevokedAt == 0 {
-			n++
-		}
-	}
-	return n, errors.Join(err, db.Close())
+	cut, err := core.New(db, found.Photos()).CutAccess(ctx)
+	return cut, errors.Join(err, db.Close())
 }

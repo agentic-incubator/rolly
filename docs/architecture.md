@@ -196,7 +196,8 @@ A box you emptied stays empty. Removing the layer takes back everything it fille
   changed after the merge stays as you set it.
 - **An import is not undone from the journal.** `rolly import` saves a backup first, and that backup
   is the way back: `rolly restore <backup.zip>`. It takes only the database and photos from the file,
-  and writes only where there are no contacts.
+  writes only where there are no contacts, and switches off every agent token, chat app and the
+  remote door.
 
 ### Bringing data in
 

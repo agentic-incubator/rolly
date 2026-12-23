@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/base64"
 	"encoding/json"
 	"image"
@@ -296,17 +297,72 @@ func TestABackupCanBePutBack(t *testing.T) {
 	wantAll(t, w.ok("backup"), "the database and 1 photo")
 }
 
+func sqlOn(t *testing.T, dir string, statements ...string) {
+	t.Helper()
+	db, err := store.Open(context.Background(), filepath.Join(dir, store.FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	err = db.Write(context.Background(), func(tx *sql.Tx) error {
+		for _, s := range statements {
+			if _, err := tx.Exec(s); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func count(t *testing.T, dir, query string) (n int) {
+	t.Helper()
+	db, err := store.Open(context.Background(), filepath.Join(dir, store.FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.Reader().QueryRow(query).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
 func TestRestore(t *testing.T) {
 	w := newWorld(t)
 	w.ok("init")
 	w.write("page/contacts.json", pageContacts)
 	w.write("page/marks.json", pageMarks)
 	w.ok("import", "page", "page")
+	// Access that was on when the backup was made, and that the owner may have removed since.
+	sqlOn(t, w.env.DefaultDataDir(),
+		`INSERT INTO token (id, name, hash, scope, created_at) VALUES ('t1', 'Desk', 'h1', 'write', 1)`,
+		`UPDATE setting SET value = '1' WHERE key = 'remote_on'`,
+		`UPDATE setting SET value = 'https://rolly.example.com' WHERE key = 'remote_address'`,
+		`INSERT INTO remote_grant (id, client_id, name, site, scope, resource, created_at) VALUES ('g1', 'c1', 'Chat', 'example.com', 'read', 'https://rolly.example.com/mcp', 1)`,
+		`INSERT INTO remote_token (hash, grant_id, kind, expires_at) VALUES ('h2', 'g1', 'refresh', 9999999999999)`)
 	away := t.TempDir()
 	w.ok("backup", "--to", away)
 	zips, _ := filepath.Glob(filepath.Join(away, "rolly-backup-*.zip"))
 	if len(zips) != 1 {
 		t.Fatalf("want one backup, got %v", zips)
+	}
+
+	// None of that access comes back.
+	out := w.ok("restore", zips[0], "--collection", "checked")
+	wantAll(t, out, "1 agent token was switched off", "The remote door is off")
+	dir, _ := w.env.CollectionDir("checked")
+	for _, q := range []string{
+		`SELECT count(*) FROM token WHERE revoked_at IS NULL`,
+		`SELECT count(*) FROM setting WHERE key = 'remote_on' AND value = '1'`,
+		`SELECT count(*) FROM remote_grant WHERE ended_at IS NULL`,
+		`SELECT count(*) FROM remote_token`,
+	} {
+		if n := count(t, dir, q); n != 0 {
+			t.Errorf("%d left: %s", n, q)
+		}
 	}
 
 	// Contacts that are there are never overwritten; beside them is fine.
