@@ -40,38 +40,19 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 
 ## What works today
 
-**Install.** There is no release yet, so these lines do not work until the first one is made. They
-download rolly, check that the file arrived intact and put the program in `~/.rolly/bin`. They do
-not edit your shell or PATH settings.
-
-Mac or Linux:
+**Install.** There is no release yet, so these lines do not work until the first one is made.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.sh | sh
 ```
 
-Windows, in PowerShell:
-
 ```powershell
 irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.ps1 | iex
 ```
 
-**Uninstall.** This removes the program only. Your contacts, backups and settings stay in
-`~/.rolly`.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.sh | sh
-```
-
-```powershell
-irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.ps1 | iex
-```
-
-**Or build it yourself** with Go 1.26 or newer (it is built and tested with 1.27.5):
-
-```bash
-go build -o rolly ./cmd/rolly
-```
+The first is for Mac and Linux, the second for Windows. The
+[user guide](docs/user-guide.md#1-getting-started) covers warnings your computer may show, checking
+a download, building rolly yourself and uninstalling without losing your contacts.
 
 | Command | What it does |
 |---|---|

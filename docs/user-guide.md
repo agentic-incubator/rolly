@@ -26,11 +26,93 @@ rolly is a **rolodex**: a place to keep the people you know. It runs on your own
 
 ## 1. Getting started
 
-There is **no release to install yet**. When there is, one line will install rolly: see the
-[README](../README.md#what-works-today). The same page has a line that uninstalls it and keeps your contacts. Until then you make the program yourself, once. You need:
+You need a **terminal**, the window where you type commands. On a Mac it is the **Terminal** app.
+On Windows it is **PowerShell**.
 
-- a **terminal** (the window where you type commands),
-- [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
+- [Install rolly](#install-rolly)
+- [If your computer warns you](#if-your-computer-warns-you)
+- [Check a download yourself](#check-a-download-yourself)
+- [Build it yourself, until the first release](#build-it-yourself-until-the-first-release)
+- [Set up and open](#set-up-and-open)
+- [Keeping separate lists](#keeping-separate-lists)
+- [Uninstall](#uninstall)
+
+### Install rolly
+
+> **There is no release yet.** These lines will stop with a message until the first one is made.
+> Nobody has tried them with a real release. For now,
+> [build it yourself](#build-it-yourself-until-the-first-release).
+
+**Mac or Linux:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.sh | sh
+```
+
+**Windows:**
+
+```powershell
+irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.ps1 | iex
+```
+
+The line downloads rolly, checks that the file arrived in one piece and puts the program in
+`.rolly/bin` in your home folder. It does not change your computer's settings. At the end it tells
+you how to run `rolly` from any folder.
+
+This guide writes `./rolly`. If you installed it this way, type `rolly` instead. If your terminal
+says it cannot find it, use the full name the installer printed.
+
+### If your computer warns you
+
+rolly is **not code signed**. Signing is a paid check of who made a program, and rolly does not have
+it yet. So your computer may warn you, mostly if you downloaded the file with a web browser.
+
+Only go on if the file came from
+[rolly's releases page](https://github.com/agentic-incubator/rolly/releases). If you are not sure,
+stop.
+
+**On a Mac** ([Apple's instructions](https://support.apple.com/en-us/102445)):
+
+1. Try to run rolly once, so that the Mac shows its warning.
+2. Open **System Settings**, then **Privacy & Security**.
+3. Scroll down and press **Open Anyway**. Then press **Open**.
+
+**On Windows**, a box may say **Windows protected your PC**. Choose **Run anyway**. If you do not
+see that button, look for a **More info** link first. Some computers, at work or with **Smart App
+Control** on, do not let you continue
+([Microsoft's description](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)).
+Do not turn that protection off for rolly.
+
+### Check a download yourself
+
+The install line already checks the file. Do this only if you downloaded it by hand.
+
+1. Download your file and `checksums.txt` from the releases page.
+2. Work out your file's **checksum**, a fingerprint made from its contents:
+
+```bash
+shasum -a 256 <the file>
+```
+
+On Linux use `sha256sum <the file>`. On Windows:
+
+```powershell
+Get-FileHash <the file>
+```
+
+3. It must match the line for your file in `checksums.txt`. Capital letters do not matter.
+
+A match means the file arrived in one piece. It does **not** prove who made it, because both files
+come from the same place. If you have [GitHub's `gh` tool](https://cli.github.com), this asks
+GitHub whether rolly's own build made the file. It has not been tried yet:
+
+```bash
+gh attestation verify <the file> --repo agentic-incubator/rolly
+```
+
+### Build it yourself, until the first release
+
+You need [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
 
 ![Four steps: build, set up, open, add people](images/first-run.svg)
 
@@ -47,6 +129,8 @@ cd rolly
 ```bash
 go build -o rolly ./cmd/rolly
 ```
+
+### Set up and open
 
 **Want to practise first?** This makes a folder of made-up people:
 
@@ -103,6 +187,31 @@ See the collections you have:
 - Add `--collection ces-2027` to `import`, `backup`, `doctor` and the rest, to work on that one.
 - Nothing moves between collections by itself.
 - To have two open at once, give the second one another port: add `--port 7700`.
+
+### Uninstall
+
+This removes the program and **keeps your contacts, backups and settings**.
+
+**Mac or Linux:**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.sh | sh
+```
+
+**Windows:**
+
+```powershell
+irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.ps1 | iex
+```
+
+Then remove, if you added them: the `.rolly/bin` line in your shell's settings or `PATH`, and rolly
+in any AI agent's settings.
+
+If you built rolly yourself, just delete the `rolly` program file you made.
+
+Your contacts stay in the `.rolly` folder. Delete it only if you want them gone **for good**. Its
+backups go with it, so copy any you want to keep somewhere else first.
+
 
 ## 2. The main screen
 

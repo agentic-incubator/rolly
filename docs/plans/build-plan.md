@@ -568,7 +568,8 @@ computer.
   them on the systems it tests. They have not met a real release.
 - **The uninstall scripts** are `uninstall.sh` and `uninstall.ps1`. They remove the program only
   and are checked by the same test.
-- **Still to build:** the install guide.
+- **The install guide** is section 1 of the user guide, not a page of its own (the owner's choice,
+  2026-12-23).
 - **Still to settle with the owner:** where the data goes for someone who installed a download,
   and the "unknown developer" warnings.
 
