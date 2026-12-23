@@ -228,7 +228,7 @@ out.
 
 ## 3. Finding people
 
-- **Search** by name, email, company or role.
+- **Search** by name, email, company, role or place.
 - **Source buttons** show people you know from that place.
 - **Views** are saved filters, such as "Known to me", "Possible duplicates" or "Enriched by Hunter".
 - **Any details** shows who has an email, and who does not.
