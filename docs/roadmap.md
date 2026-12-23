@@ -40,8 +40,9 @@ Nothing here is a promise or a date.
 |---|---|---|---|
 | R1 | First release | **Planned** | Build step 9. The set-up is built; the upload and signed build record have never run. |
 | R2 | Installer, install check and install guide | **Planned** | Build step 9. |
-| R3 | Where a downloaded copy keeps data | **Needs research** | Not decided. |
-| R4 | "Unknown developer" warnings | **Needs research** | Not decided. |
+| R3 | The `~/.rolly` folder for every copy | **Planned** | Decided ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
+| R4 | Telling people what to do about "unknown developer" warnings | **Planned** | Decided: no signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
+| R5 | Named collections (`--collection`) | **Planned** | Decided ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 
 ## Screens and computers
 
@@ -195,9 +196,7 @@ suggested: usually the cheapest step that settles the question.
 | ID | Suggested | Other options |
 |---|---|---|
 | R1 | Try the workflow as a pre-release first, then publish | Publish 0.1.0 straight from the waiting pull request; Stay build-from-source for now |
-| R2 | One-line install script plus a check on all three systems | Homebrew tap first, others later; Downloads only, with a written guide |
-| R3 | A folder in the person's home folder, shown on first run | Ask on first run; Beside the program |
-| R4 | Explain the warning in the install guide | Sign and notarise the Mac build (paid developer account); Offer Homebrew, which avoids most of it |
+| R2 | One-line install script plus a check on all three systems | Downloads only, with a written guide |
 | S1 | One pass through the user guide in a Windows virtual machine | Ask a Windows user to try it; Call Windows experimental |
 | S2 | Click through once in Firefox and Safari | Add an automated browser test for these flows; State Chrome as the tested browser |
 | S3 | Open a practice export in both | Add a check against the file format in tests |

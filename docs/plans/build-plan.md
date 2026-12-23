@@ -496,6 +496,9 @@ releases are made with release-please, and each release offers ready-made downlo
 system. Homebrew is not needed. The owner placed this step before the explainer, so the install
 guide is written once installing works.
 
+Decided by the owner on 2026-12-23: the folder layout, named collections and unsigned downloads
+([ADR-009](../adr/ADR-009-rolly-folder-and-collections.md)). Not built yet.
+
 - The GitHub repo. It exists since 2026-12-21 at `agentic-incubator/rolly`, and the owner made it
   public that day, so anyone can fetch a release's downloads without signing in.
 - release-please, which reads the commit messages and works out the version number, the changelog
