@@ -487,6 +487,16 @@
 <p><strong>What has been tried,</strong> with release 0.1.0: by hand on a Mac with an Apple chip, and by an automatic check on Linux and Windows. Not yet on an Intel Mac. rolly is not code signed, so your computer may warn you.</p></div>
 <p><a class="btn" href="https://github.com/agentic-incubator/rolly/blob/main/docs/user-guide.md#1-getting-started">Getting started</a> <a class="btn alt" href="https://github.com/agentic-incubator/rolly">See the code</a></p>
 </section>
+<section class="get" id="agents">
+<h2>Connect an AI agent</h2>
+<p>An agent is an AI helper. rolly speaks MCP, the common way agents plug into tools. This is optional.</p>
+<div class="notes"><p><strong>First, make a token.</strong> Run <code>rolly serve</code>, open the link, click the sprocket, then <strong>Agents</strong>. Make one token for each agent. Pick “Look people up” unless it should also make changes. Copy it: rolly shows it once.</p>
+<p><strong>Then paste one line</strong> into your terminal, with your token in place of <code>&lt;your token&gt;</code>.</p></div>
+<div class="oses"><div class="os"><h3>Claude Code</h3><p>Claude Code starts rolly itself, so rolly does not need to be open.</p><pre><code>claude mcp add rolly -e ROLLY_TOKEN=&lt;your token&gt; -- ~/.rolly/bin/rolly mcp</code></pre><p>Check it:</p><pre><code>claude mcp list</code></pre></div><div class="os"><h3>Codex</h3><p>Codex calls rolly, so keep <code>rolly serve</code> running. Set <code>ROLLY_TOKEN</code> to your token in the terminal you start Codex from.</p><pre><code>codex mcp add rolly --url http://127.0.0.1:7655/mcp --bearer-token-env-var ROLLY_TOKEN</code></pre><p>Check it:</p><pre><code>codex mcp list</code></pre></div></div>
+<div class="notes"><p>On Windows, use <code>"$HOME\.rolly\bin\rolly.exe"</code> in place of <code>~/.rolly/bin/rolly</code>. Then ask your agent something, such as “look up Ada Example in my rolodex”.</p>
+<p><strong>Know this:</strong> the token sits as plain text in the agent's settings, and anyone who reads it can use it. Revoke it on the Agents screen. What a cloud agent looks up goes to that AI's company.</p></div>
+<p><a class="btn" href="https://github.com/agentic-incubator/rolly/blob/main/README.md#connecting-an-ai-agent">Full agent guide</a> <a class="btn alt" href="https://github.com/agentic-incubator/rolly/blob/main/README.md#connecting-a-chat-app-on-the-web">Chat apps on the web</a></p>
+</section>
 </main>
 <footer><p>Jot, Moxie, Willy, Sully, Rolly, Pip, Dot, Gus and Bartholomew are made-up characters. Jot and Moxie come from <a href="https://github.com/agentic-incubator/willy">willy</a>, and Sully from <a href="https://github.com/agentic-incubator/sully">sully</a>. Fonts: Titan One and Nunito, under the SIL Open Font License.</p></footer>
 </body>
