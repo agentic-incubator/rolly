@@ -137,6 +137,8 @@ before changing anything.
 | `.github/workflows/ci.yml` | The checks CI runs: tidy, vet, lint, tests on Linux and Windows, builds |
 | `.github/workflows/ci-macos.yml` | The optional macOS test, apart so that a missing Mac does not turn the CI badge red |
 | `.github/workflows/release.yml` | Keeps the "chore: release" pull request up to date; when the owner merges it, builds and uploads the downloads |
+| `.github/workflows/install-check.yml` | Installs a published release on Linux and Windows, after each release or by hand; its steps are in `.github/scripts/` |
+| `.github/workflows/install-check-macos.yml` | The same on a Mac, apart for the same reason as `ci-macos.yml` |
 | `.github/workflows/pr-title.yml` | Checks a pull request's title is a Conventional Commit, because the changelog is built from titles |
 | `.goreleaser.yaml` | How the downloads are built: six systems, a checksum file, the licence files packed in |
 | `release-please-config.json`, `.release-please-manifest.json` | How the next version number and the changelog are worked out |

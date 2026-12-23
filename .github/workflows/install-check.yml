@@ -1,0 +1,118 @@
+# Checks that a published release installs and starts on Linux and Windows. release.yml calls it
+# after the files are uploaded. The Mac half is in install-check-macos.yml. A "release published" trigger would never fire: the release
+# is made with GITHUB_TOKEN, which does not start other workflows.
+#
+# It can also be run by hand, for any release, and it runs on a pull request that changes it (against
+# the newest release). A failure does not take a release back: it says something is wrong with one.
+name: Install check
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release to check, such as v1.2.3
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to check, such as v1.2.3 (empty for the newest)
+        type: string
+        required: false
+  pull_request:
+    paths:
+      - .github/workflows/install-check.yml
+      - .github/scripts/install-check.*
+
+permissions:
+  contents: read
+
+jobs:
+  pick:
+    name: Pick the release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+      pin: ${{ steps.pick.outputs.pin }}
+    steps:
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          newest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          tag=${TAG:-$newest}
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          # For the newest release the install line is run exactly as the guide shows it. An older
+          # one is asked for by number.
+          if [ "$tag" != "$newest" ]; then echo "pin=${tag#v}" >> "$GITHUB_OUTPUT"; fi
+
+  linux:
+    name: ${{ matrix.name }}
+    needs: pick
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, os: ubuntu-latest }
+          - { name: Linux arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh .github/scripts/install-check.sh
+        env:
+          WANT: ${{ needs.pick.outputs.version }}
+          ROLLY_VERSION: ${{ needs.pick.outputs.pin }}
+
+  windows:
+    name: ${{ matrix.name }}
+    needs: pick
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # "powershell" is Windows PowerShell 5.1, the one that comes with Windows.
+          - { name: "Windows x64, Windows PowerShell", os: windows-latest, shell: powershell }
+          - { name: "Windows x64, PowerShell 7", os: windows-latest, shell: pwsh }
+          - { name: "Windows arm64, Windows PowerShell", os: windows-11-arm, shell: powershell }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # A step's shell cannot come from the matrix, so there is one step for each.
+      - name: Install, start and uninstall (Windows PowerShell)
+        if: matrix.shell == 'powershell'
+        shell: powershell
+        run: ./.github/scripts/install-check.ps1
+        env:
+          WANT: ${{ needs.pick.outputs.version }}
+          ROLLY_VERSION: ${{ needs.pick.outputs.pin }}
+      - name: Install, start and uninstall (PowerShell 7)
+        if: matrix.shell == 'pwsh'
+        shell: pwsh
+        run: ./.github/scripts/install-check.ps1
+        env:
+          WANT: ${{ needs.pick.outputs.version }}
+          ROLLY_VERSION: ${{ needs.pick.outputs.pin }}
+
+  files:
+    name: Checksums and signed build record
+    needs: pick
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pick.outputs.version }}
+        run: |
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY"
+          sha256sum -c checksums.txt
+          count=$(wc -l < checksums.txt)
+          [ "$count" -eq 6 ] || { echo "expected six downloads, found $count"; exit 1; }
+          for file in rolly_*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY"
+          done

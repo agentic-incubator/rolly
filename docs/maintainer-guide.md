@@ -145,7 +145,12 @@ No automated test runs the screens' JavaScript. After changing it, click through
   has no Mac free. Read its line if it
   is red.
 - `release-please` keeps a "chore: release" pull request. **Merging it publishes a release.** Leave
-  it to the owner. No release has been made yet.
+  it to the owner. The first release, 0.1.0, was made on 2026-12-23.
+- After a release is uploaded, **Install check** installs it on Linux and Windows, starts it and
+  uninstalls it. **Install check (macOS)** does the same on a Mac in a run of its own, because GitHub's
+  Mac runners are often not to be had; a run that never got one says nothing about the release. A red run does not take the release back: read it and fix forward. To check a release
+  again, run the workflow by hand from the repository's **Actions** page. Run the scripts in
+  `.github/scripts/` only on a throwaway machine: they refuse if `~/.rolly` is already there.
 - `install.sh` and `install.ps1` pick a download by the names in the release's `checksums.txt`. If
   `.goreleaser.yaml` changes how files are named, change the scripts and `install_test.go` with it.
   The uninstall scripts remove the program only. Never let them delete data or settings.
