@@ -5,46 +5,125 @@ Nothing here is a promise or a date.
 
 ## Contents
 
-1. [Releases and installing](#releases-and-installing)
-2. [Screens and computers](#screens-and-computers)
-3. [Hunter](#hunter)
-4. [Agents not yet tried](#agents-not-yet-tried)
-5. [Chat apps on the web](#chat-apps-on-the-web)
-6. [Finding people by meaning](#finding-people-by-meaning)
-7. [Your data](#your-data)
-8. [Testing and code](#testing-and-code)
-9. [Security review](#security-review)
-10. [Documents](#documents)
+- [What the statuses mean](#what-the-statuses-mean)
+- [Releases and installing](#releases-and-installing)
+- [Screens and computers](#screens-and-computers)
+- [Hunter](#hunter)
+- [Agents](#agents)
+- [Chat apps on the web](#chat-apps-on-the-web)
+- [Finding people by meaning](#finding-people-by-meaning)
+- [Your data](#your-data)
+- [Testing and code](#testing-and-code)
+- [Security review](#security-review)
+- [Documents](#documents)
+- [Left out on purpose](#left-out-on-purpose)
+- [Agents not yet tried](#agents-not-yet-tried)
+- [Appendix: proposed options](#appendix-proposed-options)
+
+## What the statuses mean
+
+| Status | Meaning |
+|---|---|
+| **Planned** | Written into the build plan or a decision record, not built yet |
+| **Not built** | Not built or not done, and nothing commits to it |
+| **Partly built** | Works in part; the gap is named |
+| **Not tried** | Built, but nobody has proved it in real use |
+| **Needs research** | A question has to be answered first |
+| **Parked** | You set it aside |
 
 ## Releases and installing
 
-- No release has been made. The upload step and the signed build record have never run.
-- No installer, and no check of installing on the three systems.
-- Where data should go for a downloaded copy is not decided, nor how to handle "unknown developer"
-  warnings.
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| R1 | First release | **Planned** | Build step 9. The set-up is built; the upload and signed build record have never run. |
+| R2 | Installer, install check and install guide | **Planned** | Build step 9. |
+| R3 | Where a downloaded copy keeps data | **Needs research** | Not decided. |
+| R4 | "Unknown developer" warnings | **Needs research** | Not decided. |
 
 ## Screens and computers
 
-- Nobody has run rolly on Windows. `rolly doctor` cannot check there who may open the data folder.
-- The newer screens (fill gaps, find colleagues, merging several) have not been tried in Firefox,
-  Safari or Windows.
-- The Excel file has never been opened in Excel or Numbers.
-- The reduced-motion setting has not been watched.
-- Not proven by hand: the token **Copy** button, dragging a real file onto the import box, and
-  renaming, reordering, switching off and deleting in set-up.
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| S1 | rolly on Windows | **Not tried** | It builds and its tests pass there; nobody has opened the screens. |
+| S2 | Newer screens in Firefox, Safari and Windows | **Not tried** | Fill gaps, colleagues, merging several. |
+| S3 | Excel file opened in Excel and Numbers | **Not tried** | Only its contents have been checked. |
+| S4 | Reduced motion, token Copy button, dropping a file to import, editing lists and fields in set-up | **Not tried** | Not proven by hand. |
 
 ## Hunter
 
-- **Agents cannot see where a fact came from** (the plan's step E).
-- Colleague search starts from one card only, not from several people ticked in the list.
-- A large run has not been tried against the real Hunter. The owner tried one person at a time.
-- A person who asked Hunter to stop is remembered by their card, not their email, so a second,
-  unmerged card for them would be asked about once more.
-- On Windows rolly cannot check who may open the key file. The file is not encrypted.
-- Not known: how often Hunter finds people (only a 25-person trial), why one lookup was refused,
-  which paid plans include this access, and whether Hunter learns from what is sent. Hunter's price
-  for searches changes on 2027-01-12.
-- Exa and Parallel were only researched ([notes](plans/enrichment-services.md)).
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| H1 | Agents see where a fact came from | **Planned** | Step E of the Hunter plan. |
+| H2 | A lookup tool for agents | **Not built** | The decision record says it would need its own decision. |
+| H3 | Colleague search from several ticked people | **Not built** | Starts from one card today. |
+| H4 | A large run against the real Hunter | **Not tried** | Only single people so far. |
+| H5 | Remembering who asked Hunter to stop | **Partly built** | Remembered by card, not by email. |
+| H6 | Protecting the key file | **Partly built** | Not encrypted; access cannot be checked on Windows. |
+| H7 | Hit rate, plan access, training on data, one refused lookup, the 2027-01-12 price change | **Needs research** | Not known. |
+| H8 | Exa and Parallel as other services | **Parked** | Researched only ([notes](plans/enrichment-services.md)); you chose to stay with Hunter. |
+
+## Agents
+
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| A1 | Agents and ways in that have not been run | **Not tried** | See [below](#agents-not-yet-tried). |
+| A2 | Newest agent protocol (2026-07-28) | **Not tried** | Covered by tests only. |
+
+## Chat apps on the web
+
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| C1 | ChatGPT, Claude's phone app, a real rolodex, the **End** button | **Not tried** | One trial, Claude on the web, practice data. |
+| C2 | Grok | **Not built** | Refused until its return address is added. |
+| C3 | A tunnel whose address stays the same | **Needs research** | Needed for real use. |
+
+## Finding people by meaning
+
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| M1 | LM Studio, other models, other languages, large lists, `similar_contacts` with a real agent | **Not tried** | Tried with Ollama and 56 people. |
+
+## Your data
+
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| D1 | One-step `rolly restore` | **Planned** | Waits for packaging (build step 9). By hand it takes two steps. |
+| D2 | Clearing out unused photo files | **Not built** | Waits for you to ask, because it deletes files. |
+| D3 | Faster search index | **Not built** | Only if it is ever needed. |
+| D4 | A view's saved sort order | **Partly built** | Stored but not used. |
+| D5 | Tidying old entries in the change list | **Not built** | The decision record says a rule is needed later. |
+| D6 | Links between contacts | **Not built** | For example "introduced by". |
+| D7 | Grouping people into themes | **Parked** | You parked it on 2026-12-19. |
+
+## Testing and code
+
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| T1 | Automated tests for the screens | **Not built** | Checked by hand today. |
+| T2 | A test for `rolly enrich` | **Not built** | The command has none. |
+| T3 | Script that makes the page-rule examples | **Not built** | Kept out of the repo because it loads your private page. |
+| T4 | Two out-of-date program messages | **Not built** | "the lock", and "when the screens arrive". |
+
+## Security review
+
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| X1 | A person's security review of the remote door | **Not built** | Not done; some last fixes were not re-read. |
+| X2 | Tests for some of the door's guards | **Partly built** | Including the form on the public page. |
+| X3 | A stranger can fill the waiting list while it is open | **Partly built** | Connected apps keep working; known limit. |
+
+## Documents
+
+| ID | Item | Status | Where it stands |
+|---|---|---|---|
+| O1 | Explainer page, privacy guide, agent skills | **Planned** | Build step 10. |
+
+## Left out on purpose
+
+These are choices, not gaps.
+
+- Set-up changes cannot be undone from the change list.
+- Agents cannot merge, hide, import, export everything or open set-up.
 
 ## Agents not yet tried
 
@@ -105,47 +184,47 @@ mcp_servers:
       ROLLY_TOKEN: "<your token>"
 ```
 
+## Appendix: proposed options
 
-- The newest version of the agent protocol (2026-07-28) is covered by tests only.
+These are **suggestions to choose from. Nothing here is decided.** The first option is the one
+suggested: usually the cheapest step that settles the question.
 
-## Chat apps on the web
-
-- ChatGPT, Claude's phone app and a real rolodex have not been tried. Only one trial was made, with
-  Claude on the web and a practice rolodex.
-- Grok is refused until its return address is added.
-- The **End** button has not been seen working against a real app.
-- Using it for real needs a tunnel whose address stays the same.
-
-## Finding people by meaning
-
-- Not tried: LM Studio, other model families, text that is not English, more than 56 people with a
-  real model, thousands of people, or `similar_contacts` with a real agent.
-
-## Your data
-
-- A one-step `rolly restore`.
-- Clearing out photo files nobody uses.
-- A faster keyword index (today rolly reads through the list).
-- A view's saved sort order is stored but not used.
-- Set-up changes cannot be undone from the change list (on purpose).
-- Tidying old entries from the change list.
-- Links between contacts.
-- Grouping people into themes (parked).
-
-## Testing and code
-
-- No automated test runs the screens' JavaScript. They are checked by hand.
-- `rolly enrich` has no command test.
-- The script that made the page-rule examples is not in this repo, so they cannot be remade here.
-- Two program messages are out of date: they call the set-up button "the lock", and one says
-  merging waits for the screens.
-
-## Security review
-
-- No person has done a security review of the remote door, and some last fixes were not re-read.
-- Some of its guards have no test of their own, including the form on the public page.
-- Someone who knows your public address can fill the short waiting list while it is open.
-
-## Documents
-
-- An explainer web page, a separate privacy guide and skills for agents.
+| ID | Suggested | Other options |
+|---|---|---|
+| R1 | Try the workflow as a pre-release first, then publish | Publish 0.1.0 straight from the waiting pull request; Stay build-from-source for now |
+| R2 | One-line install script plus a check on all three systems | Homebrew tap first, others later; Downloads only, with a written guide |
+| R3 | A folder in the person's home folder, shown on first run | Ask on first run; Beside the program |
+| R4 | Explain the warning in the install guide | Sign and notarise the Mac build (paid developer account); Offer Homebrew, which avoids most of it |
+| S1 | One pass through the user guide in a Windows virtual machine | Ask a Windows user to try it; Call Windows experimental |
+| S2 | Click through once in Firefox and Safari | Add an automated browser test for these flows; State Chrome as the tested browser |
+| S3 | Open a practice export in both | Add a check against the file format in tests |
+| S4 | One short hand-check list, run before the first release | Automated browser tests |
+| H1 | Add the source to what agents read, respecting hidden fields | Add only a yes-or-no "has Hunter facts"; Leave agents as they are and record that |
+| H2 | Keep it out: agents cannot spend credits | One person at a time, with a daily limit; Agent asks, owner approves |
+| H3 | Search each distinct company among the ticked, with one cost check | Leave as one card at a time |
+| H4 | Run 25 people with a low credit limit | Wait until there is a real need |
+| H5 | Also keep a one-way fingerprint of the email | Keep as is and say so |
+| H6 | Use the system's password store where there is one | Add the Windows access check; Keep as is and say so |
+| H7 | Read Hunter's terms and pricing again after 2027-01-12 and ask their support | Ask support now |
+| H8 | Leave parked | Revisit if Hunter's hit rate disappoints |
+| A1 | Try the Claude desktop app first | Try each in turn with a practice rolodex; Keep the lines, marked as not run |
+| A2 | Try with the first agent that speaks it | — |
+| C1 | One ChatGPT trial with a practice rolodex, pressing **End** at the finish | Call the remote door experimental |
+| C2 | Leave out until someone asks | Check its published address and add it |
+| C3 | Write up one named tunnel service | Leave the choice to the user, with a checklist |
+| M1 | A timing test with a few thousand made-up people | Try LM Studio once; Say what was tried and stop there |
+| D1 | `rolly restore <zip>` into a new folder only | Restore button in set-up |
+| D2 | A command that lists them, and deletes only on `--yes` | Leave them |
+| D3 | Measure with a few thousand made-up people first | Add SQLite full-text search |
+| D4 | Use it when the view is picked | Remove the setting |
+| D5 | Measure growth first | Keep a year, after a backup |
+| D6 | One "introduced by" field | Full links with kinds; Leave out |
+| D7 | Leave parked | A small trial on real notes |
+| T1 | A few browser tests for merge, fill gaps and colleagues | Keep a written hand-check list |
+| T2 | Command test against a pretend Hunter | — |
+| T3 | Leave the examples frozen | Rewrite the script to use a made-up page |
+| T4 | Fix both in the next code change | — |
+| X1 | Ask one reviewer before the first release | An automated security review now, a person later; Call the door experimental |
+| X2 | Write the missing tests | — |
+| X3 | Keep and document | Limit requests per caller |
+| O1 | Privacy guide first | Explainer page first; Agent skills first |
