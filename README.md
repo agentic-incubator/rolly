@@ -81,8 +81,9 @@ irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.ps1
 The [user guide](docs/user-guide.md#1-getting-started) covers warnings your computer may show,
 checking a download and building rolly yourself.
 
-The installers were tried with release 0.1.0: an automatic check passed on Linux, Windows and an
-Intel Mac, and an Apple-chip Mac was tried by hand. That check is set to run after each release.
+Installing from a release has been possible since 0.1.0. For release 0.2.0, an automatic check passed
+on Linux, Windows and an Intel Mac. The only Apple-chip Mac try was by hand, with 0.1.0. The check is
+set to run after each release.
 
 **Commands**
 
