@@ -7,10 +7,11 @@ import (
 	"github.com/agentic-incubator/rolly/internal/core"
 )
 
-// Who says which people: one by id, or whoever the rolodex's own list filters pick. An empty filter
+// Who says which people: one by id, the ones the owner ticked, or whoever the rolodex's own list filters pick. An empty filter
 // is everyone who is not hidden or staff. There is no other search language.
 type Who struct {
 	ID      string   `json:"id,omitempty"`
+	IDs     []string `json:"ids,omitempty"`
 	Search  string   `json:"q,omitempty"`
 	Sources []string `json:"sources,omitempty"`
 	View    string   `json:"view,omitempty"`
@@ -26,6 +27,22 @@ func (s *Service) People(ctx context.Context, who Who) ([]*core.Contact, error) 
 			return nil, err
 		}
 		return []*core.Contact{card.Contact}, nil
+	}
+	if len(who.IDs) > 0 {
+		var out []*core.Contact
+		seen := map[string]bool{}
+		for _, id := range who.IDs {
+			if seen[id] {
+				continue
+			}
+			seen[id] = true
+			card, err := s.Core.Card(ctx, id)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, card.Contact)
+		}
+		return out, nil
 	}
 	q := core.ListQuery{Search: who.Search, Sources: who.Sources, View: who.View, Details: who.Details, IncludeStaff: who.Staff, Limit: core.MaxFind}
 	var out []*core.Contact

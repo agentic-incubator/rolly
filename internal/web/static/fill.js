@@ -4,17 +4,17 @@
   const $ = id => document.getElementById(id);
   const box = $('fill');
   const WANT = [['role', 'Role'], ['emails', 'Email'], ['company', 'Company'], ['location', 'Location'], ['phones', 'Phone']];
-  const STEPS = ['What', 'Who', 'Check', 'Run', 'Results'];
+  const STEPS = ['What', 'Check', 'Run', 'Results'];
   const want = new Set(['role', 'emails', 'company']);
   let ask = null;       // what the rolodex said when the steps were opened
-  let step = 1, who = 'list', view = '', preview = null, credits = null, state = null, problem = '', busy = false, timer = null;
+  let step = 1, preview = null, credits = null, state = null, problem = '', busy = false, timer = null;
   const hints = {company: '', domain: ''};
   let era = 0;          // moves at each wipe, so an answer that arrives afterwards is dropped
 
   // Signing out, or a session that has run out, takes every name out of this box too.
   function wipe() {
     era++; clearTimeout(timer);
-    ask = null; state = null; preview = null; credits = null; problem = ''; busy = false; view = '';
+    ask = null; state = null; preview = null; credits = null; problem = ''; busy = false;
     hints.company = ''; hints.domain = '';
     if (box.open) box.close();
     box.replaceChildren();
@@ -61,14 +61,11 @@
     busy = false; draw();
   }
 
-  const request = () => ({
-    want: [...want], ...hints,
-    who: ask.one ? {id: ask.one.id} : who === 'list' ? ask.list : who === 'view' ? {view} : {},
-  });
+  const request = () => ({want: [...want], ...hints, who: ask.who});
 
   async function check() {
     preview = await api('POST', '/api/enrich/preview', request());
-    step = 3;
+    step = 2;
     // The credits left. Hunter does not charge for this, and it names nobody.
     credits = await api('POST', '/api/admin/hunter/test', {key: ''}).catch(() => null);
   }
@@ -76,38 +73,26 @@
   function took(answer) {
     state = answer;
     const run = state.run;
-    step = run && run.working ? 4 : 5;
+    step = run && run.working ? 3 : 4;
     clearTimeout(timer);
     if (run && run.working && box.open) timer = setTimeout(watch, 700);
   }
   async function watch() {
     try { took(await api('GET', '/api/enrich')); } catch (err) { problem = err.message; }
-    if (step === 5) changed();
+    if (step === 4) changed();
     draw();
   }
 
   const button = (text, on, cls) => h('button', {type: 'button', class: cls, disabled: busy, on: {click: on}}, text);
   const bar = (...kids) => h('div', {class: 'formbtns'}, ...kids);
-  const radio = (value, text) => h('label', {class: 'ck'}, h('input', {type: 'radio', name: 'fillWho', checked: who === value, on: {change: () => { who = value; draw(); }}}), h('span', null, text));
-
   const PANES = {
     1: () => [
       h('p', null, 'Hunter only fills what is empty. It never replaces what you already have.'),
       h('fieldset', null, h('legend', null, 'What should it look for?'),
         WANT.map(([key, text]) => h('label', {class: 'ck'}, h('input', {type: 'checkbox', checked: want.has(key), on: {change: e => { e.target.checked ? want.add(key) : want.delete(key); draw(); }}}), h('span', null, text)))),
-      bar(h('button', {type: 'button', class: 'primary', disabled: !want.size || busy, on: {click: () => ask.one ? go(check) : (step = 2, draw())}}, 'Next'), button('Cancel', close)),
+      bar(h('button', {type: 'button', class: 'primary', disabled: !want.size || busy, on: {click: () => go(check)}}, 'Next'), button('Cancel', close)),
     ],
-    2: () => [
-      h('fieldset', null, h('legend', null, 'Who?'),
-        radio('list', 'The list as filtered now (' + people(ask.count) + ')'),
-        radio('view', 'A saved view'),
-        who === 'view' && h('select', {'aria-label': 'Saved view', value: view, on: {change: e => { view = e.target.value; }}},
-          ask.views.map(v => h('option', {value: v.key, selected: v.key === view}, v.label))),
-        radio('all', 'Everyone with gaps')),
-      h('p', {class: 'note'}, 'To narrow the list, close this and use search or the filters above it.'),
-      bar(button('Next', () => go(check), 'primary'), button('Back', () => { step = 1; draw(); })),
-    ],
-    3: () => {
+    2: () => {
       const p = preview, left = credits && credits.account ? credits.account.remaining : null;
       const n = Math.min(p.ready, p.fits);
       return [
@@ -122,11 +107,11 @@
             h('input', {type: 'text', value: hints[k], on: {input: e => { hints[k] = e.target.value; }}}))),
           bar(button('Check again', () => go(check)))),
         h('p', {class: 'note'}, 'Sent to Hunter for each person: their email or LinkedIn link, or their name and company. Never your notes or history. A copy of your rolodex is saved first. Nothing is sent yet.'),
-        bar(n > 0 && h('button', {type: 'button', class: 'primary', disabled: busy, on: {click: () => go(async () => took(await api('POST', '/api/enrich/runs', request())))}}, 'Start'),
-          button('Back', () => { step = ask.one ? 1 : 2; draw(); })),
+        bar(n > 0 && h('button', {type: 'button', class: 'primary', disabled: busy, on: {click: () => go(async () => { took(await api('POST', '/api/enrich/runs', request())); document.dispatchEvent(new Event('rolly:filling')); })}}, 'Start'),
+          button('Back', () => { step = 1; draw(); })),
       ];
     },
-    4: () => {
+    3: () => {
       const run = state.run, done = run.lines.filter(l => l.state !== 'waiting').length;
       return [
         h('p', {role: 'status'}, 'Looked up ' + done + ' of ' + run.lines.length + '.'),
@@ -135,7 +120,7 @@
         bar(button('Stop', () => go(async () => { took(await api('POST', `/api/enrich/runs/${run.id}/stop`)); changed(); }))),
       ];
     },
-    5: () => {
+    4: () => {
       const run = state.run;
       if (!run) return [h('p', null, 'There is nothing to show.'), bar(button('Close', close))];
       const count = s => run.lines.filter(l => l.state === s).length;
@@ -175,8 +160,8 @@
   function draw() {
     if (!box.open || !ask) return;
     box.replaceChildren(
-      h('h2', {id: 'fillTitle'}, ask.one ? 'Fill gaps for ' + ask.one.name : 'Fill gaps'),
-      step !== 'off' && h('ol', {class: 'steps'}, STEPS.map((s, i) => ask.one && i === 1 ? null : h('li', {'aria-current': step === i + 1 ? 'step' : false}, s))),
+      h('h2', {id: 'fillTitle'}, ask.title),
+      step !== 'off' && h('ol', {class: 'steps'}, STEPS.map((s, i) => h('li', {'aria-current': step === i + 1 ? 'step' : false}, s))),
       ...PANES[step]().flat(Infinity).filter(Boolean),
       h('p', {class: 'warn', 'aria-live': 'polite'}, problem));
   }
@@ -187,7 +172,6 @@
 
   document.addEventListener('rolly:fill', async e => {
     ask = e.detail; step = 1; preview = null; problem = ''; busy = false; hints.company = ''; hints.domain = '';
-    view = view || (ask.views[0] || {}).key || '';
     box.showModal();
     box.replaceChildren(h('p', null, 'Looking\u2026'));
     try {
