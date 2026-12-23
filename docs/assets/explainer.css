@@ -74,4 +74,41 @@ footer { padding: 2rem 1rem 3rem; font-size: .9rem; text-align: center; max-widt
 @keyframes step-a { from { transform: rotate(-14deg); } to { transform: rotate(12deg) translateY(-4%); } }
 @keyframes step-b { from { transform: rotate(12deg) translateY(-4%); } to { transform: rotate(-14deg); } }
 @keyframes bodybob { from { transform: translateY(0); } to { transform: translateY(-2%); } }
+/* Bartholomew: one ten-second round. Crawl, "Ah... ah...", CHOO, hide, peek and sniff. */
+.bart-shut, .bart-gape, .bart-drip, .ah { opacity: 0; }
+.sneezing { --z: 10s; --bz-head: bz-head; --bz-shell: bz-shell; --bz-open: bz-open; --bz-shut: bz-shut; --bz-smile: bz-smile; --bz-gape: bz-gape; --bz-drip: bz-drip; --bz-back: bz-back; --bz-front: bz-front; }
+.bart-head { transform-box: view-box; transform-origin: 135px 100px; animation: var(--bz-head, none) var(--z, 10s) ease-in-out infinite; }
+.bart-shell { transform-box: view-box; transform-origin: 84px 122px; animation: var(--bz-shell, none) var(--z, 10s) ease-in-out infinite; }
+.bart-open { animation: var(--bz-open, none) var(--z, 10s) step-end infinite; }
+.bart-shut { animation: var(--bz-shut, none) var(--z, 10s) step-end infinite; }
+.bart-smile { animation: var(--bz-smile, none) var(--z, 10s) step-end infinite; }
+.bart-gape { animation: var(--bz-gape, none) var(--z, 10s) step-end infinite; }
+.bart-drip { animation: var(--bz-drip, none) var(--z, 10s) ease-in infinite; }
+.leg-back { animation: var(--bz-back, none) var(--z, 10s) ease-in-out infinite; }
+.leg-front { animation: var(--bz-front, none) var(--z, 10s) ease-in-out infinite; }
+.crawl { animation: crawl 10s ease-in-out infinite; }
+.startle { animation: startle 10s ease-out infinite; }
+.dust { opacity: .85; animation: dust 10s ease-out infinite; }
+.ah1 { animation: ah1 10s infinite; } .ah2 { animation: ah2 10s infinite; }
+.choo { transform-box: fill-box; transform-origin: 50% 60%; animation: choo 10s ease-out infinite; }
+@keyframes crawl { 0% { transform: translateX(0); } 8% { transform: translateX(11px); } 12% { transform: translateX(11px); } 20% { transform: translateX(24px); } 24% { transform: translateX(24px); } 32% { transform: translateX(38px); } 36% { transform: translateX(38px); } 42%, 63% { transform: translateX(48px); } 67% { transform: translateX(-12px); } 71%, 100% { transform: translateX(0); } }
+@keyframes bz-back { 0%, 12%, 24%, 36%, 100% { transform: translate(0, 0); } 4%, 16%, 28% { transform: translate(9px, -7px); } }
+@keyframes bz-front { 0%, 8%, 20%, 32%, 44%, 100% { transform: translate(0, 0); } 10%, 22%, 34% { transform: translate(9px, -7px); } }
+@keyframes bz-head {
+  0% { transform: none; } 10% { transform: translateX(5px); } 20% { transform: none; } 30% { transform: translateX(5px); } 40% { transform: none; }
+  46% { transform: translate(7px, -10px) rotate(-8deg); } 50% { transform: translate(4px, -4px) rotate(-3deg); } 57% { transform: translate(11px, -17px) rotate(-13deg); } 61% { transform: translate(12px, -21px) rotate(-16deg); }
+  64% { transform: rotate(24deg) translate(8px, 3px); } 67% { transform: rotate(10deg); }
+  71%, 80% { transform: translateX(-46px); } 85% { transform: translateX(-20px); } 89% { transform: translateX(-20px); } 94%, 100% { transform: none; } }
+@keyframes bz-shell { 0%, 40% { transform: none; } 61% { transform: scale(1.03, 1.08); } 64% { transform: scale(1.12, .86); } 67% { transform: translateY(-16px) rotate(-7deg); } 71% { transform: none; }
+  73% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } 77% { transform: rotate(2deg); } 79%, 100% { transform: none; } }
+@keyframes bz-open { 0% { opacity: 1; } 46% { opacity: 0; } 50% { opacity: 1; } 55% { opacity: 0; } 82% { opacity: 1; } }
+@keyframes bz-shut { 0% { opacity: 0; } 46% { opacity: 1; } 50% { opacity: 0; } 55% { opacity: 1; } 82% { opacity: 0; } }
+@keyframes bz-smile { 0% { opacity: 1; } 45% { opacity: 0; } 72% { opacity: 1; } }
+@keyframes bz-gape { 0% { opacity: 0; } 45% { opacity: 1; } 72% { opacity: 0; } }
+@keyframes bz-drip { 0%, 83% { opacity: 0; transform: translateY(-4px); } 86% { opacity: 1; transform: none; } 93% { opacity: 1; transform: translateY(8px); } 94% { opacity: 0; transform: translateY(-3px); } 100% { opacity: 0; } }
+@keyframes startle { 0%, 63%, 74%, 100% { transform: translateY(0); } 67% { transform: translateY(-34px); } 70% { transform: translateY(0); } 72% { transform: translateY(-9px); } }
+@keyframes dust { 0%, 63% { opacity: 0; transform: translate(0, 0); } 65% { opacity: .9; } 82% { opacity: 0; transform: translate(var(--dx), var(--dy)); } 100% { opacity: 0; } }
+@keyframes ah1 { 0%, 43% { opacity: 0; } 46%, 61% { opacity: 1; } 64%, 100% { opacity: 0; } }
+@keyframes ah2 { 0%, 53% { opacity: 0; } 56%, 62% { opacity: 1; } 64%, 100% { opacity: 0; } }
+@keyframes choo { 0%, 63% { opacity: 0; transform: scale(.3); } 66% { opacity: 1; transform: scale(1.25); } 69%, 78% { opacity: 1; transform: scale(1); } 83%, 100% { opacity: 0; transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
