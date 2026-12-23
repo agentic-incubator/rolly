@@ -138,7 +138,7 @@ func printSummary(a *app, m *meta.Meta, s core.ImportSummary) {
 		a.out("  %d rows in the file have no name (LinkedIn withholds them) and were skipped.\n", s.LinkedInRedacted)
 	}
 	if s.LinkedInHeld > 0 {
-		a.out("  %s now %s someone in your contact list but %s left as a separate person, because you have notes on them. Merge them when the screens arrive.\n",
+		a.out("  %s now %s someone in your contact list but %s left as a separate person, because you have notes on them. Merge them on the screen: run rolly serve, then press Merge….\n",
 			plural(s.LinkedInHeld, "connection", "connections"), matches(s.LinkedInHeld), wasWere(s.LinkedInHeld))
 	}
 	if s.MarksInFile > 0 {

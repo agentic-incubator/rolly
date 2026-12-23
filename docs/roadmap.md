@@ -106,7 +106,6 @@ Nothing here is a promise or a date.
 | T1 | Automated tests for the screens | **Not built** | Checked by hand today. |
 | T2 | A test for `rolly enrich` | **Not built** | The command has none. |
 | T3 | Script that makes the page-rule examples | **Not built** | Kept out of the repo because it loads your private page. |
-| T4 | Two out-of-date program messages | **Not built** | "the lock", and "when the screens arrive". |
 
 ## Security review
 
@@ -223,7 +222,6 @@ suggested: usually the cheapest step that settles the question.
 | T1 | A few browser tests for merge, fill gaps and colleagues | Keep a written hand-check list |
 | T2 | Command test against a pretend Hunter | — |
 | T3 | Leave the examples frozen | Rewrite the script to use a made-up page |
-| T4 | Fix both in the next code change | — |
 | X1 | Ask one reviewer before the first release | An automated security review now, a person later; Call the door experimental |
 | X2 | Write the missing tests | — |
 | X3 | Keep and document | Limit requests per caller |

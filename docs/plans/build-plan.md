@@ -325,7 +325,7 @@ be changed:
 The owner approved the step the same day, after deciding to leave RuVector out.
 
 - **Pattern reports.** Five of them: going cold, out of rhythm, where you talk, give and take,
-  shared ground. They are on a new Patterns screen (`/patterns`, the chart icon beside the lock), in
+  shared ground. They are on a new Patterns screen (`/patterns`, the chart icon beside the sprocket), in
   `rolly insights`, and in the `insights` tool for agents. They are counted from the database and
   need nothing else installed.
 - **Meaning-based search.** One small interface (`internal/vector`) and the built-in engine, which
