@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/agentic-incubator/rolly/compare/v0.2.0...v0.2.1) (2026-12-23)
+
+
+### 📚 Documentation
+
+* bring the roadmap up to date with release 0.2.0 ([#21](https://github.com/agentic-incubator/rolly/issues/21)) ([d21d4cb](https://github.com/agentic-incubator/rolly/commit/d21d4cb8d7d5e01f9b8b94016f4b7a538d5f42b2))
+
 ## [0.2.0](https://github.com/agentic-incubator/rolly/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 
