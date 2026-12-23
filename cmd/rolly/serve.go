@@ -90,8 +90,9 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 
 	srv, err := web.New(web.Config{
 		Core: o.core, DB: o.db, Now: a.now, Log: a.stderr, Version: version,
-		Folders: intake.Folders{Photos: o.found.Photos(), Backups: o.found.Backups(), Imports: o.found.Imports()},
-		Remote:  door, RemoteLocal: remoteLocal,
+		AgentCommand: "rolly mcp" + a.where(o.found),
+		Folders:      intake.Folders{Photos: o.found.Photos(), Backups: o.found.Backups(), Imports: o.found.Imports()},
+		Remote:       door, RemoteLocal: remoteLocal,
 		HunterKeys: hunter.Keys{Dir: o.found.Dir, Env: a.env.Getenv(hunter.KeyVariable)},
 	})
 	if err != nil {
@@ -161,7 +162,7 @@ func cmdDemo(ctx context.Context, a *app, args []string) error {
 	if err != nil {
 		return err
 	}
-	if len(words) != 1 || a.dataDir != "" {
+	if len(words) != 1 || a.dataDir != "" || a.collection != "" {
 		return usagef("demo takes one thing: the new folder to make, for example: rolly demo ./rolly-demo")
 	}
 	dir := a.env.Abs(words[0])

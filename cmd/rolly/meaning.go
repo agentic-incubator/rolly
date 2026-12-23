@@ -53,7 +53,7 @@ func cmdEmbed(ctx context.Context, a *app, args []string) error {
 	})
 	if err != nil {
 		if res != nil && res.Made > 0 {
-			_, _ = fmt.Fprintf(a.stderr, "%d vectors were saved before this stopped. Run `rolly embed` again to carry on.\n", res.Made)
+			_, _ = fmt.Fprintf(a.stderr, "%d vectors were saved before this stopped. Run `rolly embed%s` again to carry on.\n", res.Made, a.where(o.found))
 		}
 		return err
 	}

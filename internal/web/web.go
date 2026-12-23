@@ -62,6 +62,8 @@ type Config struct {
 	Now     func() time.Time
 	Log     io.Writer // failures are noted here; contact details never are
 	Version string    // this rolly's version, told to agents that connect
+	// AgentCommand is what an agent runs to open this same rolodex, shown in set-up.
+	AgentCommand string
 
 	// Hunter.io (ADR-008): where its key is kept. HunterURL is empty except in tests.
 	HunterKeys hunter.Keys

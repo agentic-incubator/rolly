@@ -102,7 +102,13 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 	if err != nil {
 		return err
 	}
-	if path := a.env.SavePath(); !had || was.DataDir != found.Dir {
+	// Making a collection by name leaves the default alone. The exception is the default collection
+	// itself, when there is no default yet.
+	remember := a.collection == "" || (a.collection == datadir.DefaultCollection && !had)
+	if !remember {
+		a.out("Open it by adding --collection %s to a command. What opens without it has not changed.\n", a.collection)
+	}
+	if path := a.env.SavePath(); remember && (!had || was.DataDir != found.Dir) {
 		if err := datadir.WriteConfig(path, datadir.Config{DataDir: found.Dir}); err != nil {
 			return fmt.Errorf("remember the folder in %s: %w", path, err)
 		}
@@ -112,7 +118,11 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 			a.out("Wrote the folder's full path to %s, so rolly finds it from anywhere.\n", path)
 		}
 	}
-	a.out("Git: %s.\nNext: `rolly doctor` to check it, then `rolly import` to bring your data in.\n", line)
+	next := ""
+	if !remember {
+		next = " --collection " + a.collection
+	}
+	a.out("Git: %s.\nNext: `rolly doctor%s` to check it, then `rolly import%s` to bring your data in.\n", line, next, next)
 	return nil
 }
 
@@ -120,8 +130,11 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 // settings file already names, and otherwise uses the default. It stops rather than leave behind a
 // rolodex that someone may think is the one they are getting.
 func initDir(a *app) (string, error) {
-	if a.dataDir != "" {
-		return a.env.Abs(a.dataDir), nil
+	switch dir, err := a.dir(); {
+	case err != nil:
+		return "", err
+	case dir != "":
+		return a.env.Abs(dir), nil
 	}
 	path := a.env.ConfigPath()
 	c, had, err := datadir.ReadConfig(path)
@@ -182,7 +195,7 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 		a.out("  --    The settings file %s points at %s.\n", path, c.DataDir)
 	}
 
-	found, err := datadir.Resolve(a.env, a.dataDir)
+	found, err := a.resolve()
 	if err != nil {
 		say(false, "%v", err)
 		return done()

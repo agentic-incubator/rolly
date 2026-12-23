@@ -57,6 +57,7 @@ type app struct {
 	stdout, stderr io.Writer
 	env            datadir.Env
 	dataDir        string // the --data-dir flag
+	collection     string // the --collection flag
 	now            func() time.Time
 }
 
@@ -87,7 +88,8 @@ var commands []command
 
 func init() {
 	commands = []command{
-		{"init", "Make your data folder and an empty rolodex", "init [--data-dir <folder>]", cmdInit},
+		{"init", "Make your data folder and an empty rolodex", "init [--collection <name> | --data-dir <folder>]", cmdInit},
+		{"collections", "List your collections of contacts", "collections", cmdCollections},
 		{"doctor", "Check that the data folder and database are in good order", "doctor", cmdDoctor},
 		{"import", "Bring data in: the rolodex page's data, a LinkedIn file, or photos",
 			"import page <folder> [--marks first|skip|replace]\n  rolly import linkedin <Connections.csv>\n  rolly import photos <photos-thumbs.json>", cmdImport},
@@ -114,11 +116,12 @@ func init() {
 
 func usageText() string {
 	var b strings.Builder
-	b.WriteString("rolly: a private rolodex that runs on your own computer.\n\nUsage:\n  rolly <command> [--data-dir <folder>]\n\nCommands:\n")
+	b.WriteString("rolly: a private rolodex that runs on your own computer.\n\nUsage:\n  rolly <command> [--collection <name> | --data-dir <folder>]\n\nCommands:\n")
 	for _, c := range commands {
-		fmt.Fprintf(&b, "  %-8s %s\n", c.name, c.summary)
+		fmt.Fprintf(&b, "  %-11s %s\n", c.name, c.summary)
 	}
 	b.WriteString("\nYour data stays in one folder on this computer. `rolly init` makes it; `rolly doctor` shows where it is.\n" +
+		"Keep separate lists with --collection, such as --collection ces-2027.\n" +
 		"Run `rolly help <command>` for how to use a command.\n")
 	return b.String()
 }
@@ -130,6 +133,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, env datad
 	global := flag.NewFlagSet("rolly", flag.ContinueOnError)
 	global.SetOutput(io.Discard)
 	global.StringVar(&a.dataDir, "data-dir", "", "")
+	global.StringVar(&a.collection, "collection", "", "")
 	var showVersion bool
 	global.BoolVar(&showVersion, "version", false, "")
 	if err := global.Parse(args); err != nil {
@@ -186,15 +190,20 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, env datad
 	return exitUsage
 }
 
+func errNoCollection(name string) error {
+	return fmt.Errorf("there is no collection called %s. Make it with: rolly init --collection %s. `rolly collections` lists the ones you have", name, name)
+}
+
 // errReported means the command already said what went wrong.
 var errReported = errors.New("already reported")
 
 // flags makes a command's flag set. A flag it does not know is a usage error. Every command also
-// takes --data-dir, so it works before the command or after it.
+// takes --data-dir and --collection, so they work before the command or after it.
 func (a *app) flags(name string) *flag.FlagSet {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	fs.StringVar(&a.dataDir, "data-dir", a.dataDir, "")
+	fs.StringVar(&a.collection, "collection", a.collection, "")
 	return fs
 }
 
@@ -238,11 +247,14 @@ func (o *opened) close() { _ = o.db.Close() }
 // open finds the data folder and opens its database. It never makes either: a folder or database
 // that is not there is an error that says what to do.
 func (a *app) open(ctx context.Context) (*opened, error) {
-	found, err := datadir.Resolve(a.env, a.dataDir)
+	found, err := a.resolve()
 	if err != nil {
 		return nil, err
 	}
 	db, err := store.Open(ctx, found.DB())
+	if errors.Is(err, store.ErrNoDatabase) && a.collection != "" {
+		return nil, errNoCollection(a.collection)
+	}
 	if errors.Is(err, store.ErrNoDatabase) {
 		return nil, fmt.Errorf("the data folder %s (from %s) has no database in it. To start an empty rolodex there: rolly init --data-dir %s. To put a backup back, unzip it into that folder first", found.Dir, found.From, found.Dir)
 	}

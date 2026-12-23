@@ -45,7 +45,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 
 | Part | Job |
 |---|---|
-| `cmd/rolly` | The commands: `init`, `doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `enrich`, `embed`, `similar`, `meta`, `demo`, `licenses`, `version` |
+| `cmd/rolly` | The commands: `init`, `collections`, `doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `enrich`, `embed`, `similar`, `meta`, `demo`, `licenses`, `version` |
 | `internal/datadir` | Finds the data folder, reads and writes the settings file, and asks git whether the folder is safe from commits |
 | `internal/store` | The SQLite database: tables and upgrades between versions. It opens a database but never makes one by accident |
 | `internal/meta` | The definitions of fields, lists, views and settings, and the starter set |
@@ -132,10 +132,13 @@ makes it at `~/.rolly/data/contacts`
       imports/      files brought in, kept so an import can be re-run
       backups/      backup zips (database and photos), and a .db copy made before each upgrade
       hunter.key    your Hunter key, if you added one; backups leave it out
+    ces-2027/     another collection, laid out the same way
 ```
 
 The settings file holds the folder's full path, so an agent that starts rolly from some other folder
-still opens the same database. A settings file in the older place, `~/.config/rolly/config.toml`, is
+still opens the same database. A **collection** is a data folder under `data/` that `--collection
+<name>` opens. Each has its own database, photos, backups, set-up, agent tokens and Hunter key, and
+making one does not change the default. A settings file in the older place, `~/.config/rolly/config.toml`, is
 still read while there is no newer one. If rolly cannot find the folder it stops and says so; it
 never starts a fresh empty database by surprise. `rolly init` keeps to the folder the settings file
 already names.

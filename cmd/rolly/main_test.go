@@ -399,6 +399,65 @@ func TestInitSeesAnOlderRolodex(t *testing.T) {
 	wantAll(t, errOut, "already a rolodex in "+old, "rolly init --data-dir "+old)
 }
 
+// A collection is a rolodex of its own, opened by name, and making one leaves the default alone.
+func TestCollections(t *testing.T) {
+	w := newWorld(t)
+	wantAll(t, w.ok("collections"), "No collections yet")
+	w.ok("init")
+	wantAll(t, w.ok("init", "--collection", "ces-2027"), "Made an empty rolodex", "--collection ces-2027", "has not changed")
+	if c, _, err := datadir.ReadConfig(w.env.ConfigPath()); err != nil || c.DataDir != w.env.DefaultDataDir() {
+		t.Fatalf("the default moved: %+v %v", c, err)
+	}
+	wantAll(t, w.ok("collections"), "ces-2027\n", "contacts   (opens by default)")
+
+	// What goes into one stays out of the other, wherever the flag sits.
+	w.ok("--collection", "ces-2027", "import", "linkedin", w.write("Connections.csv", connectionsCSV))
+	wantAll(t, w.ok("find", "ada", "--collection", "ces-2027"), "Ada Example")
+	wantAll(t, w.ok("find", "ada"), "No one matches.")
+	wantAll(t, w.ok("doctor", "--collection", "ces-2027"), "from --collection ces-2027", "2 people in the list")
+
+	// A name nobody made is refused, and nothing is made for it.
+	_, errOut, code := w.rolly("find", "ada", "--collection", "typo")
+	if code != exitFailure {
+		t.Errorf("an unknown collection: exit %d", code)
+	}
+	wantAll(t, errOut, "there is no collection called typo", "rolly init --collection typo")
+	if dir, _ := w.env.CollectionDir("typo"); hasRolodex(dir) {
+		t.Error("a mistyped name made a rolodex")
+	}
+	for _, args := range [][]string{{"init", "--collection", "../x"}, {"find", "a", "--collection", "ces-2027", "--data-dir", w.cwd}, {"demo", "x", "--collection", "ces-2027"}} {
+		if _, _, code := w.rolly(args...); code != exitUsage {
+			t.Errorf("rolly %v: exit %d, want a usage error", args, code)
+		}
+	}
+}
+
+// What rolly tells you to run next opens the same rolodex.
+func TestFollowUpCommandsKeepToTheSameFolder(t *testing.T) {
+	a := &app{env: newWorld(t).env}
+	found := datadir.Found{Dir: "/x/y"}
+	for _, c := range []struct{ collection, dataDir, dir, want string }{
+		{"", "", "/x/y", ""},
+		{"ces-2027", "", "/x/y", " --collection ces-2027"},
+		{"", "y", "/x/y", " --data-dir /x/y"},
+		{"", "y z", "/x/y z", ` --data-dir "/x/y z"`},
+	} {
+		a.collection, a.dataDir, found.Dir = c.collection, c.dataDir, c.dir
+		if got := a.where(found); got != c.want {
+			t.Errorf("%+v: got %q", c, got)
+		}
+	}
+}
+
+// With a folder of your own as the default, the list says so.
+func TestCollectionsWithADefaultElsewhere(t *testing.T) {
+	w := newWorld(t)
+	mine := filepath.Join(t.TempDir(), "mine")
+	w.ok("init", "--data-dir", mine)
+	w.ok("init", "--collection", "contacts")
+	wantAll(t, w.ok("collections"), "contacts\n", "Without --collection, rolly opens "+mine)
+}
+
 func TestDoctorSpeaksUp(t *testing.T) {
 	w := newWorld(t)
 	w.ok("init")

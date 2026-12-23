@@ -75,6 +75,34 @@ Folders that start with a dot are hidden. On a Mac, press **Cmd+Shift+.** in Fin
 - To **stop** rolly, press **Ctrl+C** in the terminal.
 - The link stops working when rolly stops. Next time, use the new link.
 
+### Keeping separate lists
+
+A **collection** is a rolodex of its own. You might keep one for a single event. Each has its own
+people, photos, backups, settings, agent tokens and Hunter key.
+
+Make one. The name may use small letters, numbers and hyphens:
+
+```bash
+./rolly init --collection ces-2027
+```
+
+Open it:
+
+```bash
+./rolly serve --collection ces-2027
+```
+
+See the collections you have:
+
+```bash
+./rolly collections
+```
+
+- Without `--collection`, rolly opens the same rolodex as before.
+- Add `--collection ces-2027` to `import`, `backup`, `doctor` and the rest, to work on that one.
+- Nothing moves between collections by itself.
+- To have two open at once, give the second one another port: add `--port 7700`.
+
 ## 2. The main screen
 
 ![The filter bar at the top, the list on the left and one card on the right](images/screen.svg)
@@ -210,7 +238,8 @@ An **agent** is an AI helper. You can let one look people up or note that you ha
 
 1. In set-up, open **Agents** and make a **token** (a secret pass). Copy it. It is shown once.
 2. Add rolly to your agent. The exact lines are in the
-   [README](../README.md#connecting-an-ai-agent). Claude Code and Codex have been tried.
+   [README](../README.md#connecting-an-ai-agent). Claude Code and Codex have been tried. For a
+   collection, the **Agents** screen shows the command with `--collection` in it.
 3. Ask: "look up Ada Example in my rolodex".
 4. See what it changed on the **Agents** screen. Each change has **Undo**.
 
@@ -265,6 +294,9 @@ somewhere else too:
 ./rolly backup --to <a folder somewhere else>
 ```
 
+A backup covers one collection. Back up each one, such as with
+`./rolly backup --collection ces-2027`.
+
 **To get a backup back:** unzip it into a new, empty folder, then run:
 
 ```bash
@@ -277,6 +309,7 @@ From then on rolly uses that folder.
 
 | You see | Try this |
 |---|---|
+| "there is no collection called ..." | Check the spelling with `./rolly collections` |
 | "This browser is not signed in", or the link fails | Run `./rolly serve` again and use the new link |
 | rolly will not start because another one is running | Stop the other one, or add `--port 7700` |
 | rolly cannot find your folder | Run `./rolly doctor` |

@@ -52,6 +52,7 @@ go build -o rolly ./cmd/rolly
 | `rolly mcp` | Lets an AI agent on this computer use your rolodex. The agent starts this itself; see [Connecting an AI agent](#connecting-an-ai-agent). |
 | `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
 | `rolly init` | Makes your data folder (`~/.rolly/data/contacts`, or the one you already have) and an empty rolodex. It refuses a folder that git could commit. |
+| `rolly collections` | Lists your collections of contacts and marks the one that opens by default. |
 | `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
 | `rolly licenses` | Prints rolly's licence and the licences of everything built into it. |
 | `rolly import page <folder>` | Brings in a copy of the rolodex page's data: contacts, your marks, LinkedIn connections and photos. |
@@ -68,6 +69,21 @@ go build -o rolly ./cmd/rolly
 | `rolly meta show` | Shows the lists, fields and views. |
 | `rolly meta source <name>` | Sets a source's short label (`--short`), whether it is a core source (`--core yes` or `no`) and its place in the list (`--position`). |
 | `rolly meta set <setting> <value>` | Fills in a setting, such as `owner_name` or `newsletter_name`. |
+
+**Separate lists.** A collection is a rolodex of its own, with its own people, photos, backups,
+set-up, agent tokens and Hunter key. Make one, then add `--collection` to any command that reads or
+changes it:
+
+```bash
+rolly init --collection ces-2027
+```
+
+```bash
+rolly serve --collection ces-2027
+```
+
+Names use small letters, numbers and hyphens. Each collection is a folder under `~/.rolly/data/`.
+Making one does not change which rolodex opens without `--collection`.
 
 To try it without your own data:
 
@@ -205,7 +221,8 @@ Check it with `codex mcp list`.
   can use the token. If one gets out, revoke it on the **Agents** screen: it stops working at once.
 - **Which rolodex the agent sees.** `rolly mcp` opens the data folder `rolly init` set up, wherever
   the agent starts it from. To point an agent at another folder, add `--data-dir <folder>` after
-  `mcp`. A practice folder from `rolly demo` is a good place to try an agent first.
+  `mcp`, or `--collection <name>`. A token works only for the collection it was made in; set-up,
+  **Agents**, shows the command to use. A practice folder from `rolly demo` is a good place to try an agent first.
 - **What an agent cannot do.** No token can merge, hide, import, export the whole list or open the
   set-up screens. An agent can add to your notes but not replace them. You can also hold a field
   back from agents: set-up, **Fields**, then choose what agents may do with it.

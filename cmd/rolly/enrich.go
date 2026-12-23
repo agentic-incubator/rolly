@@ -66,7 +66,7 @@ func cmdEnrich(ctx context.Context, a *app, args []string) error {
 		if err := s.Resume(ctx, last.ID); err != nil {
 			return err
 		}
-		return work(ctx, a, s, last.ID, enrich.Hints{})
+		return work(ctx, a, s, a.where(o.found), last.ID, enrich.Hints{})
 	}
 	var fields []string
 	for _, f := range strings.Split(*want, ",") {
@@ -104,13 +104,13 @@ func cmdEnrich(ctx context.Context, a *app, args []string) error {
 	if err != nil {
 		return err
 	}
-	return work(ctx, a, s, id, hints)
+	return work(ctx, a, s, a.where(o.found), id, hints)
 }
 
 func round(n float64) float64 { return float64(int(n*10+0.5)) / 10 }
 
 // work does a run and says how it went. Ctrl+C stops it and keeps its place.
-func work(ctx context.Context, a *app, s *enrich.Service, id int64, hints enrich.Hints) error {
+func work(ctx context.Context, a *app, s *enrich.Service, again string, id int64, hints enrich.Hints) error {
 	if err := s.Work(ctx, id, hints); err != nil {
 		return err
 	}
@@ -135,7 +135,7 @@ func work(ctx context.Context, a *app, s *enrich.Service, id int64, hints enrich
 	a.out("Found %d, nothing for %d, failed %d, left to do %d. Credits counted: %g.\n",
 		counts[core.ItemFound], counts[core.ItemNothing]+counts[core.ItemBlocked], counts[core.ItemFailed], counts[core.ItemWaiting], round(r.Spent))
 	if r.State == core.RunPaused {
-		a.out("Stopped: %s Carry on with `rolly enrich --resume`.\n", r.Note)
+		a.out("Stopped: %s Carry on with `rolly enrich --resume%s`.\n", r.Note, again)
 	}
 	return nil
 }
