@@ -398,7 +398,7 @@
       pane('about', about.length ? about : h('div', {class: 'note'}, 'Nothing more about them yet.')),
       h('div', {class: 'note', id: 'saveState'}, savedLine()));
   }
-  const TABS = [['contact', 'Contact'], ['history', 'History'], ['outreach', 'Outreach'], ['about', 'About']];
+  const TABS = [['contact', 'Contact'], ['history', 'History'], ['outreach', 'Outreach'], ['about', 'Details']];
   const pane = (key, ...kids) => h('div', {class: 'pane', id: 'pane-' + key, role: 'tabpanel', 'aria-labelledby': 'tab-' + key, hidden: key !== cardTab}, ...kids);
   function showTab(key) {
     cardTab = key;
