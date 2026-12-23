@@ -20,7 +20,7 @@
 <dialog id="colleagues" aria-labelledby="colTitle"></dialog>
 
 <div class="wrap" id="gate" hidden>
-  <header><div><h1>rolly</h1><p class="sub">Your rolodex is running on this computer, but this browser is not signed in yet.</p></div></header>
+  <header><div class="brand"><img class="mascot" src="/static/rolly.svg" alt="" width="42" height="45"><div><h1>rolly</h1><p class="sub">Your rolodex is running on this computer, but this browser is not signed in yet.</p></div></div></header>
   <form class="gate" id="gateForm">
     <p>Go to the window where you started <code>rolly serve</code> and open the link it printed. Or copy the part of that link after <code>#key=</code> and paste it here.</p>
     <label for="gateCode">Sign-in code</label>
@@ -32,9 +32,12 @@
 
 <div class="wrap" id="app" hidden>
   <header>
-    <div>
-      <h1 id="title">rolly</h1>
-      <p class="sub" id="description"></p>
+    <div class="brand">
+      <img class="mascot" src="/static/rolly.svg" alt="" width="42" height="45">
+      <div>
+        <h1 id="title">rolly</h1>
+        <p class="sub" id="description"></p>
+      </div>
     </div>
     <div class="stats" id="stats"></div>
     <button type="button" class="iconbtn corner themeBtn" aria-label="Switch between light and dark">
