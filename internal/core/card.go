@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf16"
 
@@ -123,8 +124,8 @@ type MergeSide struct {
 
 // MergePreview is the compare screen: both records, and which one rolly suggests keeping.
 type MergePreview struct {
-	Sides     [2]MergeSide `json:"sides"`
-	Suggested string       `json:"suggested"` // the id of the record to keep as the main one
+	Sides     []MergeSide `json:"sides"`
+	Suggested string      `json:"suggested"` // the id of the record to keep as the main one
 }
 
 // score is the page's personScore: history counts most, then notes, a rating and an email, then the
@@ -145,16 +146,20 @@ func (sn *snapshot) score(p *person) int {
 
 // MergePreview compares two records before a merge. The first one is suggested as the main record
 // unless the second holds more.
-func (s *Service) MergePreview(ctx context.Context, firstID, secondID string) (*MergePreview, error) {
+func (s *Service) MergePreview(ctx context.Context, ids ...string) (*MergePreview, error) {
 	sn, err := s.snapshot(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if firstID == secondID {
-		return nil, fmt.Errorf("%w: a record cannot be merged with itself", ErrInvalid)
+	if len(ids) < 2 || len(ids) > MergeMost {
+		return nil, fmt.Errorf("%w: pick from 2 to %d people to merge", ErrInvalid, MergeMost)
 	}
 	var out MergePreview
-	for i, id := range []string{firstID, secondID} {
+	best := 0 // the highest score so far; a tie keeps the earlier one
+	for i, id := range ids {
+		if slices.Index(ids, id) != i {
+			return nil, fmt.Errorf("%w: a record cannot be merged with itself", ErrInvalid)
+		}
 		p := sn.byID[id]
 		if p == nil {
 			return nil, fmt.Errorf("%w: there is no contact %q", ErrNotFound, id)
@@ -162,11 +167,10 @@ func (s *Service) MergePreview(ctx context.Context, firstID, secondID string) (*
 		if p.c.MergedInto != "" {
 			return nil, fmt.Errorf("%w: %s has already been merged into another record", ErrInvalid, p.c.Name())
 		}
-		out.Sides[i] = MergeSide{Contact: p.c, Row: sn.row(p), Score: sn.score(p)}
-	}
-	out.Suggested = firstID
-	if out.Sides[1].Score > out.Sides[0].Score {
-		out.Suggested = secondID
+		out.Sides = append(out.Sides, MergeSide{Contact: p.c, Row: sn.row(p), Score: sn.score(p)})
+		if side := out.Sides[len(out.Sides)-1]; i == 0 || side.Score > best {
+			best, out.Suggested = side.Score, id
+		}
 	}
 	return &out, nil
 }

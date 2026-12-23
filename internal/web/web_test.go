@@ -453,6 +453,16 @@ func TestMergingInTheBrowser(t *testing.T) {
 	s := newSite(t)
 	var pre core.MergePreview
 	s.call("GET", "/api/merge?a=d09&b=d08", "", &pre)
+	// Several at once: all of them, or none when one cannot be merged.
+	if res := s.send(s.in, "POST", "/api/merge", `{"primary":"d03","others":["d04","d03"]}`, nil); res.StatusCode != http.StatusBadRequest {
+		t.Errorf("merged a record into itself: %d", res.StatusCode)
+	}
+	s.call("POST", "/api/merge", `{"primary":"d03","others":["d04","d05"]}`, nil)
+	for _, gone := range []string{"d04", "d05"} {
+		if res := s.send(s.in, "GET", "/api/merge?id=d03&id="+gone, "", nil); res.StatusCode != http.StatusBadRequest {
+			t.Errorf("%s was not merged: %d", gone, res.StatusCode)
+		}
+	}
 	if pre.Suggested != "d09" || pre.Sides[1].Contact.ID != "d08" {
 		t.Errorf("preview: suggested %s", pre.Suggested)
 	}

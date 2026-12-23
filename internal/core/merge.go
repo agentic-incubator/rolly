@@ -40,131 +40,161 @@ func (w *writer) resolved(id string) (*Contact, error) {
 func (s *Service) Merge(ctx context.Context, actor Actor, primaryID, secondaryID string) (MergeReceipt, int64, error) {
 	var rec MergeReceipt
 	var changeID int64
-	err := s.write(ctx, actor, func(w *writer) error {
-		if err := w.ownerOnly("merge two people"); err != nil {
-			return err
-		}
-		if primaryID == secondaryID {
-			return fmt.Errorf("%w: a person cannot be merged into themselves", ErrInvalid)
-		}
-		prim, err := w.resolved(primaryID)
-		if err != nil {
-			return err
-		}
-		sec, err := w.resolved(secondaryID)
-		if err != nil {
-			return err
-		}
-		if prim.MergedInto != "" || sec.MergedInto != "" {
-			return fmt.Errorf("%w: one of these people is already merged into someone else. Unmerge them first", ErrInvalid)
-		}
-		pm, err := w.mine(primaryID)
-		if err != nil {
-			return err
-		}
-		sm, err := w.mine(secondaryID)
-		if err != nil {
-			return err
-		}
-		rec = MergeReceipt{ID: secondaryID, Name: sec.Name(), At: w.now, AddedLogIDs: []string{}, ChannelsAdded: []string{},
-			CloseBefore: str(pm.Fields[meta.FieldCloseness]), StatusBefore: str(pm.Fields[meta.FieldStatus])}
-
-		// History: copy the entries the main record does not have, keeping their ids.
-		taken := w.entryTaken(primaryID)
-		rows, err := w.tx.QueryContext(ctx, `SELECT `+entryColumns+` FROM interaction WHERE contact_id = ? AND removed_at IS NULL ORDER BY logged_at, id`, secondaryID)
-		if err != nil {
-			return err
-		}
-		var entries []Interaction
-		for rows.Next() {
-			it, err := scanEntry(rows)
-			if err != nil {
-				_ = rows.Close()
-				return err
-			}
-			entries = append(entries, it)
-		}
-		if err := rows.Close(); err != nil {
-			return err
-		}
-		for _, it := range entries {
-			used, err := taken(it.ID)
-			if err != nil {
-				return err
-			}
-			if used {
-				continue
-			}
-			it.ContactID, it.From = primaryID, secondaryID
-			if err := w.insertEntry(it); err != nil {
-				return err
-			}
-			rec.AddedLogIDs = append(rec.AddedLogIDs, it.ID)
-		}
-
-		if note := str(sm.Fields[meta.FieldNote]); note != "" {
-			have := str(pm.Fields[meta.FieldNote])
-			if have != "" {
-				rec.NoteAdded = "\n\n"
-			}
-			rec.NoteAdded += "[From " + sec.Name() + "] " + note
-			pm.Fields[meta.FieldNote] = have + rec.NoteAdded
-		}
-
-		channels := append([]string(nil), list(pm.Fields[meta.FieldChannels])...)
-		for _, ch := range list(sm.Fields[meta.FieldChannels]) {
-			if !contains(channels, ch) {
-				channels = append(channels, ch)
-				rec.ChannelsAdded = append(rec.ChannelsAdded, ch)
-			}
-		}
-		if len(channels) > 0 {
-			pm.Fields[meta.FieldChannels] = channels
-		}
-
-		// The closer rating wins. A rating that is not in the list counts as "not rated".
-		rank := func(key string) int { r, _ := w.m.Rank(meta.VocabCloseness, key); return r }
-		if sc := str(sm.Fields[meta.FieldCloseness]); rank(sc) > rank(rec.CloseBefore) {
-			pm.Fields[meta.FieldCloseness] = sc
-			rec.CloseAfter = sc
-		}
-		// A status that was set beats one that was never set.
-		unset := func(key string) bool { return key == "" || key == w.m.Default(meta.VocabStatus) }
-		if ss := str(sm.Fields[meta.FieldStatus]); unset(rec.StatusBefore) && !unset(ss) {
-			pm.Fields[meta.FieldStatus] = ss
-			rec.StatusAfter = ss
-		}
-		// The photo comes across only when the main record has no photo of any kind.
-		if prim.Photo == nil {
-			ph, err := w.photoRow(photoMine, secondaryID)
-			if err != nil {
-				return err
-			}
-			if ph != nil {
-				if err := w.putPhoto(photoMine, primaryID, *ph); err != nil {
-					return err
-				}
-				rec.PhotoAdded = true
-			}
-		}
-
-		if err := w.putLayer(primaryID, layerMine, pm); err != nil {
-			return err
-		}
-		raw, err := json.Marshal(rec)
-		if err != nil {
-			return err
-		}
-		if _, err := w.tx.ExecContext(ctx, `INSERT INTO merge (primary_id, secondary_id, merged_at, receipt) VALUES (?, ?, ?, ?)`, primaryID, secondaryID, w.now, string(raw)); err != nil {
-			return err
-		}
-		if _, err := w.tx.ExecContext(ctx, `UPDATE contact SET merged_into = ? WHERE id = ?`, primaryID, secondaryID); err != nil {
-			return err
-		}
-		w.touched[secondaryID] = true
-		changeID, err = w.journal(primaryID, actMerge, changeDetail{Other: secondaryID, Receipt: &rec})
+	err := s.write(ctx, actor, func(w *writer) (err error) {
+		rec, changeID, err = w.merge(primaryID, secondaryID)
 		return err
 	})
+	return rec, changeID, err
+}
+
+// MergeMost is how many records may be folded into one at a time.
+const MergeMost = 20
+
+// MergeMany folds several records into one, in the order given: all of them, or none. Each has its
+// own receipt, so each can be unmerged on its own.
+func (s *Service) MergeMany(ctx context.Context, actor Actor, primaryID string, others []string) (changes []int64, err error) {
+	if len(others) == 0 || len(others) >= MergeMost {
+		return nil, fmt.Errorf("%w: pick from 2 to %d people to merge", ErrInvalid, MergeMost)
+	}
+	err = s.write(ctx, actor, func(w *writer) error {
+		for _, other := range others {
+			_, change, err := w.merge(primaryID, other)
+			if err != nil {
+				return err
+			}
+			changes = append(changes, change)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return changes, nil
+}
+
+func (w *writer) merge(primaryID, secondaryID string) (rec MergeReceipt, changeID int64, err error) {
+	if err := w.ownerOnly("merge two people"); err != nil {
+		return rec, 0, err
+	}
+	if primaryID == secondaryID {
+		return rec, 0, fmt.Errorf("%w: a person cannot be merged into themselves", ErrInvalid)
+	}
+	prim, err := w.resolved(primaryID)
+	if err != nil {
+		return rec, 0, err
+	}
+	sec, err := w.resolved(secondaryID)
+	if err != nil {
+		return rec, 0, err
+	}
+	if prim.MergedInto != "" || sec.MergedInto != "" {
+		return rec, 0, fmt.Errorf("%w: one of these people is already merged into someone else. Unmerge them first", ErrInvalid)
+	}
+	pm, err := w.mine(primaryID)
+	if err != nil {
+		return rec, 0, err
+	}
+	sm, err := w.mine(secondaryID)
+	if err != nil {
+		return rec, 0, err
+	}
+	rec = MergeReceipt{ID: secondaryID, Name: sec.Name(), At: w.now, AddedLogIDs: []string{}, ChannelsAdded: []string{},
+		CloseBefore: str(pm.Fields[meta.FieldCloseness]), StatusBefore: str(pm.Fields[meta.FieldStatus])}
+
+	// History: copy the entries the main record does not have, keeping their ids.
+	taken := w.entryTaken(primaryID)
+	rows, err := w.tx.QueryContext(w.ctx, `SELECT `+entryColumns+` FROM interaction WHERE contact_id = ? AND removed_at IS NULL ORDER BY logged_at, id`, secondaryID)
+	if err != nil {
+		return rec, 0, err
+	}
+	var entries []Interaction
+	for rows.Next() {
+		it, err := scanEntry(rows)
+		if err != nil {
+			_ = rows.Close()
+			return rec, 0, err
+		}
+		entries = append(entries, it)
+	}
+	if err := rows.Close(); err != nil {
+		return rec, 0, err
+	}
+	for _, it := range entries {
+		used, err := taken(it.ID)
+		if err != nil {
+			return rec, 0, err
+		}
+		if used {
+			continue
+		}
+		it.ContactID, it.From = primaryID, secondaryID
+		if err := w.insertEntry(it); err != nil {
+			return rec, 0, err
+		}
+		rec.AddedLogIDs = append(rec.AddedLogIDs, it.ID)
+	}
+
+	if note := str(sm.Fields[meta.FieldNote]); note != "" {
+		have := str(pm.Fields[meta.FieldNote])
+		if have != "" {
+			rec.NoteAdded = "\n\n"
+		}
+		rec.NoteAdded += "[From " + sec.Name() + "] " + note
+		pm.Fields[meta.FieldNote] = have + rec.NoteAdded
+	}
+
+	channels := append([]string(nil), list(pm.Fields[meta.FieldChannels])...)
+	for _, ch := range list(sm.Fields[meta.FieldChannels]) {
+		if !contains(channels, ch) {
+			channels = append(channels, ch)
+			rec.ChannelsAdded = append(rec.ChannelsAdded, ch)
+		}
+	}
+	if len(channels) > 0 {
+		pm.Fields[meta.FieldChannels] = channels
+	}
+
+	// The closer rating wins. A rating that is not in the list counts as "not rated".
+	rank := func(key string) int { r, _ := w.m.Rank(meta.VocabCloseness, key); return r }
+	if sc := str(sm.Fields[meta.FieldCloseness]); rank(sc) > rank(rec.CloseBefore) {
+		pm.Fields[meta.FieldCloseness] = sc
+		rec.CloseAfter = sc
+	}
+	// A status that was set beats one that was never set.
+	unset := func(key string) bool { return key == "" || key == w.m.Default(meta.VocabStatus) }
+	if ss := str(sm.Fields[meta.FieldStatus]); unset(rec.StatusBefore) && !unset(ss) {
+		pm.Fields[meta.FieldStatus] = ss
+		rec.StatusAfter = ss
+	}
+	// The photo comes across only when the main record has no photo of any kind.
+	if prim.Photo == nil {
+		ph, err := w.photoRow(photoMine, secondaryID)
+		if err != nil {
+			return rec, 0, err
+		}
+		if ph != nil {
+			if err := w.putPhoto(photoMine, primaryID, *ph); err != nil {
+				return rec, 0, err
+			}
+			rec.PhotoAdded = true
+		}
+	}
+
+	if err := w.putLayer(primaryID, layerMine, pm); err != nil {
+		return rec, 0, err
+	}
+	raw, err := json.Marshal(rec)
+	if err != nil {
+		return rec, 0, err
+	}
+	if _, err := w.tx.ExecContext(w.ctx, `INSERT INTO merge (primary_id, secondary_id, merged_at, receipt) VALUES (?, ?, ?, ?)`, primaryID, secondaryID, w.now, string(raw)); err != nil {
+		return rec, 0, err
+	}
+	if _, err := w.tx.ExecContext(w.ctx, `UPDATE contact SET merged_into = ? WHERE id = ?`, primaryID, secondaryID); err != nil {
+		return rec, 0, err
+	}
+	w.touched[secondaryID] = true
+	changeID, err = w.journal(primaryID, actMerge, changeDetail{Other: secondaryID, Receipt: &rec})
 	return rec, changeID, err
 }
 
