@@ -219,13 +219,13 @@ func TestExportLayout(t *testing.T) {
 	}
 	same(t, "sheets", names, []string{"Contacts", "Interactions", "Sources", "About"})
 	people := book.Sheets[0]
-	if len(people.Rows[0]) != 25 || len(people.Widths) != 25 || !people.Filter {
+	if len(people.Rows[0]) != 26 || len(people.Widths) != 26 || !people.Filter {
 		t.Fatalf("the Contacts sheet has %d columns, %d widths, filter %v", len(people.Rows[0]), len(people.Widths), people.Filter)
 	}
 	// Five people are held and one was merged away: four rows and the header... plus the hidden one.
 	byID := map[string][]any{}
 	for _, row := range people.Rows[1:] {
-		if len(row) != 25 {
+		if len(row) != 26 {
 			t.Fatalf("a row has %d cells", len(row))
 		}
 		byID[row[0].(string)] = row
@@ -248,6 +248,20 @@ func TestExportLayout(t *testing.T) {
 	about := book.Sheets[3].Rows
 	if about[0][0] != "Example: Rolodex / 2026 export" || about[2][1] != 5 || !strings.Contains(about[4][1].(string), "keep it private") {
 		t.Errorf("about: %v", about)
+	}
+	// Phone numbers are the last of the built-in columns.
+	nia, _, err := s.AddContactWith(ctx, Owner, "Nia Example", map[string]any{meta.FieldPhones: []any{"+1 555 0100", "+1 555 0101"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	book, _ = s.Export(ctx)
+	if got := book.Sheets[0].Rows[0][25]; got != "Phone numbers" {
+		t.Errorf("column 25 is headed %v", got)
+	}
+	for _, row := range book.Sheets[0].Rows {
+		if row[0] == nia && row[25] != "+1 555 0100; +1 555 0101" {
+			t.Errorf("phone numbers in the sheet: %#v", row[25])
+		}
 	}
 	// A very long cell is cut to fit a spreadsheet's limit.
 	if _, err := s.SetMine(ctx, Owner, "c1", meta.FieldNote, strings.Repeat("long ", 9000)); err != nil {

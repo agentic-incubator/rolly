@@ -68,9 +68,12 @@ func (s *Service) Export(ctx context.Context) (*Workbook, error) {
 	people := [][]any{{"ID", "Name", "Email", "Other emails seen", "Company", "Role / headline", "Location", chat.Label, "LinkedIn", "Other links", "Sources", "Source details",
 		"LinkedIn connected on", "Staff", "Closeness (your rating)", "Outreach status", "Channels used", "Interactions logged", "Last interaction", "Notes",
 		"How you know them (evidence)", "Has photo", "Edited by you", "Hidden", "Merged with"}}
+	// Phone numbers came after the page, so they follow its columns.
+	phones, _ := m.Field(meta.FieldPhones)
+	people[0] = append(people[0], cell(phones.Label))
 	// The fields the owner added come after the page's own columns, so those keep their places.
 	var extra []meta.Field
-	widths := []int{12, 26, 30, 26, 28, 40, 22, 18, 40, 40, 26, 34, 14, 10, 14, 16, 18, 10, 14, 50, 50, 9, 9, 8, 22}
+	widths := []int{12, 26, 30, 26, 28, 40, 22, 18, 40, 40, 26, 34, 14, 10, 14, 16, 18, 10, 14, 50, 50, 9, 9, 8, 22, 22}
 	for _, fd := range m.Fields {
 		if !fd.System && fd.Active && fd.Exported {
 			extra = append(extra, fd)
@@ -126,7 +129,7 @@ func (s *Service) Export(ctx context.Context) (*Workbook, error) {
 		row := []any{c.ID, cell(c.Name()), join(c.List(meta.FieldEmails)), join(c.List(meta.FieldOtherEmails)), cell(c.Str(meta.FieldCompany)), cell(c.Str(meta.FieldRole)),
 			cell(c.Str(meta.FieldLocation)), cell(c.Str(meta.FieldChatHandle)), join(profiles), join(otherLinks), join(names), join(details),
 			c.Str(meta.FieldLIConnected), cell(c.Str(meta.FieldStaffGroup)), closeness, m.Label(meta.VocabStatus, status), join(channels), len(entries), last,
-			cell(c.Str(meta.FieldNote)), cell(strings.Join(c.List(meta.FieldEvidence), " | ")), yes(c.Photo != nil), yes(c.Edited || c.AddedByOwner), yes(c.Hidden), join(merged)}
+			cell(c.Str(meta.FieldNote)), cell(strings.Join(c.List(meta.FieldEvidence), " | ")), yes(c.Photo != nil), yes(c.Edited || c.AddedByOwner), yes(c.Hidden), join(merged), join(c.List(meta.FieldPhones))}
 		for _, fd := range extra {
 			row = append(row, exportValue(m, fd, c.Fields[fd.Key]))
 		}

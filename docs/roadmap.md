@@ -36,7 +36,6 @@ Nothing here is a promise or a date.
 ## Hunter
 
 - **Agents cannot see where a fact came from** (the plan's step E).
-- **Excel export leaves out phone numbers.**
 - Colleague search starts from one card only, not from several people ticked in the list.
 - A large run has not been tried against the real Hunter. The owner tried one person at a time.
 - A person who asked Hunter to stop is remembered by their card, not their email, so a second,

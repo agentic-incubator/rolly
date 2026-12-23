@@ -124,8 +124,8 @@ anything to anyone.**
 
 Every import saves a backup first. You can run it again without losing your notes.
 
-**Taking data out:** **Export to Excel (.xlsx)** makes a spreadsheet. It does **not** include phone
-numbers yet.
+**Taking data out:** **Export to Excel (.xlsx)** makes a spreadsheet with everyone's details,
+phone numbers included. Keep the file private.
 
 ## 6. Merging cards
 

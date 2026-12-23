@@ -185,7 +185,8 @@ copied.
 ## Exporting
 
 - [x] One Excel file with four sheets: Contacts, Interactions, Sources, About (B, T)
-- [x] Contacts has 25 columns, in the page's order (T, P)
+- [x] Contacts has the page's 25 columns, in the page's order (T, P), then "Phone numbers", which is
+      new in rolly (T)
 - [x] Column filters are on and column widths are set (T)
 - [x] The file name carries today's date (B, T)
 - [x] Merged-away records are left out; hidden and edited ones are flagged (T, P)
