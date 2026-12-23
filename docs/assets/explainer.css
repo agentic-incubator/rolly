@@ -18,6 +18,13 @@ h1 { font-size: clamp(5rem, 22vw, 11rem); line-height: 1; margin-bottom: .18em; 
 .title-art { display: block; width: min(50rem, 100%); height: auto; margin: 1rem auto; }
 .btn { display: inline-block; background: var(--gold); color: var(--ink); text-decoration: none; font-weight: 900; padding: .7rem 1.4rem; margin: .3rem; border: 3px solid var(--ink); border-radius: 99px; box-shadow: 3px 4px 0 var(--ink); }
 .btn.alt { background: var(--paper); }
+.oses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr)); gap: 1rem; margin: 1.2rem 0; text-align: left; }
+.os { background: var(--paper); color: var(--ink); border-radius: 18px; padding: 1.2rem; min-width: 0; }
+.os h3 { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+.os h4 { font-family: var(--display); font-weight: 400; color: #8f1a6c; font-size: 1.15rem; margin-top: 1rem; }
+.os ol { padding-left: 1.2rem; } .os li { margin-top: .6rem; }
+.os pre { background: var(--ink); color: var(--paper); border-radius: 10px; padding: .6rem .8rem; margin: .4rem 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; line-height: 1.5; }
+.notes { max-width: 38rem; margin: 0 auto 1rem; text-align: left; } .notes p { margin-top: .6rem; }
 .story { list-style: none; width: min(52rem, 100% - 1.5rem); margin: 0 auto; padding: 1rem 0; }
 .scene { padding: 3.5rem 0 1rem; text-align: center; }
 .scene h2 { font-size: clamp(1.7rem, 5vw, 2.5rem); color: var(--gold); line-height: 1.2; }

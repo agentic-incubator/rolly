@@ -32,16 +32,12 @@ On Windows it is **PowerShell**.
 - [Install rolly](#install-rolly)
 - [If your computer warns you](#if-your-computer-warns-you)
 - [Check a download yourself](#check-a-download-yourself)
-- [Build it yourself, until the first release](#build-it-yourself-until-the-first-release)
+- [Build it yourself](#build-it-yourself)
 - [Set up and open](#set-up-and-open)
 - [Keeping separate lists](#keeping-separate-lists)
 - [Uninstall](#uninstall)
 
 ### Install rolly
-
-> **There is no release yet.** These lines will stop with a message until the first one is made.
-> Nobody has tried them with a real release. For now,
-> [build it yourself](#build-it-yourself-until-the-first-release).
 
 **Mac or Linux:**
 
@@ -59,8 +55,8 @@ The line downloads rolly, checks that the file arrived in one piece and puts the
 `.rolly/bin` in your home folder. It does not change your computer's settings. At the end it tells
 you how to run `rolly` from any folder.
 
-This guide writes `./rolly`. If you installed it this way, type `rolly` instead. If your terminal
-says it cannot find it, use the full name the installer printed.
+This guide writes `rolly`. If your terminal says it cannot find it, use the full name the installer
+printed, such as `~/.rolly/bin/rolly`. If you built rolly yourself, type `./rolly` instead.
 
 ### If your computer warns you
 
@@ -104,15 +100,15 @@ Get-FileHash <the file>
 
 A match means the file arrived in one piece. It does **not** prove who made it, because both files
 come from the same place. If you have [GitHub's `gh` tool](https://cli.github.com), this asks
-GitHub whether rolly's own build made the file. It has not been tried yet:
+GitHub whether rolly's own build made the file:
 
 ```bash
 gh attestation verify <the file> --repo agentic-incubator/rolly
 ```
 
-### Build it yourself, until the first release
+### Build it yourself
 
-You need [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
+Most people do not need this: use the install line above. To build it, you need [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
 
 ![Four steps: build, set up, open, add people](images/first-run.svg)
 
@@ -135,24 +131,24 @@ go build -o rolly ./cmd/rolly
 **Want to practise first?** This makes a folder of made-up people:
 
 ```bash
-./rolly demo ~/rolly-practice
+rolly demo ~/rolly-practice
 ```
 
 ```bash
-./rolly serve --data-dir ~/rolly-practice
+rolly serve --data-dir ~/rolly-practice
 ```
 
 **Ready for your own people?**
 
 ```bash
-./rolly init
+rolly init
 ```
 
 This keeps your people in a folder named `.rolly` in your home folder, under `data/contacts`.
 Folders that start with a dot are hidden. On a Mac, press **Cmd+Shift+.** in Finder to see it.
 
 ```bash
-./rolly serve
+rolly serve
 ```
 
 `rolly serve` prints a link. Click it. That signs your browser in.
@@ -168,19 +164,19 @@ people, photos, backups, settings, agent tokens and Hunter key.
 Make one. The name may use small letters, numbers and hyphens:
 
 ```bash
-./rolly init --collection ces-2027
+rolly init --collection ces-2027
 ```
 
 Open it:
 
 ```bash
-./rolly serve --collection ces-2027
+rolly serve --collection ces-2027
 ```
 
 See the collections you have:
 
 ```bash
-./rolly collections
+rolly collections
 ```
 
 - Without `--collection`, rolly opens the same rolodex as before.
@@ -391,7 +387,7 @@ up.
 ## 13. Backups
 
 ```bash
-./rolly backup
+rolly backup
 ```
 
 This saves your people and photos into one file in the `backups` folder. Keep it as private as the
@@ -401,16 +397,16 @@ The `backups` folder sits inside your data folder, so deleting `~/.rolly` delete
 somewhere else too:
 
 ```bash
-./rolly backup --to <a folder somewhere else>
+rolly backup --to <a folder somewhere else>
 ```
 
 A backup covers one collection. Back up each one, such as with
-`./rolly backup --collection ces-2027`.
+`rolly backup --collection ces-2027`.
 
 **To get a backup back**, give the file to `restore`:
 
 ```bash
-./rolly restore <the backup file>
+rolly restore <the backup file>
 ```
 
 - It restores only into a folder with no contacts in it. It never writes over your people.
@@ -425,10 +421,10 @@ A backup covers one collection. Back up each one, such as with
 | You see | Try this |
 |---|---|
 | "there are contacts in ... already" | Restore beside them: add `--collection <new name>` |
-| "there is no collection called ..." | Check the spelling with `./rolly collections` |
-| "This browser is not signed in", or the link fails | Run `./rolly serve` again and use the new link |
+| "there is no collection called ..." | Check the spelling with `rolly collections` |
+| "This browser is not signed in", or the link fails | Run `rolly serve` again and use the new link |
 | rolly will not start because another one is running | Stop the other one, or add `--port 7700` |
-| rolly cannot find your folder | Run `./rolly doctor` |
+| rolly cannot find your folder | Run `rolly doctor` |
 | Hunter finds nothing | That person may not be known to Hunter |
 | "Nothing you ticked is missing" | The card already has those details |
 | "No email, LinkedIn link or company to match on" | Add a company or web address, then **Check again** |

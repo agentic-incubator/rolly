@@ -67,7 +67,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 | `internal/notices`, `licenses.go` | Gathers the licences of everything built in, and builds them into the program |
 | `internal/repocheck` | One test: git tracks no personal data |
 
-Every part and command above is built. There is no release yet.
+Every part and command above is built. The first release, 0.1.0, was made on 2026-12-23.
 
 ## The browser door
 

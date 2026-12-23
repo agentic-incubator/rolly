@@ -23,7 +23,7 @@ Standing rules for every step:
 | 6 | Local MCP | Done (approved 2026-12-19) |
 | 7 | Insights and vectors | Done (approved 2026-12-19) |
 | 8 | Remote door | Done (approved 2026-12-21). Tried once with Claude on the web on practice data; not tried with ChatGPT or real data |
-| 9 | Packaging and releases | Started 2026-12-21. The licence, the notices and the release set-up are built; no release has been made |
+| 9 | Packaging and releases | Started 2026-12-21. The licence, the notices and the release set-up are built; 0.1.0 was released 2026-12-23 |
 | 10 | Explainer and docs | Waiting |
 
 Outside the ten steps: Hunter gap filling and finding colleagues are built (see
@@ -559,13 +559,11 @@ computer.
   to say who else may open the data folder, and Windows does not use those bits, so there it now
   says it cannot check and tells the user to keep the folder inside their own user folder. The
   race detector is left to the Linux and Mac machines. No person has run rolly on Windows yet.
-- **Not run yet:** the release workflow itself. release-please, the upload and the signed build
-  record have never run for rolly; the first release is their first run, and it needs the owner's
-  yes. Once the workflow is on `main`, a bot opens the "chore: release" pull request by itself;
-  merging that pull request is what publishes.
+- **The first release,** 0.1.0, was made on 2026-12-23. It was the first run of release-please, the
+  upload and the signed build record, and all three worked.
 - **The install scripts** are `install.sh` (Mac and Linux) and `install.ps1` (Windows).
   `install_test.go` runs them against a pretend release served on the same computer, so CI checks
-  them on the systems it tests. They have not met a real release.
+  them on the systems it tests. The Mac one was tried by hand against 0.1.0 on an Apple-chip Mac.
 - **The uninstall scripts** are `uninstall.sh` and `uninstall.ps1`. They remove the program only
   and are checked by the same test.
 - **The install guide** is section 1 of the user guide, not a page of its own (the owner's choice,
