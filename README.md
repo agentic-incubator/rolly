@@ -1,5 +1,9 @@
 # rolly
 
+[![CI](https://github.com/agentic-incubator/rolly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agentic-incubator/rolly/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/agentic-incubator/rolly)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/agentic-incubator/rolly)](https://github.com/agentic-incubator/rolly/releases)
+
 **Your rolodex, on your own computer, with a door for your AI agents.**
 
 rolly keeps the people you know in one place: who they are, how you know them, where you have talked,

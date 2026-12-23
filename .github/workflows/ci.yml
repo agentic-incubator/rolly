@@ -20,6 +20,7 @@ env:
   # the oldest Go allowed.
   GO_VERSION: "1.27.5" # renovate: datasource=golang-version depName=go
 
+# The macOS test is optional and lives in ci-macos.yml.
 jobs:
   lint:
     name: Lint and type check
@@ -61,20 +62,12 @@ jobs:
           - name: Linux x64
             os: ubuntu-latest
             race: "-race"
-          # Optional: GitHub often has no Mac free, and that says nothing about the code.
-          - name: macOS arm64
-            os: macos-latest
-            race: "-race"
-            optional: true
           # The race detector needs a C compiler on Windows, and Linux and macOS already run it. Here
           # the point is how Windows treats files, paths and line endings.
           - name: Windows x64
             os: windows-latest
             race: ""
     runs-on: ${{ matrix.os }}
-    # An optional job that fails, or never gets a machine, does not fail the run. It can hide a real
-    # fault on that system, so read its line when it is red.
-    continue-on-error: ${{ matrix.optional == true }}
     defaults:
       run:
         shell: bash

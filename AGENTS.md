@@ -131,7 +131,8 @@ before changing anything.
 | `internal/mcp/` | The door for agents. `mcp.go` is the protocol, `tools.go` the tools, `fence.go` the wrapping of other people's text, `stdio.go` and `http.go` the two ways in. A tool reads and changes only through `internal/core`'s agent methods (`agent.go`) |
 | `internal/repocheck/` | One test: git tracks no personal data |
 | `.githooks/pre-commit` | Refuses a commit that adds data files, a backup, a set-up file or a copy made before an upgrade. Each clone turns it on: `git config core.hooksPath .githooks` |
-| `.github/workflows/ci.yml` | The checks CI runs: tidy, vet, lint, tests, builds |
+| `.github/workflows/ci.yml` | The checks CI runs: tidy, vet, lint, tests on Linux and Windows, builds |
+| `.github/workflows/ci-macos.yml` | The optional macOS test, apart so that a missing Mac does not turn the CI badge red |
 | `.github/workflows/release.yml` | Keeps the "chore: release" pull request up to date; when the owner merges it, builds and uploads the downloads |
 | `.github/workflows/pr-title.yml` | Checks a pull request's title is a Conventional Commit, because the changelog is built from titles |
 | `.goreleaser.yaml` | How the downloads are built: six systems, a checksum file, the licence files packed in |
