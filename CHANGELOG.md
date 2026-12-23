@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.0](https://github.com/agentic-incubator/rolly/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### ✨ Features
+
+* put Rolly beside the title on the screens ([#19](https://github.com/agentic-incubator/rolly/issues/19)) ([a705e93](https://github.com/agentic-incubator/rolly/commit/a705e93f75eab98761f1b8c1f46dd3443137c304))
+
+
+### 📚 Documentation
+
+* add install and remove to the explainer, and a header graphic ([#18](https://github.com/agentic-incubator/rolly/issues/18)) ([54af2ae](https://github.com/agentic-incubator/rolly/commit/54af2ae8cd722353657c2734aaf8d6aab1799208))
+* add the explainer page ([#14](https://github.com/agentic-incubator/rolly/issues/14)) ([ef35342](https://github.com/agentic-incubator/rolly/commit/ef35342899e1ea3294dfbb1ce093e5de793eaa35))
+* show how to connect an AI agent, and update what has been tried ([#20](https://github.com/agentic-incubator/rolly/issues/20)) ([28df038](https://github.com/agentic-incubator/rolly/commit/28df0385c2fa35f7c868f7863caf118592ca4e93))
+
 ## 0.1.0 (2026-12-23)
 
 
