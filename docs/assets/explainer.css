@@ -77,7 +77,7 @@ footer { padding: 2rem 1rem 3rem; font-size: .9rem; text-align: center; max-widt
 /* Bartholomew: one ten-second round. Crawl, "Ah... ah...", CHOO, hide, peek and sniff. */
 .bart-shut, .bart-gape, .bart-drip, .ah { opacity: 0; }
 .sneezing { --z: 10s; --bz-head: bz-head; --bz-shell: bz-shell; --bz-open: bz-open; --bz-shut: bz-shut; --bz-smile: bz-smile; --bz-gape: bz-gape; --bz-drip: bz-drip; --bz-back: bz-back; --bz-front: bz-front; }
-.bart-head { transform-box: view-box; transform-origin: 135px 100px; animation: var(--bz-head, none) var(--z, 10s) ease-in-out infinite; }
+.bart-head { transform-box: view-box; transform-origin: 135px 100px; animation: var(--bz-head, bart-nod) var(--z, 3.6s) ease-in-out infinite; }
 .bart-shell { transform-box: view-box; transform-origin: 84px 122px; animation: var(--bz-shell, none) var(--z, 10s) ease-in-out infinite; }
 .bart-open { animation: var(--bz-open, none) var(--z, 10s) step-end infinite; }
 .bart-shut { animation: var(--bz-shut, none) var(--z, 10s) step-end infinite; }
@@ -111,4 +111,66 @@ footer { padding: 2rem 1rem 3rem; font-size: .9rem; text-align: center; max-widt
 @keyframes ah1 { 0%, 43% { opacity: 0; } 46%, 61% { opacity: 1; } 64%, 100% { opacity: 0; } }
 @keyframes ah2 { 0%, 53% { opacity: 0; } 56%, 62% { opacity: 1; } 64%, 100% { opacity: 0; } }
 @keyframes choo { 0%, 63% { opacity: 0; transform: scale(.3); } 66% { opacity: 1; transform: scale(1.25); } 69%, 78% { opacity: 1; transform: scale(1); } 83%, 100% { opacity: 0; transform: scale(1.05); } }
+/* Everyone else has a habit too. */
+.act { transform-box: fill-box; transform-origin: 50% 100%; }
+.bounce { animation: bounce .9s ease-in-out infinite; }
+.tremble { animation: tremble .22s linear infinite; }
+.huff { animation: huff 3s ease-in-out infinite; }
+.sway { animation: sway 2.4s ease-in-out infinite alternate; }
+.hop { animation: hop 1.6s ease-in-out infinite; }
+.hop.late { animation-delay: -.7s; }
+.glide { animation: glide 9s ease-in-out infinite alternate; }
+.breathe { animation: breathe 2.2s ease-in-out infinite alternate; }
+.flinch { animation: flinch 3s ease-out infinite; }
+.pop { transform-origin: 50% 50%; animation: popping 3s ease-out infinite; }
+.pop.two { animation-delay: -1.5s; }
+.float, .bob { animation: float 3s ease-in-out infinite alternate; }
+.jiggle { transform-origin: 50% 50%; animation: jiggle 2.6s ease-in-out infinite; }
+.flame { animation: flame .45s ease-in-out infinite alternate; }
+.b1 { animation-delay: -.6s; } .b2 { animation-delay: -1.3s; }
+.bunting { transform-box: view-box; transform-origin: 400px 0; animation: drape 4s ease-in-out infinite alternate; }
+.cheep { opacity: 0; animation: cheep 1.6s infinite; }
+/* Pip flaps, Dot dozes, Gus bristles. */
+.wing-l { transform-box: fill-box; transform-origin: 100% 10%; animation: wing-l .4s ease-in-out infinite alternate; }
+.wing-r { transform-box: fill-box; transform-origin: 0% 10%; animation: wing-r .4s ease-in-out infinite alternate; }
+.stalks { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.2s ease-in-out infinite alternate; }
+.zz { opacity: 0; animation: zz 3s ease-out infinite; } .zz2 { animation-delay: .5s; } .zz3 { animation-delay: 1s; }
+.quills { transform-box: fill-box; transform-origin: 50% 100%; animation: bristle 3s ease-in-out infinite; }
+/* Willy's lamp and wave. */
+.willy-halo { transform-box: fill-box; transform-origin: 50% 50%; animation: halo 1.6s ease-in-out infinite alternate; }
+.willy-arm-a { transform-box: fill-box; transform-origin: 100% 100%; animation: wave .8s ease-in-out infinite alternate; }
+/* Sully reads the room, nods, and curls its arms. */
+.sul-head { transform-box: fill-box; transform-origin: 40% 100%; animation: nod 1.8s ease-in-out infinite alternate; }
+.sul-pupils { animation: look 4s ease-in-out infinite; }
+.sul-tail, .sul-back { transform-box: fill-box; transform-origin: 50% 0%; animation: sway 2.2s ease-in-out infinite alternate; }
+.sul-arm-a, .sul-arm-b { transform-box: fill-box; transform-origin: 50% 0%; animation: curl 1.3s ease-in-out infinite alternate; }
+.sul-arm-b { animation-delay: -.65s; }
+/* Rolly reaches and rummages. Bartholomew nods when he isn't sneezing. */
+.rol-reach { transform-box: view-box; transform-origin: 210px 188px; animation: rummage 1.4s ease-in-out infinite alternate; }
+.rol-card, .rol-snack { animation: float 1.4s ease-in-out infinite alternate; }
+.rol-rest { animation: float 2s ease-in-out infinite alternate; }
+@keyframes bounce { 0%, 100% { transform: translateY(0) scale(1.03, .97); } 50% { transform: translateY(-12px) scale(.98, 1.02); } }
+@keyframes tremble { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+@keyframes huff { 0%, 60%, 100% { transform: scale(1); } 72% { transform: scale(1.05, 1.04); } 84% { transform: scale(.99, .98); } }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes hop { 0%, 55%, 100% { transform: translateY(0); } 62% { transform: translateY(4px) scale(1.06, .93); } 76% { transform: translateY(-30px) scale(.96, 1.05); } 90% { transform: translateY(0) scale(1.04, .96); } }
+@keyframes glide { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.04, .96); } }
+@keyframes flinch { 0%, 12%, 50%, 62%, 100% { transform: translateY(0); } 4% { transform: translateY(-24px) scale(.95, 1.06); } 54% { transform: translateY(-18px) scale(.96, 1.05); } }
+@keyframes popping { 0% { opacity: 0; transform: scale(.3); } 8% { opacity: 1; transform: scale(1.25); } 16%, 32% { opacity: 1; transform: scale(1); } 44%, 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes float { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+@keyframes jiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(7deg); } 82% { transform: rotate(-6deg); } 88% { transform: rotate(3deg); } }
+@keyframes flame { from { transform: scale(.85, 1.1) rotate(-4deg); } to { transform: scale(1.05, .9) rotate(4deg); } }
+@keyframes drape { from { transform: scaleY(.94); } to { transform: scaleY(1.08); } }
+@keyframes cheep { 0%, 60% { opacity: 0; } 68%, 90% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes wing-l { from { transform: rotate(-4deg); } to { transform: rotate(26deg); } }
+@keyframes wing-r { from { transform: rotate(4deg); } to { transform: rotate(-26deg); } }
+@keyframes zz { 0% { opacity: 0; transform: translate(8px, 10px); } 30%, 60% { opacity: 1; } 90%, 100% { opacity: 0; transform: translate(-6px, -8px); } }
+@keyframes bristle { 0%, 70%, 100% { transform: scale(1); } 76% { transform: scale(1.09, 1.12) rotate(2deg); } 80% { transform: scale(1.07, 1.1) rotate(-2deg); } 86% { transform: scale(1.09, 1.11) rotate(1deg); } }
+@keyframes halo { from { transform: scale(.85); opacity: .6; } to { transform: scale(1.18); opacity: 1; } }
+@keyframes nod { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes look { 0%, 20%, 100% { translate: 0 0; } 30%, 45% { translate: -5px 0; } 60%, 80% { translate: 5px 0; } }
+@keyframes curl { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes rummage { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+@keyframes bart-nod { 0%, 100% { transform: none; } 50% { transform: translateY(-6px) rotate(-7deg); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
