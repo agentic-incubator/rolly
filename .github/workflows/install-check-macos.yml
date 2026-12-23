@@ -1,0 +1,44 @@
+# The Mac half of the install check, in a workflow of its own like the Mac test: GitHub's Mac runners
+# are often not to be had, and a run that never gets one must not turn the release or the Linux and
+# Windows check red. release.yml starts it and does not wait for it. It can also be run by hand, and
+# it runs on a pull request that changes it (against the newest release).
+name: Install check (macOS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release to check, such as v1.2.3 (empty for the newest)
+        type: string
+        required: false
+  pull_request:
+    paths:
+      - .github/workflows/install-check-macos.yml
+      - .github/scripts/install-check.sh
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS arm64, os: macos-latest }
+          - { name: macOS x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pick the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          newest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          tag=${TAG:-$newest}
+          echo "WANT=${tag#v}" >> "$GITHUB_ENV"
+          if [ "$tag" != "$newest" ]; then echo "ROLLY_VERSION=${tag#v}" >> "$GITHUB_ENV"; fi
+      - run: sh .github/scripts/install-check.sh

@@ -1,7 +1,8 @@
 # Releases are driven by release-please. Every push to main updates one "chore: release X.Y.Z" pull
 # request with the next version and its CHANGELOG entry, built from Conventional Commit titles.
 # Merging that pull request tags the release, and the goreleaser job below then builds macOS, Linux
-# and Windows and uploads the archives with checksums.txt. The tag is made with GITHUB_TOKEN, which
+# and Windows and uploads the archives with checksums.txt. install-check.yml then installs what was
+# uploaded. The tag is made with GITHUB_TOKEN, which
 # does not start other workflows, so the build runs here and not on a tag-push trigger.
 #
 # Borrowed from sully and willy. Homebrew is left out on purpose: the owner did not ask for it.
@@ -9,7 +10,7 @@
 # One step needs the repository to be public, and is skipped while it is private:
 #   - the signed record of where the files were built (sully's workflow notes that on this plan
 #     GitHub only offers it for public repositories).
-# UNVERIFIED: none of this has run. Its first real run is the first release.
+# First run: 0.1.0, on 2026-12-23.
 name: Release
 
 on:
@@ -72,3 +73,26 @@ jobs:
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-checksums: ./dist/checksums.txt
+
+  # Install the new release on Linux and Windows, the way the guide says to.
+  install-check:
+    needs: [release-please, goreleaser]
+    uses: ./.github/workflows/install-check.yml
+    permissions:
+      contents: read
+      attestations: read
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+
+  # The Mac half runs on its own, so a wait for a Mac runner does not hold up or fail this run.
+  # Starting a workflow this way is one of the few things GITHUB_TOKEN may do.
+  install-check-macos:
+    needs: [release-please, goreleaser]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: gh workflow run install-check-macos.yml --repo "$GITHUB_REPOSITORY" -f tag="$TAG"

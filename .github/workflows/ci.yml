@@ -47,7 +47,7 @@ jobs:
       - name: golangci-lint for Windows code paths
         run: GOOS=windows golangci-lint run ./...
       - name: shellcheck
-        run: shellcheck .githooks/pre-commit install.sh uninstall.sh
+        run: shellcheck .githooks/pre-commit install.sh uninstall.sh .github/scripts/install-check.sh
       - name: actionlint
         env:
           ACTIONLINT_VERSION: v1.7.12 # renovate: datasource=github-releases depName=rhysd/actionlint
