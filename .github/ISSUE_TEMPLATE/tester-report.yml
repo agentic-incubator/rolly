@@ -1,0 +1,55 @@
+name: Tester report
+description: You tried something that needs testers. Tell us if it worked.
+title: "tester report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Use the practice rolodex (`rolly demo`). Do not post real names,
+        emails, photos, screenshots of your own contacts, keys, tokens or sign-in links.
+
+        If you found a **security hole**, do not describe it here. Open an issue that only asks for a
+        private way to send it.
+  - type: input
+    id: item
+    attributes:
+      label: What did you try?
+      description: The roadmap ID if you have one, such as S2 or A1.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did it work?
+      options:
+        - "Yes"
+        - "Partly"
+        - "No"
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your computer and apps
+      description: For example "Windows 11, Firefox".
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: rolly version
+      description: What `rolly version` prints.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw.
+    validations:
+      required: true
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report has no real contacts, keys, tokens or sign-in links.
+          required: true

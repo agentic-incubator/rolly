@@ -4,6 +4,8 @@ What is **not built**, **needs testers** or is **not settled**. If something is 
 on it yet.
 Nothing here is a promise or a date.
 
+**Want to help?** Items marked **Needs testers** are built. [Help test rolly](help-test.md).
+
 ## Contents
 
 - [What the statuses mean](#what-the-statuses-mean)

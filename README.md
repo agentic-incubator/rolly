@@ -284,6 +284,7 @@ one connecting an app.
 - [User guide](docs/user-guide.md)
 - [Maintainer guide](docs/maintainer-guide.md)
 - [Roadmap](docs/roadmap.md)
+- [Help test rolly](docs/help-test.md): try what needs testers and tell us how it went
 - [How rolly is put together](docs/architecture.md)
 - [The decisions, and why](docs/adr/README.md)
 - [The build plan](docs/plans/build-plan.md)

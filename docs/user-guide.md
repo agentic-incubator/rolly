@@ -288,4 +288,5 @@ From then on rolly uses that folder.
 | Token | A secret pass for an agent |
 | Terminal | The window where you type commands |
 
-Some things are not built or not tried yet. See the [roadmap](roadmap.md).
+Some things are not built or not tried yet. See the [roadmap](roadmap.md), or
+[help test them](help-test.md).
