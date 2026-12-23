@@ -19,14 +19,14 @@ need to know how to program.
 
 ## 2. Set up a practice rolodex
 
-First build rolly, as in [Getting started](user-guide.md#1-getting-started). Then:
+First install rolly, as in [Getting started](user-guide.md#1-getting-started). Then:
 
 ```bash
-./rolly demo ~/rolly-practice
+rolly demo ~/rolly-practice
 ```
 
 ```bash
-./rolly serve --data-dir ~/rolly-practice
+rolly serve --data-dir ~/rolly-practice
 ```
 
 Open the link it prints.

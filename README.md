@@ -23,8 +23,10 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 
 ## What it does
 
-- **The same rolodex you know.** A searchable list on the left, one person's card on the right.
+- **A rolodex in your browser.** A searchable list on the left, one person's card on the right.
   Filters, sorting, a "Possible duplicates" view, merging 2 to 20 records and unmerging them, a history of every call and message.
+- **Drafts and exports.** Writes a newsletter invite for you to copy, and saves your list as an Excel
+  file. rolly never sends anything.
 - **Lists and fields you manage.** Closeness levels, interaction types, sources and your own extra
   fields are set up in an admin screen, not typed into code.
 - **Nothing lost.** rolly keeps what each source said and lays your edits on top, so edits can be
@@ -40,7 +42,7 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
   email, company, location or phone, and find colleagues of someone you know. It is off until you
   set it up.
 
-## What works today
+## Install and use
 
 **Install.** One line: the first is for Mac and Linux, the second for Windows.
 
@@ -51,6 +53,20 @@ curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/instal
 ```powershell
 irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.ps1 | iex
 ```
+
+**Start.** Make your rolodex, then open it:
+
+```bash
+~/.rolly/bin/rolly init
+```
+
+```bash
+~/.rolly/bin/rolly serve
+```
+
+On Windows, write `& "$HOME\.rolly\bin\rolly.exe"` in place of `~/.rolly/bin/rolly`. To type just
+`rolly`, as the rest of this page does, add the folder to your terminal's search path: the
+installer prints the line for that when it finishes.
 
 **Remove.** This takes away the program and keeps your contacts, backups and settings.
 
@@ -64,6 +80,11 @@ irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.ps1
 
 The [user guide](docs/user-guide.md#1-getting-started) covers warnings your computer may show,
 checking a download and building rolly yourself.
+
+The installers have been tried with release 0.1.0: by hand on a Mac with an Apple chip, and by an
+automatic check on Linux and Windows. Not yet on an Intel Mac.
+
+**Commands**
 
 | Command | What it does |
 |---|---|
@@ -108,11 +129,11 @@ Making one does not change which rolodex opens without `--collection`.
 To try it without your own data:
 
 ```bash
-./rolly demo ~/rolly-practice
+rolly demo ~/rolly-practice
 ```
 
 ```bash
-./rolly serve --data-dir ~/rolly-practice
+rolly serve --data-dir ~/rolly-practice
 ```
 
 Open the link `rolly serve` prints. It signs that browser in and stops working when rolly stops. To
@@ -207,8 +228,8 @@ There are two ways for an agent to reach rolly. Use whichever your agent support
 | **The agent connects to an address** | The agent calls `http://127.0.0.1:7655/mcp` and sends the token as a bearer token. | Yes: `rolly serve` must be running |
 
 In the lines below, replace `<your token>` with the secret you copied, and `<full path to rolly>`
-with where the program is, such as `/Users/you/rolly/rolly`. (The install script puts it at
-`~/.rolly/bin/rolly`. Give the full path: an agent may not look where your terminal does.)
+with where the program is, such as `/Users/you/.rolly/bin/rolly`. (Give the full path: an
+agent may not look where your terminal does.)
 
 > [!NOTE]
 > **What has been tried.** On 2026-12-19 two real agents each looked a made-up person up and logged
