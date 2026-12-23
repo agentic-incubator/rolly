@@ -98,7 +98,39 @@ func installEnv(home, url string) []string {
 	return append(os.Environ(), "HOME="+home, "USERPROFILE="+home, "ROLLY_DOWNLOAD_URL="+url, "ROLLY_VERSION=")
 }
 
-// check runs one script against a good release and a damaged one.
+// uninstall takes the program away and nothing else, and saying it twice does no harm.
+func uninstall(t *testing.T, home, installed string, command []string) {
+	t.Helper()
+	// Stand-ins for what a person has beside the program.
+	kept := []string{filepath.Join(home, ".rolly", "config.toml"), filepath.Join(home, ".rolly", "data", "contacts", "rolly.db")}
+	for _, p := range kept {
+		if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("keep"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, want := range []string{"Removed", "nothing was removed"} {
+		cmd := exec.Command(command[0], command[1:]...)
+		cmd.Env = installEnv(home, "")
+		out, err := cmd.CombinedOutput()
+		if err != nil || !strings.Contains(string(out), want) || !strings.Contains(string(out), "left where they are") {
+			t.Fatalf("uninstall: want %q, got %v\n%s", want, err, out)
+		}
+		if _, err := os.Stat(filepath.Join(home, ".rolly", "bin", installed)); !os.IsNotExist(err) {
+			t.Fatal("uninstall left the program behind")
+		}
+		for _, p := range kept {
+			if b, err := os.ReadFile(p); err != nil || string(b) != "keep" {
+				t.Fatalf("uninstall touched %s: %q %v", p, b, err)
+			}
+		}
+	}
+}
+
+// check installs from a good release and a damaged one, then uninstalls. command ends with the
+// install script's name.
 func check(t *testing.T, program, installed string, files map[string][]byte, command ...string) {
 	t.Helper()
 	run := func(home, url string) (string, error) {
@@ -133,6 +165,9 @@ func check(t *testing.T, program, installed string, files map[string][]byte, com
 			t.Errorf("the installed program: %q %v", got, err)
 		}
 	}
+	remove := append([]string{}, command...)
+	remove[len(remove)-1] = "un" + remove[len(remove)-1]
+	uninstall(t, home, installed, remove)
 }
 
 func TestInstallScripts(t *testing.T) {

@@ -566,6 +566,8 @@ computer.
 - **The install scripts** are `install.sh` (Mac and Linux) and `install.ps1` (Windows).
   `install_test.go` runs them against a pretend release served on the same computer, so CI checks
   them on the systems it tests. They have not met a real release.
+- **The uninstall scripts** are `uninstall.sh` and `uninstall.ps1`. They remove the program only
+  and are checked by the same test.
 - **Still to build:** the install guide.
 - **Still to settle with the owner:** where the data goes for someone who installed a download,
   and the "unknown developer" warnings.

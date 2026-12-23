@@ -56,6 +56,17 @@ Windows, in PowerShell:
 irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.ps1 | iex
 ```
 
+**Uninstall.** This removes the program only. Your contacts, backups and settings stay in
+`~/.rolly`.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.sh | sh
+```
+
+```powershell
+irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.ps1 | iex
+```
+
 **Or build it yourself** with Go 1.26 or newer (it is built and tested with 1.27.5):
 
 ```bash
