@@ -25,7 +25,7 @@ func cmdMCP(ctx context.Context, a *app, args []string) error {
 	}
 	secret := a.env.Getenv(tokenEnv)
 	if secret == "" {
-		return fmt.Errorf("rolly mcp needs a token, in the setting %s. Make one in rolly's set-up screens (the lock, then Agents), "+
+		return fmt.Errorf("rolly mcp needs a token, in the setting %s. Make one in rolly's set-up screens (the sprocket, then Agents), "+
 			"and put it in the agent's own settings where it lists what to start. README.md shows how for each agent", tokenEnv)
 	}
 	o, err := a.open(ctx)
@@ -37,7 +37,7 @@ func cmdMCP(ctx context.Context, a *app, args []string) error {
 	actor, err := who(ctx)
 	if err != nil {
 		return fmt.Errorf("the token in %s does not work: it is not one of this rolodex's tokens, or it was revoked. "+
-			"Make a new one in rolly's set-up screens (the lock, then Agents). Your data folder: %s", tokenEnv, o.found.Dir)
+			"Make a new one in rolly's set-up screens (the sprocket, then Agents). Your data folder: %s", tokenEnv, o.found.Dir)
 	}
 	may := "read and make changes"
 	if actor.ReadOnly {

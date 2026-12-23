@@ -106,7 +106,7 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 	}
 	a.out("rolly is running, for this computer only. Your data folder: %s\n\nOpen this link in your browser:\n\n  %s\n\n"+
 		"The link signs you in, so keep it to yourself. It stops working when rolly stops.\n\n"+
-		"AI agents on this computer can connect at %s with a token. You make tokens in set-up (the lock), under Agents.\n\n"+
+		"AI agents on this computer can connect at %s with a token. You make tokens in set-up (the sprocket), under Agents.\n\n"+
 		"To stop rolly, press Ctrl+C in this window.\n",
 		o.found.Dir, web.SignInURL(actual, srv.Code()), agentsURL(actual))
 
@@ -127,7 +127,7 @@ func cmdServe(ctx context.Context, a *app, args []string) error {
 		go func() { failed <- remoteServer.Serve(remoteLn) }()
 		a.out("\nThe remote door is switched ON. It is open on this computer at %s and answers for %s.\n"+
 			"It reaches the internet only while a tunnel you run points at that address. Point a tunnel at nothing else.\n"+
-			"To switch it off: set-up (the lock), under Agents.\n", remoteLocal, state.Address)
+			"To switch it off: set-up (the sprocket), under Agents.\n", remoteLocal, state.Address)
 	} else if state.On {
 		a.out("\nThe remote door is switched on but has no public address, so it is closed.\n")
 	}
