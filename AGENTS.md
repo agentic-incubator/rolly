@@ -30,10 +30,11 @@ before changing anything.
 - **Commit real data.** No real names, emails, companies, notes, photos, exports or screenshots, in
   code, tests, fixtures, issues or docs. Fixtures are made up (`example.com` style). This includes the
   owner's own program and community names: they are data, not code.
-- **Track the data folder.** `.rolly/` holds the database and photos and is git-ignored. Never add it,
+- **Track a data folder.** A data folder holds the database and photos. New ones are under
+  `~/.rolly/data/`; the owner's is `.rolly/` in their main clone, which is git-ignored. Never add it,
   never force-add from it, never move the ignore rule.
-- **Read the data folder to do code work.** Building and testing use fixtures. Open `.rolly/` only
-  when the owner asks for work on their own data.
+- **Read the data folder to do code work.** Building and testing use fixtures. Open `.rolly/` or
+  `~/.rolly/` only when the owner asks for work on their own data.
 - **Listen beyond this computer** while building or testing. Bind to `127.0.0.1`. Test remote mode
   in-process. Never start a tunnel.
 - **Give agents the heavy tools.** Merge, hide, import, full export, Hunter lookups and the admin screens are for the
@@ -68,7 +69,8 @@ before changing anything.
 - A change to the database's shape is a new numbered file in `internal/store/migrations/`. rolly
   copies the database into `backups/` before it upgrades it, and stops if it cannot. Opening a
   database with a newer build upgrades it, `rolly doctor` included. So run a build you are still
-  working on with `--data-dir` and `ROLLY_CONFIG` pointing at a scratch folder, never at `.rolly/`.
+  working on with `--data-dir` and `ROLLY_CONFIG` pointing at a scratch folder, never at `.rolly/`
+  or `~/.rolly/`. `rolly init` without them writes to the real home folder.
 - Changes to lists, fields, views and settings go through `internal/core/manage.go`. Each one is
   checked, written whole and journalled. Keys of things the owner made start with `x_`.
 - A token's secret is shown once and stored only as a hash. Like the sign-in code, never print one
@@ -91,7 +93,8 @@ before changing anything.
   or install an engine on the owner's computer without their yes (`ollama pull` included), and
   never point the built-in engine at an address that is not this computer.
 - To look at the screens, use made-up people: `rolly demo <new folder>`, then
-  `rolly serve --data-dir <that folder>`. Never point a browser check at `.rolly/`.
+  `rolly serve --data-dir <that folder>`. Never point a browser check at `.rolly/` or
+  `~/.rolly/`.
 - The screens have no inline scripts or styles and build the page without `innerHTML`; a test
   checks this. The sign-in code is a secret: never print it into a log, a doc or a chat.
 - `go vet ./... && go test ./...` and `golangci-lint run` before every commit, once there is code.
@@ -120,7 +123,7 @@ before changing anything.
 | `internal/enrich/` | Who can be looked up with Hunter, what it may cost, and the run itself. It changes the rolodex only through `internal/core` |
 | `internal/pagerules/` | The rolodex page's text rules, carried over exactly and checked against `testdata/page_golden.json` |
 | `internal/pagedata/` | Reads a folder holding a copy of the page's data |
-| `internal/backup/` | Saves the database and photos into one file |
+| `internal/backup/` | Saves the database and photos into one file, and puts one back |
 | `internal/intake/` | Runs an import safely: a backup first, then the import, then a kept copy of the file |
 | `internal/export/` | Writes the Excel file, with the standard library only |
 | `internal/auth/` | The sign-in code and the browser sessions |
@@ -137,6 +140,7 @@ before changing anything.
 | `.github/workflows/pr-title.yml` | Checks a pull request's title is a Conventional Commit, because the changelog is built from titles |
 | `.goreleaser.yaml` | How the downloads are built: six systems, a checksum file, the licence files packed in |
 | `release-please-config.json`, `.release-please-manifest.json` | How the next version number and the changelog are worked out |
+| `install.sh`, `install.ps1`, `uninstall.sh`, `uninstall.ps1` | The one-line installers, and the scripts that remove the program and nothing else. `install_test.go` runs all four |
 | `mise.toml` | The Go and linter versions this repo is built with |
 | `docs/adr/` | Decision records |
 | `docs/architecture.md` | How rolly is put together |

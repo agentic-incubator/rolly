@@ -40,7 +40,34 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 
 ## What works today
 
-Build it with Go 1.26 or newer (it is built and tested with 1.27.5), then run it from a terminal:
+**Install.** There is no release yet, so these lines do not work until the first one is made. They
+download rolly, check that the file arrived intact and put the program in `~/.rolly/bin`. They do
+not edit your shell or PATH settings.
+
+Mac or Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.sh | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.ps1 | iex
+```
+
+**Uninstall.** This removes the program only. Your contacts, backups and settings stay in
+`~/.rolly`.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.sh | sh
+```
+
+```powershell
+irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.ps1 | iex
+```
+
+**Or build it yourself** with Go 1.26 or newer (it is built and tested with 1.27.5):
 
 ```bash
 go build -o rolly ./cmd/rolly
@@ -51,13 +78,15 @@ go build -o rolly ./cmd/rolly
 | `rolly serve` | Opens your rolodex in a browser, on this computer only. It prints a link that signs you in. Add `--port <number>` to use another port. If you switched the remote door on, it opens that too, on the next port up (`--remote-port <number>` to choose). |
 | `rolly mcp` | Lets an AI agent on this computer use your rolodex. The agent starts this itself; see [Connecting an AI agent](#connecting-an-ai-agent). |
 | `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
-| `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
+| `rolly init` | Makes your data folder (`~/.rolly/data/contacts`, or the one you already have) and an empty rolodex. It refuses a folder that git could commit. |
+| `rolly collections` | Lists your collections of contacts and marks the one that opens by default. |
 | `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
 | `rolly licenses` | Prints rolly's licence and the licences of everything built into it. |
 | `rolly import page <folder>` | Brings in a copy of the rolodex page's data: contacts, your marks, LinkedIn connections and photos. |
 | `rolly import linkedin <Connections.csv>` | Brings in a LinkedIn connections file. |
 | `rolly import photos <photos-thumbs.json>` | Brings in a photos file. |
 | `rolly backup` | Saves the database and every photo into one file. Add `--to <folder>` to put it somewhere else. |
+| `rolly restore <backup.zip>` | Puts a backup back, only into a folder with no contacts in it. `--collection` or `--data-dir` says where. |
 | `rolly find <words>` | Looks people up by name, email, company, role or place. With `--view`, `--source`, `--details`, `--sort` and `--reverse` it lists people the way the screen does. |
 | `rolly show <id>` | Shows everything about one person. The id is the code at the start of each line `find` prints. |
 | `rolly insights` | Lists the pattern reports. `rolly insights going_cold` prints one: who is going cold, who is out of rhythm, where you talk, give and take, shared ground. |
@@ -68,6 +97,21 @@ go build -o rolly ./cmd/rolly
 | `rolly meta show` | Shows the lists, fields and views. |
 | `rolly meta source <name>` | Sets a source's short label (`--short`), whether it is a core source (`--core yes` or `no`) and its place in the list (`--position`). |
 | `rolly meta set <setting> <value>` | Fills in a setting, such as `owner_name` or `newsletter_name`. |
+
+**Separate lists.** A collection is a rolodex of its own, with its own people, photos, backups,
+set-up, agent tokens and Hunter key. Make one, then add `--collection` to any command that reads or
+changes it:
+
+```bash
+rolly init --collection ces-2027
+```
+
+```bash
+rolly serve --collection ces-2027
+```
+
+Names use small letters, numbers and hyphens. Each collection is a folder under `~/.rolly/data/`.
+Making one does not change which rolodex opens without `--collection`.
 
 To try it without your own data:
 
@@ -139,8 +183,9 @@ When a newer rolly needs to change the database's shape, it first saves a copy o
 your `backups` folder, tells you where, and stops if it cannot make the copy.
 
 Every import saves a backup first, and can be run again without losing your notes or edits. To put a
-backup back, unzip it into an empty folder and run `rolly init --data-dir <that folder>`. To keep
-your data somewhere else, say where when you set up: `rolly init --data-dir ~/rolodex`.
+backup back, run `rolly restore <backup.zip>`. It switches off agent tokens, chat apps and the
+remote door, so make those again. It restores only into a folder with no contacts in it, so add `--collection <name>` to put it beside the ones you have. To keep your data somewhere
+else, say where when you set up: `rolly init --data-dir ~/rolodex`.
 
 ## Connecting an AI agent
 
@@ -170,8 +215,8 @@ There are two ways for an agent to reach rolly. Use whichever your agent support
 | **The agent connects to an address** | The agent calls `http://127.0.0.1:7655/mcp` and sends the token as a bearer token. | Yes: `rolly serve` must be running |
 
 In the lines below, replace `<your token>` with the secret you copied, and `<full path to rolly>`
-with where the program is, such as `/Users/you/rolly/rolly`. (Until rolly has an installer, nothing
-puts it where your computer looks for programs, so the full path is needed.)
+with where the program is, such as `/Users/you/rolly/rolly`. (The install script puts it at
+`~/.rolly/bin/rolly`. Give the full path: an agent may not look where your terminal does.)
 
 > [!NOTE]
 > **What has been tried.** On 2026-12-19 two real agents each looked a made-up person up and logged
@@ -205,7 +250,8 @@ Check it with `codex mcp list`.
   can use the token. If one gets out, revoke it on the **Agents** screen: it stops working at once.
 - **Which rolodex the agent sees.** `rolly mcp` opens the data folder `rolly init` set up, wherever
   the agent starts it from. To point an agent at another folder, add `--data-dir <folder>` after
-  `mcp`. A practice folder from `rolly demo` is a good place to try an agent first.
+  `mcp`, or `--collection <name>`. A token works only for the collection it was made in; set-up,
+  **Agents**, shows the command to use. A practice folder from `rolly demo` is a good place to try an agent first.
 - **What an agent cannot do.** No token can merge, hide, import, export the whole list or open the
   set-up screens. An agent can add to your notes but not replace them. You can also hold a field
   back from agents: set-up, **Fields**, then choose what agents may do with it.

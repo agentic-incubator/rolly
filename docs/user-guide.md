@@ -26,7 +26,8 @@ rolly is a **rolodex**: a place to keep the people you know. It runs on your own
 
 ## 1. Getting started
 
-There is **no installer yet**. You make the program yourself, once. You need:
+There is **no release to install yet**. When there is, one line will install rolly: see the
+[README](../README.md#what-works-today). The same page has a line that uninstalls it and keeps your contacts. Until then you make the program yourself, once. You need:
 
 - a **terminal** (the window where you type commands),
 - [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
@@ -63,6 +64,9 @@ go build -o rolly ./cmd/rolly
 ./rolly init
 ```
 
+This keeps your people in a folder named `.rolly` in your home folder, under `data/contacts`.
+Folders that start with a dot are hidden. On a Mac, press **Cmd+Shift+.** in Finder to see it.
+
 ```bash
 ./rolly serve
 ```
@@ -71,6 +75,34 @@ go build -o rolly ./cmd/rolly
 
 - To **stop** rolly, press **Ctrl+C** in the terminal.
 - The link stops working when rolly stops. Next time, use the new link.
+
+### Keeping separate lists
+
+A **collection** is a rolodex of its own. You might keep one for a single event. Each has its own
+people, photos, backups, settings, agent tokens and Hunter key.
+
+Make one. The name may use small letters, numbers and hyphens:
+
+```bash
+./rolly init --collection ces-2027
+```
+
+Open it:
+
+```bash
+./rolly serve --collection ces-2027
+```
+
+See the collections you have:
+
+```bash
+./rolly collections
+```
+
+- Without `--collection`, rolly opens the same rolodex as before.
+- Add `--collection ces-2027` to `import`, `backup`, `doctor` and the rest, to work on that one.
+- Nothing moves between collections by itself.
+- To have two open at once, give the second one another port: add `--port 7700`.
 
 ## 2. The main screen
 
@@ -207,7 +239,8 @@ An **agent** is an AI helper. You can let one look people up or note that you ha
 
 1. In set-up, open **Agents** and make a **token** (a secret pass). Copy it. It is shown once.
 2. Add rolly to your agent. The exact lines are in the
-   [README](../README.md#connecting-an-ai-agent). Claude Code and Codex have been tried.
+   [README](../README.md#connecting-an-ai-agent). Claude Code and Codex have been tried. For a
+   collection, the **Agents** screen shows the command with `--collection` in it.
 3. Ask: "look up Ada Example in my rolodex".
 4. See what it changed on the **Agents** screen. Each change has **Undo**.
 
@@ -255,18 +288,35 @@ up.
 This saves your people and photos into one file in the `backups` folder. Keep it as private as the
 rolodex. Your Hunter key is not in it.
 
-**To get a backup back:** unzip it into a new, empty folder, then run:
+The `backups` folder sits inside your data folder, so deleting `~/.rolly` deletes both. Keep a copy
+somewhere else too:
 
 ```bash
-./rolly init --data-dir <that folder>
+./rolly backup --to <a folder somewhere else>
 ```
 
-From then on rolly uses that folder.
+A backup covers one collection. Back up each one, such as with
+`./rolly backup --collection ces-2027`.
+
+**To get a backup back**, give the file to `restore`:
+
+```bash
+./rolly restore <the backup file>
+```
+
+- It restores only into a folder with no contacts in it. It never writes over your people.
+- To look at a backup beside what you have, add `--collection old-copy`.
+- For safety, a restore switches off every agent token, disconnects chat apps and switches the
+  remote door off. Otherwise an old backup could bring back access you had removed. Make new tokens
+  in set-up, under **Agents**.
+- Your Hunter key is not in a backup. Add it again.
 
 ## 14. When something goes wrong
 
 | You see | Try this |
 |---|---|
+| "there are contacts in ... already" | Restore beside them: add `--collection <new name>` |
+| "there is no collection called ..." | Check the spelling with `./rolly collections` |
 | "This browser is not signed in", or the link fails | Run `./rolly serve` again and use the new link |
 | rolly will not start because another one is running | Stop the other one, or add `--port 7700` |
 | rolly cannot find your folder | Run `./rolly doctor` |

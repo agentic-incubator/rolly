@@ -149,6 +149,7 @@ func (h *handler) adminBoot(w http.ResponseWriter, r *http.Request) error {
 	return send(w, map[string]any{
 		"meta": m, "usage": usage, "rules": rules, "field_types": meta.FieldTypes, "ops": ops,
 		"settings": core.SettingInfos, "tokens": tokens, "max_conditions": meta.MaxConditions, "activity": activity, "remote": door,
+		"agent_command": h.cfg.AgentCommand,
 	})
 }
 

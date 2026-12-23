@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/base64"
 	"encoding/json"
 	"image"
@@ -99,7 +100,7 @@ const connectionsCSV = "First Name,Last Name,URL,Email Address,Company,Position,
 
 func TestFromAnEmptyFolderToABackup(t *testing.T) {
 	w := newWorld(t)
-	data := filepath.Join(w.cwd, ".rolly")
+	data := w.env.DefaultDataDir()
 
 	out := w.ok("init")
 	wantAll(t, out, "Made an empty rolodex in "+data, "Wrote the folder's full path", "not inside a git repository")
@@ -296,6 +297,106 @@ func TestABackupCanBePutBack(t *testing.T) {
 	wantAll(t, w.ok("backup"), "the database and 1 photo")
 }
 
+func sqlOn(t *testing.T, dir string, statements ...string) {
+	t.Helper()
+	db, err := store.Open(context.Background(), filepath.Join(dir, store.FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	err = db.Write(context.Background(), func(tx *sql.Tx) error {
+		for _, s := range statements {
+			if _, err := tx.Exec(s); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func count(t *testing.T, dir, query string) (n int) {
+	t.Helper()
+	db, err := store.Open(context.Background(), filepath.Join(dir, store.FileName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if err := db.Reader().QueryRow(query).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+func TestRestore(t *testing.T) {
+	w := newWorld(t)
+	w.ok("init")
+	w.write("page/contacts.json", pageContacts)
+	w.write("page/marks.json", pageMarks)
+	w.ok("import", "page", "page")
+	// Access that was on when the backup was made, and that the owner may have removed since.
+	sqlOn(t, w.env.DefaultDataDir(),
+		`INSERT INTO token (id, name, hash, scope, created_at) VALUES ('t1', 'Desk', 'h1', 'write', 1)`,
+		`UPDATE setting SET value = '1' WHERE key = 'remote_on'`,
+		`UPDATE setting SET value = 'https://rolly.example.com' WHERE key = 'remote_address'`,
+		`INSERT INTO remote_grant (id, client_id, name, site, scope, resource, created_at) VALUES ('g1', 'c1', 'Chat', 'example.com', 'read', 'https://rolly.example.com/mcp', 1)`,
+		`INSERT INTO remote_token (hash, grant_id, kind, expires_at) VALUES ('h2', 'g1', 'refresh', 9999999999999)`)
+	away := t.TempDir()
+	w.ok("backup", "--to", away)
+	zips, _ := filepath.Glob(filepath.Join(away, "rolly-backup-*.zip"))
+	if len(zips) != 1 {
+		t.Fatalf("want one backup, got %v", zips)
+	}
+
+	// None of that access comes back.
+	out := w.ok("restore", zips[0], "--collection", "checked")
+	wantAll(t, out, "1 agent token was switched off", "The remote door is off")
+	dir, _ := w.env.CollectionDir("checked")
+	for _, q := range []string{
+		`SELECT count(*) FROM token WHERE revoked_at IS NULL`,
+		`SELECT count(*) FROM setting WHERE key = 'remote_on' AND value = '1'`,
+		`SELECT count(*) FROM remote_grant WHERE ended_at IS NULL`,
+		`SELECT count(*) FROM remote_token`,
+	} {
+		if n := count(t, dir, q); n != 0 {
+			t.Errorf("%d left: %s", n, q)
+		}
+	}
+
+	// Contacts that are there are never overwritten; beside them is fine.
+	_, errOut, code := w.rolly("restore", zips[0])
+	if code != exitFailure {
+		t.Fatalf("restore over a rolodex: exit %d", code)
+	}
+	wantAll(t, errOut, "never overwrites", "--collection")
+	wantAll(t, w.ok("restore", zips[0], "--collection", "copy"), "Restored the backup", "has not changed", "Hunter key")
+	wantAll(t, w.ok("doctor", "--collection", "copy"), "All good.", "2 people in the list")
+
+	// The database is lost but the folder remains: restore puts it back where it was.
+	db := filepath.Join(w.env.DefaultDataDir(), "rolly.db")
+	for _, p := range []string{db, db + "-wal", db + "-shm"} {
+		if err := os.Remove(p); err != nil && !os.IsNotExist(err) {
+			t.Fatal(err)
+		}
+	}
+	wantAll(t, w.ok("restore", zips[0]), "Restored the backup into "+w.env.DefaultDataDir())
+	wantAll(t, w.ok("doctor"), "All good.", "2 people in the list")
+
+	// A new computer: nothing is set up, and the backup becomes the default.
+	w2 := newWorld(t)
+	wantAll(t, w2.ok("restore", zips[0]), w2.env.DefaultDataDir(), "Wrote the folder's full path")
+	wantAll(t, w2.ok("find", "ada"), "Ada Example")
+
+	// A file that is no backup leaves nothing behind.
+	w3 := newWorld(t)
+	_, _, code = w3.rolly("restore", w3.write("notes.zip", "hello"))
+	if code != exitFailure || exists(w3.env.Root()) {
+		t.Errorf("a bad file: exit %d, folder left: %v", code, exists(w3.env.Root()))
+	}
+}
+
 // rolly never makes a data folder or a database by mistake, and never quietly opens an empty one.
 func TestNothingIsMadeByMistake(t *testing.T) {
 	w := newWorld(t)
@@ -318,7 +419,7 @@ func TestNothingIsMadeByMistake(t *testing.T) {
 	if entries, _ := os.ReadDir(empty); len(entries) != 0 {
 		t.Errorf("nothing should have been made in %s: %v", empty, entries)
 	}
-	if _, err := os.Stat(filepath.Join(w.cwd, ".rolly")); !os.IsNotExist(err) {
+	if _, err := os.Stat(w.env.Root()); !os.IsNotExist(err) {
 		t.Error("only `rolly init` may make the data folder")
 	}
 
@@ -341,7 +442,8 @@ func TestInitRefusesAFolderGitWouldCommit(t *testing.T) {
 		t.Skip("git is not installed")
 	}
 	w := newWorld(t)
-	if out, err := exec.Command("git", "-C", w.cwd, "init", "-q").CombinedOutput(); err != nil {
+	// Some people keep their home folder in git. ~/.rolly is then inside a repository.
+	if out, err := exec.Command("git", "-C", w.home, "init", "-q").CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v %s", err, out)
 	}
 	_, errOut, code := w.rolly("init")
@@ -349,15 +451,112 @@ func TestInitRefusesAFolderGitWouldCommit(t *testing.T) {
 		t.Fatalf("init in a repository that does not ignore .rolly should fail, got exit %d", code)
 	}
 	wantAll(t, errOut, "does not ignore it", ".gitignore", "Nothing was set up")
-	if _, err := os.Stat(filepath.Join(w.cwd, ".rolly")); !os.IsNotExist(err) {
+	if _, err := os.Stat(w.env.Root()); !os.IsNotExist(err) {
 		t.Error("nothing may be left behind in a folder git would commit")
 	}
 	if _, had, _ := datadir.ReadConfig(w.env.ConfigPath()); had {
 		t.Error("the settings file must not point at a refused folder")
 	}
-	w.write(".gitignore", "/.rolly/\n")
+	if err := os.WriteFile(filepath.Join(w.home, ".gitignore"), []byte("/.rolly/\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	wantAll(t, w.ok("init"), "Made an empty rolodex", "git ignores it")
 	wantAll(t, w.ok("doctor"), "Git: the data folder is inside a git repository, and git ignores it", "All good.")
+}
+
+// init never leaves behind a rolodex that someone may think is the one they are getting.
+func TestInitKeepsToTheFolderYouHave(t *testing.T) {
+	w := newWorld(t)
+	chosen := filepath.Join(t.TempDir(), "rolodex")
+	w.ok("init", "--data-dir", chosen)
+	wantAll(t, w.ok("init"), "already a rolodex in "+chosen, "left as it is")
+	if _, err := os.Stat(w.env.Root()); !os.IsNotExist(err) {
+		t.Error("init made a second rolodex")
+	}
+
+	// The folder is gone, say on a drive that is not plugged in.
+	if err := os.Rename(chosen, chosen+"-away"); err != nil {
+		t.Fatal(err)
+	}
+	_, errOut, code := w.rolly("init")
+	if code != exitFailure {
+		t.Fatalf("init with the chosen folder missing: exit %d", code)
+	}
+	wantAll(t, errOut, chosen, "Nothing was set up", "--data-dir")
+}
+
+// A rolodex made before rolly had a folder of its own is not silently passed over.
+func TestInitSeesAnOlderRolodex(t *testing.T) {
+	w := newWorld(t)
+	old := filepath.Join(w.cwd, ".rolly")
+	w.ok("init", "--data-dir", old)
+	if err := os.Remove(w.env.ConfigPath()); err != nil {
+		t.Fatal(err)
+	}
+	_, errOut, code := w.rolly("init")
+	if code != exitFailure {
+		t.Fatalf("init beside an older rolodex: exit %d", code)
+	}
+	wantAll(t, errOut, "already a rolodex in "+old, "rolly init --data-dir "+old)
+}
+
+// A collection is a rolodex of its own, opened by name, and making one leaves the default alone.
+func TestCollections(t *testing.T) {
+	w := newWorld(t)
+	wantAll(t, w.ok("collections"), "No collections yet")
+	w.ok("init")
+	wantAll(t, w.ok("init", "--collection", "ces-2027"), "Made an empty rolodex", "--collection ces-2027", "has not changed")
+	if c, _, err := datadir.ReadConfig(w.env.ConfigPath()); err != nil || c.DataDir != w.env.DefaultDataDir() {
+		t.Fatalf("the default moved: %+v %v", c, err)
+	}
+	wantAll(t, w.ok("collections"), "ces-2027\n", "contacts   (opens by default)")
+
+	// What goes into one stays out of the other, wherever the flag sits.
+	w.ok("--collection", "ces-2027", "import", "linkedin", w.write("Connections.csv", connectionsCSV))
+	wantAll(t, w.ok("find", "ada", "--collection", "ces-2027"), "Ada Example")
+	wantAll(t, w.ok("find", "ada"), "No one matches.")
+	wantAll(t, w.ok("doctor", "--collection", "ces-2027"), "from --collection ces-2027", "2 people in the list")
+
+	// A name nobody made is refused, and nothing is made for it.
+	_, errOut, code := w.rolly("find", "ada", "--collection", "typo")
+	if code != exitFailure {
+		t.Errorf("an unknown collection: exit %d", code)
+	}
+	wantAll(t, errOut, "there is no collection called typo", "rolly init --collection typo")
+	if dir, _ := w.env.CollectionDir("typo"); hasRolodex(dir) {
+		t.Error("a mistyped name made a rolodex")
+	}
+	for _, args := range [][]string{{"init", "--collection", "../x"}, {"find", "a", "--collection", "ces-2027", "--data-dir", w.cwd}, {"demo", "x", "--collection", "ces-2027"}} {
+		if _, _, code := w.rolly(args...); code != exitUsage {
+			t.Errorf("rolly %v: exit %d, want a usage error", args, code)
+		}
+	}
+}
+
+// What rolly tells you to run next opens the same rolodex.
+func TestFollowUpCommandsKeepToTheSameFolder(t *testing.T) {
+	a := &app{env: newWorld(t).env}
+	found := datadir.Found{Dir: "/x/y"}
+	for _, c := range []struct{ collection, dataDir, dir, want string }{
+		{"", "", "/x/y", ""},
+		{"ces-2027", "", "/x/y", " --collection ces-2027"},
+		{"", "y", "/x/y", " --data-dir /x/y"},
+		{"", "y z", "/x/y z", ` --data-dir "/x/y z"`},
+	} {
+		a.collection, a.dataDir, found.Dir = c.collection, c.dataDir, c.dir
+		if got := a.where(found); got != c.want {
+			t.Errorf("%+v: got %q", c, got)
+		}
+	}
+}
+
+// With a folder of your own as the default, the list says so.
+func TestCollectionsWithADefaultElsewhere(t *testing.T) {
+	w := newWorld(t)
+	mine := filepath.Join(t.TempDir(), "mine")
+	w.ok("init", "--data-dir", mine)
+	w.ok("init", "--collection", "contacts")
+	wantAll(t, w.ok("collections"), "contacts\n", "Without --collection, rolly opens "+mine)
 }
 
 func TestDoctorSpeaksUp(t *testing.T) {
@@ -373,7 +572,7 @@ func TestDoctorSpeaksUp(t *testing.T) {
 		}
 		return
 	}
-	data := filepath.Join(w.cwd, ".rolly")
+	data := w.env.DefaultDataDir()
 	if err := os.Chmod(data, 0o755); err != nil { //nolint:gosec // the test makes the folder too open on purpose
 		t.Fatal(err)
 	}

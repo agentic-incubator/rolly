@@ -42,7 +42,8 @@ git config core.hooksPath .githooks
 ```
 
 **Never work against real data.** A newer build upgrades a database just by opening it. Always give
-both a scratch data folder and a scratch settings file:
+both a scratch data folder and a scratch settings file. Without them, `rolly init` writes to
+`~/.rolly` in your real home folder:
 
 ```bash
 ROLLY_CONFIG=/tmp/rolly-scratch.toml ./rolly demo /tmp/rolly-demo
@@ -143,6 +144,9 @@ No automated test runs the screens' JavaScript. After changing it, click through
   is red.
 - `release-please` keeps a "chore: release" pull request. **Merging it publishes a release.** Leave
   it to the owner. No release has been made yet.
+- `install.sh` and `install.ps1` pick a download by the names in the release's `checksums.txt`. If
+  `.goreleaser.yaml` changes how files are named, change the scripts and `install_test.go` with it.
+  The uninstall scripts remove the program only. Never let them delete data or settings.
 - Never run GoReleaser in your working folder: `--clean` empties `dist/`.
 
 ## 10. When things break

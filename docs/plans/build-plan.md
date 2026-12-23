@@ -63,7 +63,7 @@ unmerge, and re-import without losing edits.
   come with the web app (step 4).
 - **Putting a backup back takes two steps by hand:** unzip it into an empty folder, then run
   `rolly init --data-dir <that folder>`. A test does exactly this. A one-step `rolly restore` command
-  was pencilled in for step 5 and did not come with it; it now waits for packaging (step 9).
+  was pencilled in for step 5 and did not come with it. It was built with packaging (step 9).
 - **The file of page-rule examples cannot be remade from the repo.** It was made by running the
   page's own code, which is private, on made-up input. The script that did it is kept out of the
   repo for that reason.
@@ -496,6 +496,10 @@ releases are made with release-please, and each release offers ready-made downlo
 system. Homebrew is not needed. The owner placed this step before the explainer, so the install
 guide is written once installing works.
 
+Decided by the owner on 2026-12-23: the folder layout, named collections and unsigned downloads
+([ADR-009](../adr/ADR-009-rolly-folder-and-collections.md)). The `~/.rolly` folder,
+collections and install scripts are built.
+
 - The GitHub repo. It exists since 2026-12-21 at `agentic-incubator/rolly`, and the owner made it
   public that day, so anyone can fetch a release's downloads without signing in.
 - release-please, which reads the commit messages and works out the version number, the changelog
@@ -559,8 +563,12 @@ computer.
   record have never run for rolly; the first release is their first run, and it needs the owner's
   yes. Once the workflow is on `main`, a bot opens the "chore: release" pull request by itself;
   merging that pull request is what publishes.
-- **Still to build:** the one-line installer, the check that installs rolly the way a person would
-  on all three systems, and the install guide.
+- **The install scripts** are `install.sh` (Mac and Linux) and `install.ps1` (Windows).
+  `install_test.go` runs them against a pretend release served on the same computer, so CI checks
+  them on the systems it tests. They have not met a real release.
+- **The uninstall scripts** are `uninstall.sh` and `uninstall.ps1`. They remove the program only
+  and are checked by the same test.
+- **Still to build:** the install guide.
 - **Still to settle with the owner:** where the data goes for someone who installed a download,
   and the "unknown developer" warnings.
 

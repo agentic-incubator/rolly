@@ -1,5 +1,6 @@
 // Package datadir finds rolly's data folder: the one place that holds the database, the photos, the
-// imported files and the backups. See docs/adr/ADR-004-data-folder-configurable.md.
+// imported files and the backups. See docs/adr/ADR-004-data-folder-configurable.md and
+// docs/adr/ADR-009-rolly-folder-and-collections.md.
 //
 // The folder is looked up in this order, and the first answer wins:
 //
@@ -7,8 +8,8 @@
 //  2. the ROLLY_DATA_DIR environment variable
 //  3. data_dir in the per-user settings file
 //
-// If none of them names a folder, rolly stops and says so. It never picks a folder on its own, and
-// it never starts a fresh empty database: an agent started in some other folder must open the same
+// If none of them names a folder, rolly stops and says so. Only `rolly init` picks a folder on its
+// own (~/.rolly/data/contacts), and rolly never starts a fresh empty database: an agent started in some other folder must open the same
 // database as the web app, or nothing at all.
 package datadir
 
@@ -27,9 +28,14 @@ import (
 	"github.com/agentic-incubator/rolly/internal/store"
 )
 
-// DefaultName is the folder `rolly init` makes when it is not told where: .rolly in the folder it is
-// run from.
-const DefaultName = ".rolly"
+// rolly keeps everything of its own in one folder in the user's home: the settings file, the program
+// the install script puts there, and a data folder for each collection of contacts (ADR-009).
+const (
+	HomeName          = ".rolly"
+	DataName          = "data"
+	DefaultCollection = "contacts"
+	settingsFile      = "config.toml"
+)
 
 // The folders inside the data folder.
 const (
@@ -59,17 +65,45 @@ func OSEnv() (Env, error) {
 	return Env{Getenv: os.Getenv, Home: home, Cwd: cwd}, nil
 }
 
-// ConfigPath returns the per-user settings file: $ROLLY_CONFIG, else
-// $XDG_CONFIG_HOME/rolly/config.toml, else ~/.config/rolly/config.toml (the same place willy and
-// sully use, on macOS too).
+// Root is rolly's own folder, ~/.rolly.
+func (e Env) Root() string { return filepath.Join(e.Home, HomeName) }
+
+// DefaultDataDir is the folder `rolly init` uses when it is not told where.
+func (e Env) DefaultDataDir() string {
+	return filepath.Join(e.Root(), DataName, DefaultCollection)
+}
+
+// ConfigPath returns the per-user settings file to read: $ROLLY_CONFIG, else ~/.rolly/config.toml.
+// Before ADR-009 the file was in ~/.config/rolly (or under $XDG_CONFIG_HOME); one that is still there
+// is read for as long as there is no newer one.
 func (e Env) ConfigPath() string {
+	path := e.SavePath()
+	if e.Getenv("ROLLY_CONFIG") != "" || exists(path) {
+		return path
+	}
+	base := filepath.Join(e.Home, ".config")
+	if x := e.Getenv("XDG_CONFIG_HOME"); x != "" {
+		base = e.abs(x)
+	}
+	if old := filepath.Join(base, "rolly", settingsFile); exists(old) {
+		return old
+	}
+	return path
+}
+
+// SavePath is where the settings file is written: $ROLLY_CONFIG, else ~/.rolly/config.toml.
+func (e Env) SavePath() string {
 	if p := e.Getenv("ROLLY_CONFIG"); p != "" {
 		return e.abs(p)
 	}
-	if x := e.Getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "rolly", "config.toml")
-	}
-	return filepath.Join(e.Home, ".config", "rolly", "config.toml")
+	return filepath.Join(e.Root(), settingsFile)
+}
+
+// exists is false only when there is certainly nothing at path: a file rolly cannot look at is
+// still read, so that the fault is reported.
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return !errors.Is(err, fs.ErrNotExist)
 }
 
 // Abs turns a path the user typed into a full path: a relative path starts at the folder rolly was
