@@ -40,7 +40,23 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 
 ## What works today
 
-Build it with Go 1.26 or newer (it is built and tested with 1.27.5), then run it from a terminal:
+**Install.** There is no release yet, so these lines do not work until the first one is made. They
+download rolly, check that the file arrived intact and put the program in `~/.rolly/bin`. They do
+not edit your shell or PATH settings.
+
+Mac or Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.sh | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.ps1 | iex
+```
+
+**Or build it yourself** with Go 1.26 or newer (it is built and tested with 1.27.5):
 
 ```bash
 go build -o rolly ./cmd/rolly
@@ -188,8 +204,8 @@ There are two ways for an agent to reach rolly. Use whichever your agent support
 | **The agent connects to an address** | The agent calls `http://127.0.0.1:7655/mcp` and sends the token as a bearer token. | Yes: `rolly serve` must be running |
 
 In the lines below, replace `<your token>` with the secret you copied, and `<full path to rolly>`
-with where the program is, such as `/Users/you/rolly/rolly`. (Until rolly has an installer, nothing
-puts it where your computer looks for programs, so the full path is needed.)
+with where the program is, such as `/Users/you/rolly/rolly`. (The install script puts it at
+`~/.rolly/bin/rolly`. Give the full path: an agent may not look where your terminal does.)
 
 > [!NOTE]
 > **What has been tried.** On 2026-12-19 two real agents each looked a made-up person up and logged

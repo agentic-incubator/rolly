@@ -39,7 +39,7 @@ Nothing here is a promise or a date.
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
 | R1 | First release | **Planned** | Build step 9. The set-up is built; the upload and signed build record have never run. |
-| R2 | Installer, install check and install guide | **Planned** | Build step 9. |
+| R2 | Installer, install check and install guide | **Partly built** | The install scripts and their check are built. They have not met a real release, or Windows. The guide is not written. |
 | R3 | The `~/.rolly` folder for every copy | **Needs testers** | Built ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). Not tried on Windows or Linux by a person. |
 | R4 | Telling people what to do about "unknown developer" warnings | **Planned** | Decided: no signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 | R5 | Named collections (`--collection`) | **Needs testers** | Built. No screen for switching: you choose when you start rolly. |
@@ -196,7 +196,7 @@ suggested: usually the cheapest step that settles the question.
 | ID | Suggested | Other options |
 |---|---|---|
 | R1 | Try the workflow as a pre-release first, then publish | Publish 0.1.0 straight from the waiting pull request; Stay build-from-source for now |
-| R2 | One-line install script plus a check on all three systems | Downloads only, with a written guide |
+| R2 | Write the install guide once the first release is out | Write it now and mark what is untried |
 | S1 | One pass through the user guide in a Windows virtual machine | Ask a Windows user to try it; Call Windows experimental |
 | S2 | Click through once in Firefox and Safari | Add an automated browser test for these flows; State Chrome as the tested browser |
 | S3 | Open a practice export in both | Add a check against the file format in tests |

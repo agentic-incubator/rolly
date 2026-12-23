@@ -144,6 +144,8 @@ No automated test runs the screens' JavaScript. After changing it, click through
   is red.
 - `release-please` keeps a "chore: release" pull request. **Merging it publishes a release.** Leave
   it to the owner. No release has been made yet.
+- `install.sh` and `install.ps1` pick a download by the names in the release's `checksums.txt`. If
+  `.goreleaser.yaml` changes how files are named, change the scripts and `install_test.go` with it.
 - Never run GoReleaser in your working folder: `--clean` empties `dist/`.
 
 ## 10. When things break

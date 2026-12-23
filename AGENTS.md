@@ -140,6 +140,7 @@ before changing anything.
 | `.github/workflows/pr-title.yml` | Checks a pull request's title is a Conventional Commit, because the changelog is built from titles |
 | `.goreleaser.yaml` | How the downloads are built: six systems, a checksum file, the licence files packed in |
 | `release-please-config.json`, `.release-please-manifest.json` | How the next version number and the changelog are worked out |
+| `install.sh`, `install.ps1` | The one-line installers. `install_test.go` runs them against a pretend release |
 | `mise.toml` | The Go and linter versions this repo is built with |
 | `docs/adr/` | Decision records |
 | `docs/architecture.md` | How rolly is put together |

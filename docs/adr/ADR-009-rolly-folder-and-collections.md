@@ -1,7 +1,7 @@
 # ADR-009: One rolly folder, named collections, and unsigned downloads
 
-**Status:** Accepted (2026-12-23). The folder, settings file and collections are built; the install
-script is not yet.
+**Status:** Accepted (2026-12-23). The folder, settings file, collections and install scripts are built.
+No release exists to install yet.
 
 ## Context
 

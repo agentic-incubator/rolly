@@ -26,7 +26,8 @@ rolly is a **rolodex**: a place to keep the people you know. It runs on your own
 
 ## 1. Getting started
 
-There is **no installer yet**. You make the program yourself, once. You need:
+There is **no release to install yet**. When there is, one line will install rolly: see the
+[README](../README.md#what-works-today). Until then you make the program yourself, once. You need:
 
 - a **terminal** (the window where you type commands),
 - [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
