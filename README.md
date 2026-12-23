@@ -173,7 +173,7 @@ puts it where your computer looks for programs, so the full path is needed.)
 > **What has been tried.** On 2026-12-19 two real agents each looked a made-up person up and logged
 > an interaction: Claude Code 2.1.353 starting rolly itself, and Codex 0.177.1 by address. The
 > exact commands below come from each agent's own help; the trial used the same settings for one
-> run. Other agents and other ways in are in the [roadmap](docs/roadmap.md#agents-not-yet-tried).
+> run. Other agents and other ways in are in the [roadmap](docs/roadmap.md#agents-that-need-testers).
 
 **Claude Code** (tried, starting rolly itself; lines from `claude mcp add --help`, version 2.1.353)
 

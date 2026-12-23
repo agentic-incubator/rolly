@@ -1,6 +1,7 @@
 # Roadmap
 
-What is **not built**, **not tried** or **not settled**. If something is here, do not count on it.
+What is **not built**, **needs testers** or is **not settled**. If something is here, do not count
+on it yet.
 Nothing here is a promise or a date.
 
 ## Contents
@@ -17,7 +18,7 @@ Nothing here is a promise or a date.
 - [Security review](#security-review)
 - [Documents](#documents)
 - [Left out on purpose](#left-out-on-purpose)
-- [Agents not yet tried](#agents-not-yet-tried)
+- [Agents that need testers](#agents-that-need-testers)
 - [Appendix: proposed options](#appendix-proposed-options)
 
 ## What the statuses mean
@@ -27,7 +28,7 @@ Nothing here is a promise or a date.
 | **Planned** | Written into the build plan or a decision record, not built yet |
 | **Not built** | Not built or not done, and nothing commits to it |
 | **Partly built** | Works in part; the gap is named |
-| **Not tried** | Built, but nobody has proved it in real use |
+| **Needs testers** | Built, but not fully tested in real use. Please try it |
 | **Needs research** | A question has to be answered first |
 | **Parked** | You set it aside |
 
@@ -44,10 +45,10 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| S1 | rolly on Windows | **Not tried** | It builds and its tests pass there; nobody has opened the screens. |
-| S2 | Newer screens in Firefox, Safari and Windows | **Not tried** | Fill gaps, colleagues, merging several. |
-| S3 | Excel file opened in Excel and Numbers | **Not tried** | Only its contents have been checked. |
-| S4 | Reduced motion, token Copy button, dropping a file to import, editing lists and fields in set-up | **Not tried** | Not proven by hand. |
+| S1 | rolly on Windows | **Needs testers** | It builds and its tests pass there; nobody has opened the screens. |
+| S2 | Newer screens in Firefox, Safari and Windows | **Needs testers** | Fill gaps, colleagues, merging several. |
+| S3 | Excel file opened in Excel and Numbers | **Needs testers** | Only its contents have been checked. |
+| S4 | Reduced motion, token Copy button, dropping a file to import, editing lists and fields in set-up | **Needs testers** | Not proven by hand. |
 
 ## Hunter
 
@@ -56,7 +57,7 @@ Nothing here is a promise or a date.
 | H1 | Agents see where a fact came from | **Planned** | Step E of the Hunter plan. |
 | H2 | A lookup tool for agents | **Not built** | The decision record says it would need its own decision. |
 | H3 | Colleague search from several ticked people | **Not built** | Starts from one card today. |
-| H4 | A large run against the real Hunter | **Not tried** | Only single people so far. |
+| H4 | A large run against the real Hunter | **Needs testers** | Only single people so far. |
 | H5 | Remembering who asked Hunter to stop | **Partly built** | Remembered by card, not by email. |
 | H6 | Protecting the key file | **Partly built** | Not encrypted; access cannot be checked on Windows. |
 | H7 | Hit rate, plan access, training on data, one refused lookup, the 2027-01-12 price change | **Needs research** | Not known. |
@@ -66,14 +67,14 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| A1 | Agents and ways in that have not been run | **Not tried** | See [below](#agents-not-yet-tried). |
-| A2 | Newest agent protocol (2026-07-28) | **Not tried** | Covered by tests only. |
+| A1 | Agents and ways in that have not been run | **Needs testers** | See [below](#agents-that-need-testers). |
+| A2 | Newest agent protocol (2026-07-28) | **Needs testers** | Covered by tests only. |
 
 ## Chat apps on the web
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| C1 | ChatGPT, Claude's phone app, a real rolodex, the **End** button | **Not tried** | One trial, Claude on the web, practice data. |
+| C1 | ChatGPT, Claude's phone app, a real rolodex, the **End** button | **Needs testers** | One trial, Claude on the web, practice data. |
 | C2 | Grok | **Not built** | Refused until its return address is added. |
 | C3 | A tunnel whose address stays the same | **Needs research** | Needed for real use. |
 
@@ -81,7 +82,7 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| M1 | LM Studio, other models, other languages, large lists, `similar_contacts` with a real agent | **Not tried** | Tried with Ollama and 56 people. |
+| M1 | LM Studio, other models, other languages, large lists, `similar_contacts` with a real agent | **Needs testers** | Tried with Ollama and 56 people. |
 
 ## Your data
 
@@ -125,7 +126,7 @@ These are choices, not gaps.
 - Set-up changes cannot be undone from the change list.
 - Agents cannot merge, hide, import, export everything or open set-up.
 
-## Agents not yet tried
+## Agents that need testers
 
 Only Claude Code (starting rolly itself) and Codex (by address) have been tried. The lines below
 come from each tool's help or documentation and **have not been run**.
@@ -142,7 +143,7 @@ claude mcp add --transport http rolly http://127.0.0.1:7655/mcp --header "Author
 codex mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mcp
 ```
 
-**OpenCode** (not tried; from [its MCP page](https://opencode.ai/docs/mcp-servers/); `opencode mcp add --help`
+**OpenCode** (needs testers; from [its MCP page](https://opencode.ai/docs/mcp-servers/); `opencode mcp add --help`
 in version 1.19.6 lists the same `--env`, `--url` and `--header` options)
 
 ```bash
@@ -151,7 +152,7 @@ opencode mcp add rolly --env ROLLY_TOKEN=<your token> -- <full path to rolly> mc
 
 Check it with `opencode mcp list`.
 
-**The Claude desktop app** (not tried; from the
+**The Claude desktop app** (needs testers; from the
 [guide to local servers](https://modelcontextprotocol.io/docs/develop/connect-local-servers)).
 Open Settings, then Developer, then **Edit Config**, and add rolly to the file it opens
 (`claude_desktop_config.json`). Then quit the app fully and open it again.
@@ -168,11 +169,11 @@ Open Settings, then Developer, then **Edit Config**, and add rolly to the file i
 }
 ```
 
-**Antigravity** (not tried; from [its MCP page](https://antigravity.google/docs/mcp)). The same lines as the
+**Antigravity** (needs testers; from [its MCP page](https://antigravity.google/docs/mcp)). The same lines as the
 Claude desktop app, in the file `~/.gemini/config/mcp_config.json`. In the editor: the **…** menu
 at the top of the agent panel, then **MCP Servers**, **Manage MCP Servers**, **View raw config**.
 
-**Hermes** (not tried; from [its MCP page](https://hermesagent.com/docs/user-guide/features/mcp)). Add this to
+**Hermes** (needs testers; from [its MCP page](https://hermesagent.com/docs/user-guide/features/mcp)). Add this to
 `~/.hermes/config.yaml`, then check it with `hermes mcp test rolly`.
 
 ```yaml
