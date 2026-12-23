@@ -99,7 +99,7 @@ const connectionsCSV = "First Name,Last Name,URL,Email Address,Company,Position,
 
 func TestFromAnEmptyFolderToABackup(t *testing.T) {
 	w := newWorld(t)
-	data := filepath.Join(w.cwd, ".rolly")
+	data := w.env.DefaultDataDir()
 
 	out := w.ok("init")
 	wantAll(t, out, "Made an empty rolodex in "+data, "Wrote the folder's full path", "not inside a git repository")
@@ -318,7 +318,7 @@ func TestNothingIsMadeByMistake(t *testing.T) {
 	if entries, _ := os.ReadDir(empty); len(entries) != 0 {
 		t.Errorf("nothing should have been made in %s: %v", empty, entries)
 	}
-	if _, err := os.Stat(filepath.Join(w.cwd, ".rolly")); !os.IsNotExist(err) {
+	if _, err := os.Stat(w.env.Root()); !os.IsNotExist(err) {
 		t.Error("only `rolly init` may make the data folder")
 	}
 
@@ -341,7 +341,8 @@ func TestInitRefusesAFolderGitWouldCommit(t *testing.T) {
 		t.Skip("git is not installed")
 	}
 	w := newWorld(t)
-	if out, err := exec.Command("git", "-C", w.cwd, "init", "-q").CombinedOutput(); err != nil {
+	// Some people keep their home folder in git. ~/.rolly is then inside a repository.
+	if out, err := exec.Command("git", "-C", w.home, "init", "-q").CombinedOutput(); err != nil {
 		t.Fatalf("git init: %v %s", err, out)
 	}
 	_, errOut, code := w.rolly("init")
@@ -349,15 +350,53 @@ func TestInitRefusesAFolderGitWouldCommit(t *testing.T) {
 		t.Fatalf("init in a repository that does not ignore .rolly should fail, got exit %d", code)
 	}
 	wantAll(t, errOut, "does not ignore it", ".gitignore", "Nothing was set up")
-	if _, err := os.Stat(filepath.Join(w.cwd, ".rolly")); !os.IsNotExist(err) {
+	if _, err := os.Stat(w.env.Root()); !os.IsNotExist(err) {
 		t.Error("nothing may be left behind in a folder git would commit")
 	}
 	if _, had, _ := datadir.ReadConfig(w.env.ConfigPath()); had {
 		t.Error("the settings file must not point at a refused folder")
 	}
-	w.write(".gitignore", "/.rolly/\n")
+	if err := os.WriteFile(filepath.Join(w.home, ".gitignore"), []byte("/.rolly/\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	wantAll(t, w.ok("init"), "Made an empty rolodex", "git ignores it")
 	wantAll(t, w.ok("doctor"), "Git: the data folder is inside a git repository, and git ignores it", "All good.")
+}
+
+// init never leaves behind a rolodex that someone may think is the one they are getting.
+func TestInitKeepsToTheFolderYouHave(t *testing.T) {
+	w := newWorld(t)
+	chosen := filepath.Join(t.TempDir(), "rolodex")
+	w.ok("init", "--data-dir", chosen)
+	wantAll(t, w.ok("init"), "already a rolodex in "+chosen, "left as it is")
+	if _, err := os.Stat(w.env.Root()); !os.IsNotExist(err) {
+		t.Error("init made a second rolodex")
+	}
+
+	// The folder is gone, say on a drive that is not plugged in.
+	if err := os.Rename(chosen, chosen+"-away"); err != nil {
+		t.Fatal(err)
+	}
+	_, errOut, code := w.rolly("init")
+	if code != exitFailure {
+		t.Fatalf("init with the chosen folder missing: exit %d", code)
+	}
+	wantAll(t, errOut, chosen, "Nothing was set up", "--data-dir")
+}
+
+// A rolodex made before rolly had a folder of its own is not silently passed over.
+func TestInitSeesAnOlderRolodex(t *testing.T) {
+	w := newWorld(t)
+	old := filepath.Join(w.cwd, ".rolly")
+	w.ok("init", "--data-dir", old)
+	if err := os.Remove(w.env.ConfigPath()); err != nil {
+		t.Fatal(err)
+	}
+	_, errOut, code := w.rolly("init")
+	if code != exitFailure {
+		t.Fatalf("init beside an older rolodex: exit %d", code)
+	}
+	wantAll(t, errOut, "already a rolodex in "+old, "rolly init --data-dir "+old)
 }
 
 func TestDoctorSpeaksUp(t *testing.T) {
@@ -373,7 +412,7 @@ func TestDoctorSpeaksUp(t *testing.T) {
 		}
 		return
 	}
-	data := filepath.Join(w.cwd, ".rolly")
+	data := w.env.DefaultDataDir()
 	if err := os.Chmod(data, 0o755); err != nil { //nolint:gosec // the test makes the folder too open on purpose
 		t.Fatal(err)
 	}

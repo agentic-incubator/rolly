@@ -497,7 +497,8 @@ system. Homebrew is not needed. The owner placed this step before the explainer,
 guide is written once installing works.
 
 Decided by the owner on 2026-12-23: the folder layout, named collections and unsigned downloads
-([ADR-009](../adr/ADR-009-rolly-folder-and-collections.md)). Not built yet.
+([ADR-009](../adr/ADR-009-rolly-folder-and-collections.md)). The `~/.rolly` folder is built;
+collections and the install script are not yet.
 
 - The GitHub repo. It exists since 2026-12-21 at `agentic-incubator/rolly`, and the owner made it
   public that day, so anyone can fetch a release's downloads without signing in.

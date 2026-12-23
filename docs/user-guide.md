@@ -63,6 +63,9 @@ go build -o rolly ./cmd/rolly
 ./rolly init
 ```
 
+This keeps your people in a folder named `.rolly` in your home folder, under `data/contacts`.
+Folders that start with a dot are hidden. On a Mac, press **Cmd+Shift+.** in Finder to see it.
+
 ```bash
 ./rolly serve
 ```
@@ -254,6 +257,13 @@ up.
 
 This saves your people and photos into one file in the `backups` folder. Keep it as private as the
 rolodex. Your Hunter key is not in it.
+
+The `backups` folder sits inside your data folder, so deleting `~/.rolly` deletes both. Keep a copy
+somewhere else too:
+
+```bash
+./rolly backup --to <a folder somewhere else>
+```
 
 **To get a backup back:** unzip it into a new, empty folder, then run:
 

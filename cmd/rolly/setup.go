@@ -34,7 +34,7 @@ func gitProblem(dir string) (line string, ok bool, err error) {
 		return "the data folder is inside a git repository, and git ignores it", true, nil
 	case datadir.GitNotIgnored:
 		return "the data folder is inside a git repository that does not ignore it, so a commit could pick up your contacts. " +
-			"Add a line with the folder's name to that repository's .gitignore (for the default folder: /.rolly/)", false, nil
+			"Add a line with the folder's name to that repository's .gitignore (such as /.rolly/)", false, nil
 	}
 	return "files from the data folder are already tracked by git, so your contacts may be in that repository's history. " +
 		"Do not push. Take them out of git (git rm -r --cached <folder>) and ignore the folder", false, nil
@@ -45,12 +45,18 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 	if err := a.noWords("init", args); err != nil {
 		return err
 	}
-	dir := filepath.Join(a.env.Cwd, datadir.DefaultName)
-	if a.dataDir != "" {
-		dir = a.env.Abs(a.dataDir)
+	dir, err := initDir(a)
+	if err != nil {
+		return err
 	}
-	_, statErr := os.Stat(dir)
-	isNew := errors.Is(statErr, os.ErrNotExist)
+	// The folders that are not there yet, deepest first, so that a refusal can take them away again.
+	var missing []string
+	for d := dir; ; d = filepath.Dir(d) {
+		if _, err := os.Stat(d); !errors.Is(err, os.ErrNotExist) {
+			break
+		}
+		missing = append(missing, d)
+	}
 	found, err := datadir.MakeLayout(dir)
 	if err != nil {
 		return fmt.Errorf("make the data folder %s: %w", dir, err)
@@ -61,9 +67,9 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 		err = fmt.Errorf("%s. Nothing was set up", line)
 	}
 	if err != nil {
-		if isNew {
+		if len(missing) > 0 {
 			// Take away the empty folders just made. Remove only ever deletes an empty folder.
-			for _, d := range []string{found.Backups(), found.Imports(), found.Photos(), found.Dir} {
+			for _, d := range append([]string{found.Backups(), found.Imports(), found.Photos()}, missing...) {
 				_ = os.Remove(d)
 			}
 		}
@@ -92,12 +98,11 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 		return err
 	}
 
-	path := a.env.ConfigPath()
-	was, had, err := datadir.ReadConfig(path)
+	was, had, err := datadir.ReadConfig(a.env.ConfigPath())
 	if err != nil {
 		return err
 	}
-	if !had || was.DataDir != found.Dir {
+	if path := a.env.SavePath(); !had || was.DataDir != found.Dir {
 		if err := datadir.WriteConfig(path, datadir.Config{DataDir: found.Dir}); err != nil {
 			return fmt.Errorf("remember the folder in %s: %w", path, err)
 		}
@@ -109,6 +114,39 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 	}
 	a.out("Git: %s.\nNext: `rolly doctor` to check it, then `rolly import` to bring your data in.\n", line)
 	return nil
+}
+
+// initDir says which folder `rolly init` sets up. Without --data-dir it keeps to the folder the
+// settings file already names, and otherwise uses the default. It stops rather than leave behind a
+// rolodex that someone may think is the one they are getting.
+func initDir(a *app) (string, error) {
+	if a.dataDir != "" {
+		return a.env.Abs(a.dataDir), nil
+	}
+	path := a.env.ConfigPath()
+	c, had, err := datadir.ReadConfig(path)
+	if err != nil {
+		return "", err
+	}
+	if had && c.DataDir != "" {
+		if !filepath.IsAbs(c.DataDir) || !hasRolodex(c.DataDir) {
+			return "", fmt.Errorf("the settings file %s points at %s, and there is no rolodex there. Nothing was set up. "+
+				"Say which folder you mean with: rolly init --data-dir <folder>", path, c.DataDir)
+		}
+		return filepath.Clean(c.DataDir), nil
+	}
+	// Before ADR-009 the default was .rolly in the folder init was run from.
+	for _, old := range []string{filepath.Join(a.env.Cwd, datadir.HomeName), a.env.Root()} {
+		if hasRolodex(old) {
+			return "", fmt.Errorf("there is already a rolodex in %s. Nothing was set up. To keep using it: rolly init --data-dir %s", old, old)
+		}
+	}
+	return a.env.DefaultDataDir(), nil
+}
+
+func hasRolodex(dir string) bool {
+	_, err := os.Stat(filepath.Join(dir, store.FileName))
+	return err == nil
 }
 
 // cmdDoctor checks the data folder and the database and says what it finds. It changes nothing.

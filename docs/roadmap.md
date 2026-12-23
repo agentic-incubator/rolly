@@ -40,7 +40,7 @@ Nothing here is a promise or a date.
 |---|---|---|---|
 | R1 | First release | **Planned** | Build step 9. The set-up is built; the upload and signed build record have never run. |
 | R2 | Installer, install check and install guide | **Planned** | Build step 9. |
-| R3 | The `~/.rolly` folder for every copy | **Planned** | Decided ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
+| R3 | The `~/.rolly` folder for every copy | **Needs testers** | Built ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). Not tried on Windows or Linux by a person. |
 | R4 | Telling people what to do about "unknown developer" warnings | **Planned** | Decided: no signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 | R5 | Named collections (`--collection`) | **Planned** | Decided ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 

@@ -42,7 +42,8 @@ git config core.hooksPath .githooks
 ```
 
 **Never work against real data.** A newer build upgrades a database just by opening it. Always give
-both a scratch data folder and a scratch settings file:
+both a scratch data folder and a scratch settings file. Without them, `rolly init` writes to
+`~/.rolly` in your real home folder:
 
 ```bash
 ROLLY_CONFIG=/tmp/rolly-scratch.toml ./rolly demo /tmp/rolly-demo

@@ -117,22 +117,28 @@ browser sorts them, using a table built into the program.
 
 ## Where data lives
 
-One folder holds everything ([ADR-004](adr/ADR-004-data-folder-configurable.md)). By default it is
-`.rolly/` in the folder you run `rolly init` from, ignored by git. You can put it anywhere with
+One folder holds a rolodex ([ADR-004](adr/ADR-004-data-folder-configurable.md)). `rolly init`
+makes it at `~/.rolly/data/contacts`
+([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). You can put it anywhere with
 `rolly init --data-dir`, and point one run elsewhere with `--data-dir` or `ROLLY_DATA_DIR`.
 
 ```text
-.rolly/
-  rolly.db      the SQLite database
-  photos/       image files
-  imports/      files brought in, kept so an import can be re-run
-  backups/      backup zips (database and photos), and a .db copy made before each upgrade
-  hunter.key    your Hunter key, if you added one; backups leave it out
+~/.rolly/
+  config.toml     which data folder opens by default
+  data/
+    contacts/     a data folder
+      rolly.db      the SQLite database
+      photos/       image files
+      imports/      files brought in, kept so an import can be re-run
+      backups/      backup zips (database and photos), and a .db copy made before each upgrade
+      hunter.key    your Hunter key, if you added one; backups leave it out
 ```
 
-rolly saves the folder's full path in a small per-user settings file. That way an agent that starts
-rolly from some other folder still opens the same database. If rolly cannot find the folder it stops
-and says so; it never starts a fresh empty database by surprise.
+The settings file holds the folder's full path, so an agent that starts rolly from some other folder
+still opens the same database. A settings file in the older place, `~/.config/rolly/config.toml`, is
+still read while there is no newer one. If rolly cannot find the folder it stops and says so; it
+never starts a fresh empty database by surprise. `rolly init` keeps to the folder the settings file
+already names.
 
 ## How a person is stored
 

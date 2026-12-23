@@ -51,7 +51,7 @@ go build -o rolly ./cmd/rolly
 | `rolly serve` | Opens your rolodex in a browser, on this computer only. It prints a link that signs you in. Add `--port <number>` to use another port. If you switched the remote door on, it opens that too, on the next port up (`--remote-port <number>` to choose). |
 | `rolly mcp` | Lets an AI agent on this computer use your rolodex. The agent starts this itself; see [Connecting an AI agent](#connecting-an-ai-agent). |
 | `rolly demo <new folder>` | Makes a practice rolodex of made-up people, so you can try rolly without your own data. |
-| `rolly init` | Makes your data folder (`.rolly/` in the folder you are in) and an empty rolodex. It refuses a folder that git could commit. |
+| `rolly init` | Makes your data folder (`~/.rolly/data/contacts`, or the one you already have) and an empty rolodex. It refuses a folder that git could commit. |
 | `rolly doctor` | Checks the folder and the database and says what it finds. It changes nothing. |
 | `rolly licenses` | Prints rolly's licence and the licences of everything built into it. |
 | `rolly import page <folder>` | Brings in a copy of the rolodex page's data: contacts, your marks, LinkedIn connections and photos. |

@@ -95,16 +95,43 @@ func TestResolveFailsLoudly(t *testing.T) {
 func TestConfigPath(t *testing.T) {
 	vars := map[string]string{}
 	e := testEnv(t, vars)
-	if got, want := e.ConfigPath(), filepath.Join(e.Home, ".config", "rolly", "config.toml"); got != want {
-		t.Errorf("default = %q, want %q", got, want)
+	now := filepath.Join(e.Home, ".rolly", "config.toml")
+	old := filepath.Join(e.Home, ".config", "rolly", "config.toml")
+	check := func(when, read, save string) {
+		t.Helper()
+		if got := e.ConfigPath(); got != read {
+			t.Errorf("%s: read %q, want %q", when, got, read)
+		}
+		if got := e.SavePath(); got != save {
+			t.Errorf("%s: save %q, want %q", when, got, save)
+		}
+	}
+	write := func(path string) {
+		t.Helper()
+		if err := WriteConfig(path, Config{DataDir: e.Cwd}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check("nothing yet", now, now)
+	write(old)
+	check("only the old file", old, now)
+	write(now)
+	check("both files", now, now)
+
+	// The old file may sit under $XDG_CONFIG_HOME.
+	if err := os.Remove(now); err != nil {
+		t.Fatal(err)
 	}
 	vars["XDG_CONFIG_HOME"] = filepath.Join(e.Home, "xdg")
-	if got, want := e.ConfigPath(), filepath.Join(e.Home, "xdg", "rolly", "config.toml"); got != want {
-		t.Errorf("XDG = %q, want %q", got, want)
-	}
+	xdg := filepath.Join(e.Home, "xdg", "rolly", "config.toml")
+	write(xdg)
+	check("the old file under XDG", xdg, now)
+
 	vars["ROLLY_CONFIG"] = filepath.Join(e.Home, "mine.toml")
-	if got, want := e.ConfigPath(), filepath.Join(e.Home, "mine.toml"); got != want {
-		t.Errorf("ROLLY_CONFIG = %q, want %q", got, want)
+	check("ROLLY_CONFIG", vars["ROLLY_CONFIG"], vars["ROLLY_CONFIG"])
+
+	if got, want := e.DefaultDataDir(), filepath.Join(e.Home, ".rolly", "data", "contacts"); got != want {
+		t.Errorf("default data folder %q, want %q", got, want)
 	}
 }
 
@@ -113,7 +140,7 @@ func TestGitCheck(t *testing.T) {
 		t.Skip("git is not installed")
 	}
 	e := testEnv(t, nil)
-	dir := filepath.Join(e.Cwd, DefaultName)
+	dir := filepath.Join(e.Cwd, HomeName)
 	if _, err := MakeLayout(dir); err != nil {
 		t.Fatal(err)
 	}
@@ -147,6 +174,6 @@ func TestGitCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(GitIgnored, "with the ignore rule")
-	git("add", "-f", filepath.Join(DefaultName, "rolly.db"))
+	git("add", "-f", filepath.Join(HomeName, "rolly.db"))
 	check(GitTracked, "after a forced add")
 }
