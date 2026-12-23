@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rolly: The Party List</title>
+<meta name="description" content="An illustrated story. Moxie plans a surprise party for Jot and meets Rolly, a walking rolodex. Then: what rolly, a private rolodex for your own computer, really does.">
+<meta name="theme-color" content="#241468">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23241468'/%3E%3Crect x='20' y='12' width='9' height='9' rx='2' fill='%23ff4d5e'/%3E%3Crect x='34' y='12' width='9' height='9' rx='2' fill='%23ffd23f'/%3E%3Crect x='17' y='18' width='30' height='22' rx='4' fill='%23fff6e0'/%3E%3Crect x='12' y='30' width='40' height='24' rx='9' fill='%2317b5b0'/%3E%3Ccircle cx='25' cy='41' r='3' fill='%231d1238'/%3E%3Ccircle cx='39' cy='41' r='3' fill='%231d1238'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/explainer.css">
+</head>
+<body>
+<a class="skip" href="#real">Skip the story</a>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs><radialGradient id="g-glass" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#FFFDF0"/>
+      <stop offset=".55" stop-color="#FFE873"/>
+      <stop offset="1" stop-color="#FFC63A"/>
+    </radialGradient><radialGradient id="g-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFF3A6" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#FFD23F" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#FFD23F" stop-opacity="0"/>
+    </radialGradient></defs><symbol id="moxie" viewBox="0 0 260 280">
+    <ellipse cx="130" cy="271" rx="92" ry="8" fill="#0b0620" opacity=".28"/>
+    <path class="k" d="M202 214q30 6 34 -20q-14 10 -30 2Z" fill="#8E6BE8"/>
+    <g class="leg leg-a">
+      <path d="M100 232L98 252" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+      <path d="M100 232L98 252" fill="none" stroke="#8E6BE8" stroke-width="19" stroke-linecap="round"/>
+      <path class="k" d="M62 270C62 254 74 246 90 246L108 246C113 246 116 249 116 254L116 270Z" fill="#3A2466"/>
+    </g>
+    <g class="leg leg-b">
+      <path d="M160 232L162 252" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+      <path d="M160 232L162 252" fill="none" stroke="#8E6BE8" stroke-width="19" stroke-linecap="round"/>
+      <path class="k" d="M198 270C198 254 186 246 170 246L152 246C147 246 144 249 144 254L144 270Z" fill="#3A2466"/>
+    </g>
+    <g class="mox-body">
+      <!-- horns -->
+      <path class="k" d="M86 54C70 46 60 28 66 10C76 22 92 30 104 40Z" fill="#FFF1D0"/>
+      <path class="k" d="M174 54C190 46 200 28 194 10C184 22 168 30 156 40Z" fill="#FFF1D0"/>
+      <!-- tuft -->
+      <path class="k" d="M108 44L116 14L127 32L134 6L143 32L154 16L154 44Z" fill="#5EE6B5"/>
+      <!-- arms folded behind the head (feet up); drawn before the body so the head hides the hands -->
+      <g class="mox-relax">
+        <path d="M64 122C22 104 26 52 84 58" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M64 122C22 104 26 52 84 58" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <path d="M196 122C238 104 234 52 176 58" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M196 122C238 104 234 52 176 58" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+      </g>
+      <!-- body -->
+      <path class="k" d="M58 98C58 52 94 34 130 34C166 34 202 52 202 98L208 188C210 226 178 242 130 242C82 242 50 226 52 188Z" fill="#B79CFF"/>
+      <path d="M186 60C200 74 202 98 204 120L208 188C209 218 190 234 160 240C196 222 196 190 194 150C192 110 196 84 186 60Z" fill="#8E6BE8" opacity=".7"/>
+      <ellipse cx="126" cy="178" rx="50" ry="40" fill="#E0D4FF" opacity=".9"/>
+      <!-- belt -->
+      <path class="k" d="M53 196Q130 216 207 196L208 212Q130 234 52 212Z" fill="#3A2466"/>
+      <rect class="k" stroke-width="5" x="117" y="206" width="26" height="20" rx="5" fill="#FFD23F"/>
+      <!-- face -->
+      <g class="eyes mox-eyes">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="19" ry="17" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="19" ry="17" fill="#fff"/>
+        <g class="mox-look">
+          <circle cx="109" cy="108" r="7.5" fill="var(--ink)"/>
+          <circle cx="151" cy="108" r="7.5" fill="var(--ink)"/>
+        </g>
+        <path class="k" stroke-width="5" d="M85 102A19 17 0 0 1 123 102Z" fill="#8E6BE8"/>
+        <path class="k" stroke-width="5" d="M137 102A19 17 0 0 1 175 102Z" fill="#8E6BE8"/>
+      </g>
+      <g class="mox-grump">
+        <path class="k" stroke-width="8" d="M82 76L124 86" fill="none"/>
+        <path class="k" stroke-width="8" d="M138 84L180 70" fill="none"/>
+        <path class="k" d="M106 146Q130 136 158 142" fill="none"/>
+        <path class="k" stroke-width="4" d="M144 141L149 130L154 141Z" fill="#fff"/>
+      </g>
+      <g class="mox-smile">
+        <path class="k" stroke-width="8" d="M84 78L122 74" fill="none"/>
+        <path class="k" stroke-width="8" d="M138 74L176 78" fill="none"/>
+        <path class="k" d="M104 138Q130 160 158 136" fill="none"/>
+        <path class="k" stroke-width="4" d="M142 144L147 134L152 141Z" fill="#fff"/>
+      </g>
+      <!-- not cross yet: straight brows, straight mouth -->
+      <g class="mox-flat">
+        <path class="k" stroke-width="8" d="M84 78L122 79" fill="none"/>
+        <path class="k" stroke-width="8" d="M138 79L176 78" fill="none"/>
+        <path class="k" d="M108 144L154 144" fill="none"/>
+      </g>
+      <!-- feet up: eyes shut, content -->
+      <g class="mox-calm">
+        <path class="k" stroke-width="7" d="M86 106Q104 120 122 106" fill="none"/>
+        <path class="k" stroke-width="7" d="M138 106Q156 120 174 106" fill="none"/>
+        <path class="k" stroke-width="7" d="M86 80Q104 72 120 78" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 78Q156 72 174 80" fill="none"/>
+        <ellipse cx="80" cy="130" rx="11" ry="7" fill="#FF8FB0" opacity=".8"/>
+        <ellipse cx="180" cy="130" rx="11" ry="7" fill="#FF8FB0" opacity=".8"/>
+        <path class="k" d="M108 140Q130 158 154 140" fill="none"/>
+      </g>
+      <!-- Moxie's moods, one layer each; the story turns them on in order -->
+      <g class="mox-fume">
+        <path class="k" stroke-width="9" d="M82 80L126 96" fill="none"/>
+        <path class="k" stroke-width="9" d="M134 96L180 76" fill="none"/>
+        <path class="k" d="M104 152Q130 132 158 150" fill="none"/>
+        <path class="k" stroke-width="4" d="M144 143L149 132L154 144Z" fill="#fff"/>
+        <g class="mox-steam">
+          <path class="k" stroke-width="4.5" d="M22 46a12 12 0 0 1 6 -20a16 16 0 0 1 28 -4a12 12 0 0 1 12 22Z" fill="#fff"/>
+          <path class="k" stroke-width="4.5" d="M238 46a12 12 0 0 0 -6 -20a16 16 0 0 0 -28 -4a12 12 0 0 0 -12 22Z" fill="#fff"/>
+        </g>
+      </g>
+      <g class="mox-worry">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="20" ry="22" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="20" ry="22" fill="#fff"/>
+        <circle cx="106" cy="106" r="5" fill="var(--ink)"/>
+        <circle cx="154" cy="106" r="5" fill="var(--ink)"/>
+        <path class="k" stroke-width="7" d="M84 82Q100 76 120 66" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 66Q160 76 176 82" fill="none"/>
+        <path class="k" stroke-width="5" d="M106 150q6 -8 12 0t12 0t12 0t12 0" fill="none"/>
+        <path d="M198 64q9 13 0 20q-9 -7 0 -20Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3.5"/>
+        <path d="M62 70q8 11 0 17q-8 -6 0 -17Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3.5"/>
+      </g>
+      <g class="mox-cry">
+        <path class="k" stroke-width="7" d="M88 96L116 106L88 116" fill="none"/>
+        <path class="k" stroke-width="7" d="M172 96L144 106L172 116" fill="none"/>
+        <path class="k" stroke-width="7" d="M84 82Q100 78 120 68" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 68Q160 78 176 82" fill="none"/>
+        <path class="k" stroke-width="5" d="M100 136Q130 124 160 136Q156 176 130 176Q104 176 100 136Z" fill="#5B1A3B"/>
+        <path d="M112 166Q130 154 148 166Q140 173 130 173Q120 173 112 166Z" fill="#FF7A9A"/>
+      </g>
+      <g class="mox-sniff">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="20" ry="20" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="20" ry="20" fill="#fff"/>
+        <circle cx="111" cy="104" r="10" fill="var(--ink)"/>
+        <circle cx="163" cy="104" r="10" fill="var(--ink)"/>
+        <circle cx="114" cy="99" r="3.5" fill="#fff"/>
+        <circle cx="166" cy="99" r="3.5" fill="#fff"/>
+        <path d="M88 114Q104 126 120 114" fill="none" stroke="#53D8E8" stroke-width="5" stroke-linecap="round"/>
+        <path d="M140 114Q156 126 172 114" fill="none" stroke="#53D8E8" stroke-width="5" stroke-linecap="round"/>
+        <path class="k" stroke-width="7" d="M86 78Q102 74 120 72" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 72Q158 74 174 78" fill="none"/>
+        <path class="k" stroke-width="5" d="M116 150Q130 143 144 150" fill="none"/>
+        <path d="M84 128q7 10 0 15q-7 -5 0 -15Z" fill="#C4F5F8" stroke="var(--ink)" stroke-width="3"/>
+      </g>
+      <g class="mox-grin">
+        <ellipse class="k" stroke-width="5" cx="104" cy="104" rx="19" ry="19" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="156" cy="104" rx="19" ry="19" fill="#fff"/>
+        <circle cx="110" cy="105" r="8.5" fill="var(--ink)"/>
+        <circle cx="162" cy="105" r="8.5" fill="var(--ink)"/>
+        <circle cx="113" cy="101" r="3" fill="#fff"/>
+        <circle cx="165" cy="101" r="3" fill="#fff"/>
+        <path class="k" stroke-width="7" d="M86 76Q104 66 120 74" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 74Q156 66 174 76" fill="none"/>
+        <ellipse cx="78" cy="134" rx="11" ry="7" fill="#FF8FB0" opacity=".8"/>
+        <ellipse cx="182" cy="134" rx="11" ry="7" fill="#FF8FB0" opacity=".8"/>
+        <path class="k" stroke-width="5" d="M106 136Q130 142 154 136Q150 162 130 162Q110 162 106 136Z" fill="#5B1A3B"/>
+        <path d="M118 155Q130 148 142 155Q136 160 130 160Q124 160 118 155Z" fill="#FF7A9A"/>
+        <path class="k" stroke-width="3.5" d="M138 139L142 147L146 139Z" fill="#fff"/>
+      </g>
+      <g class="mox-joy">
+        <path class="k" stroke-width="7" d="M88 110Q104 88 120 110" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 110Q156 88 172 110" fill="none"/>
+        <path class="k" stroke-width="7" d="M86 74Q104 62 120 70" fill="none"/>
+        <path class="k" stroke-width="7" d="M140 70Q156 62 174 74" fill="none"/>
+        <ellipse cx="78" cy="130" rx="12" ry="8" fill="#FF8FB0" opacity=".85"/>
+        <ellipse cx="182" cy="130" rx="12" ry="8" fill="#FF8FB0" opacity=".85"/>
+        <path class="k" stroke-width="5" d="M96 130Q130 140 164 130Q160 178 130 178Q100 178 96 130Z" fill="#5B1A3B"/>
+        <path d="M110 166Q130 152 150 166Q142 175 130 175Q118 175 110 166Z" fill="#FF7A9A"/>
+        <path class="k" stroke-width="3.5" d="M140 134L145 145L150 133Z" fill="#fff"/>
+      </g>
+      <!-- arms -->
+      <g class="mox-arm-a">
+        <path d="M60 118C30 126 22 158 34 184" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M60 118C30 126 22 158 34 184" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="36" cy="190" r="21" fill="#B79CFF"/>
+        <path d="M26 184v10M36 182v12M46 184v10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <g class="mox-arm-b">
+        <path d="M200 118C232 128 238 160 224 184" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M200 118C232 128 238 160 224 184" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="222" cy="190" r="21" fill="#B79CFF"/>
+        <path d="M212 184v10M222 182v12M232 184v10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </g>
+      <!-- arms crossed (fed up) -->
+      <g class="mox-cross">
+        <path d="M64 124C60 184 118 194 174 178" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M64 124C60 184 118 194 174 178" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="178" cy="176" r="18" fill="#B79CFF"/>
+        <path d="M196 124C200 190 140 198 88 184" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M196 124C200 190 140 198 88 184" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="84" cy="182" r="18" fill="#B79CFF"/>
+      </g>
+      <!-- hands on cheeks (it's all too much) -->
+      <g class="mox-clutch">
+        <path d="M62 168C32 166 32 136 56 128" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M62 168C32 166 32 136 56 128" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="66" cy="128" r="19" fill="#B79CFF"/>
+        <path d="M198 168C228 166 228 136 204 128" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+        <path d="M198 168C228 166 228 136 204 128" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+        <circle class="k" cx="194" cy="128" r="19" fill="#B79CFF"/>
+      </g>
+      <!-- arms up (hooray) -->
+      <g class="mox-cheer">
+        <g class="mox-cheer-a">
+          <path d="M62 120C34 112 22 82 30 52" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+          <path d="M62 120C34 112 22 82 30 52" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+          <circle class="k" cx="30" cy="46" r="20" fill="#B79CFF"/>
+        </g>
+        <g class="mox-cheer-b">
+          <path d="M198 120C226 112 238 82 230 52" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>
+          <path d="M198 120C226 112 238 82 230 52" fill="none" stroke="#B79CFF" stroke-width="19" stroke-linecap="round"/>
+          <circle class="k" cx="230" cy="46" r="20" fill="#B79CFF"/>
+        </g>
+      </g>
+      <!-- crying a river -->
+      <g class="mox-tears">
+        <path d="M90 104C66 74 26 84 16 130C8 170 12 226 14 268M170 104C194 74 234 84 244 130C252 170 248 226 246 268" fill="none" stroke="var(--ink)" stroke-width="19" stroke-linecap="round"/>
+        <path d="M90 104C66 74 26 84 16 130C8 170 12 226 14 268M170 104C194 74 234 84 244 130C252 170 248 226 246 268" fill="none" stroke="#8FE3F7" stroke-width="11" stroke-linecap="round"/>
+        <path class="mox-tearflow" d="M90 104C66 74 26 84 16 130C8 170 12 226 14 268M170 104C194 74 234 84 244 130C252 170 248 226 246 268" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 22" opacity=".9"/>
+      </g>
+    </g>
+  </symbol><symbol id="jot" viewBox="0 0 200 250">
+    <ellipse cx="100" cy="241" rx="58" ry="7" fill="#0b0620" opacity=".28"/>
+    <g class="jot-legs">
+      <g class="leg leg-a">
+        <path d="M84 192L80 224" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M84 192L80 224" fill="none" stroke="#24B3C9" stroke-width="7" stroke-linecap="round"/>
+        <path class="k" d="M54 240C54 226 65 219 78 219L87 219C91 219 93 221 93 225L93 240Z" fill="#FFD23F"/>
+      </g>
+      <g class="leg leg-b">
+        <path d="M116 192L120 224" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M116 192L120 224" fill="none" stroke="#24B3C9" stroke-width="7" stroke-linecap="round"/>
+        <path class="k" d="M146 240C146 226 135 219 122 219L113 219C109 219 107 221 107 225L107 240Z" fill="#FFD23F"/>
+      </g>
+    </g>
+    <g class="jot-body">
+      <!-- far arm -->
+      <g class="jot-far">
+        <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M158 136C176 144 184 160 180 176" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <!-- scarf tail -->
+      <path class="k jot-tail" d="M52 154C32 154 14 164 4 184L22 192C28 178 40 170 58 170Z" fill="#FFD23F"/>
+      <!-- antennae -->
+      <g class="jot-ant jot-ant-a">
+        <path class="k" d="M84 56C80 38 70 24 56 17" fill="none"/>
+        <circle class="k" cx="54" cy="15" r="11" fill="#FFD23F"/>
+      </g>
+      <g class="jot-ant jot-ant-b">
+        <path class="k" d="M116 56C120 38 130 24 144 17" fill="none"/>
+        <circle class="k" cx="146" cy="15" r="11" fill="#FFD23F"/>
+      </g>
+      <!-- body -->
+      <path class="k" d="M100 46C146 46 170 90 170 134C170 176 142 200 100 200C58 200 30 176 30 134C30 90 54 46 100 46Z" fill="#53D8E8"/>
+      <path d="M150 74C166 100 170 150 150 182C140 194 124 199 108 200C150 190 160 120 150 74Z" fill="#24B3C9" opacity=".75"/>
+      <ellipse cx="96" cy="180" rx="30" ry="13" fill="#C4F5F8" opacity=".85"/>
+      <!-- scarf -->
+      <path class="k" d="M33 144Q100 172 167 144L169 159Q100 190 31 159Z" fill="#FFD23F"/>
+      <path d="M60 163Q100 176 140 163" fill="none" stroke="#F5A524" stroke-width="4" stroke-linecap="round"/>
+      <!-- face -->
+      <ellipse cx="60" cy="126" rx="10" ry="6" fill="#FF8FB0" opacity=".75"/>
+      <ellipse cx="140" cy="126" rx="10" ry="6" fill="#FF8FB0" opacity=".75"/>
+      <g class="eyes">
+        <ellipse class="k" stroke-width="5" cx="80" cy="98" rx="17" ry="21" fill="#fff"/>
+        <ellipse class="k" stroke-width="5" cx="120" cy="98" rx="17" ry="21" fill="#fff"/>
+        <g class="jot-pupils">
+          <circle cx="85" cy="101" r="8.5" fill="var(--ink)"/>
+          <circle cx="117" cy="101" r="8.5" fill="var(--ink)"/>
+          <circle cx="88" cy="97" r="3" fill="#fff"/>
+          <circle cx="120" cy="97" r="3" fill="#fff"/>
+        </g>
+      </g>
+      <g class="jot-smile">
+        <path class="k" stroke-width="5" d="M82 124Q100 130 118 124Q112 146 100 146Q88 146 82 124Z" fill="#5B1A3B"/>
+        <path d="M92 139Q100 133 108 139Q104 144 100 144Q96 144 92 139Z" fill="#FF7A9A"/>
+      </g>
+      <!-- more excited: a bigger grin and stars for eyes -->
+      <g class="jot-grin">
+        <path class="k" stroke-width="5" d="M76 120Q100 130 124 120Q118 154 100 154Q82 154 76 120Z" fill="#5B1A3B"/>
+        <path d="M88 145Q100 136 112 145Q107 151 100 151Q93 151 88 145Z" fill="#FF7A9A"/>
+      </g>
+      <g class="jot-stars">
+        <path class="jot-star" d="M82 86L85.5 95L95 95.5L87.6 101.5L90.2 111L82 105.6L73.8 111L76.4 101.5L69 95.5L78.5 95Z" fill="#FFD23F" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+        <path class="jot-star" d="M118 86L121.5 95L131 95.5L123.6 101.5L126.2 111L118 105.6L109.8 111L112.4 101.5L105 95.5L114.5 95Z" fill="#FFD23F" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+      </g>
+      <!-- waving arm -->
+      <g class="jot-wave">
+        <path d="M40 130C22 122 12 102 14 84" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M40 130C22 122 12 102 14 84" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+        <circle class="k" stroke-width="5" cx="14" cy="80" r="10" fill="#53D8E8"/>
+      </g>
+      <!-- the other arm goes up too -->
+      <g class="jot-wave-b">
+        <path d="M160 130C178 122 188 102 186 84" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+        <path d="M160 130C178 122 188 102 186 84" fill="none" stroke="#53D8E8" stroke-width="7" stroke-linecap="round"/>
+        <circle class="k" stroke-width="5" cx="186" cy="80" r="10" fill="#53D8E8"/>
+      </g>
+      <!-- letter bag -->
+      <rect class="k" x="154" y="176" width="40" height="30" rx="7" fill="#FFF1D0"/>
+      <path class="k" stroke-width="5" d="M156 182L174 196L192 182" fill="none"/>
+      <circle class="k" stroke-width="5" cx="180" cy="178" r="9" fill="#53D8E8"/>
+    </g>
+  </symbol><symbol id="willy" viewBox="0 0 300 500">
+    <ellipse cx="150" cy="491" rx="104" ry="9" fill="#0b0620" opacity=".28"/>
+    <circle class="willy-halo" cx="150" cy="106" r="150" fill="url(#g-halo)"/>
+    <g class="leg leg-a">
+      <path d="M120 432L116 466" fill="none" stroke="var(--ink)" stroke-width="26" stroke-linecap="round"/>
+      <path d="M120 432L116 466" fill="none" stroke="#FFF4D6" stroke-width="15" stroke-linecap="round"/>
+      <path class="k" d="M78 490C78 472 92 463 108 463L128 463C133 463 136 466 136 471L136 490Z" fill="#27357E"/>
+    </g>
+    <g class="leg leg-b">
+      <path d="M180 432L184 466" fill="none" stroke="var(--ink)" stroke-width="26" stroke-linecap="round"/>
+      <path d="M180 432L184 466" fill="none" stroke="#FFF4D6" stroke-width="15" stroke-linecap="round"/>
+      <path class="k" d="M222 490C222 472 208 463 192 463L172 463C167 463 164 466 164 471L164 490Z" fill="#27357E"/>
+    </g>
+    <g class="willy-body">
+      <!-- far arm, holding the page -->
+      <g class="willy-arm-b">
+        <path d="M202 252C232 262 246 286 240 312" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/>
+        <path d="M202 252C232 262 246 286 240 312" fill="none" stroke="#FFF4D6" stroke-width="12" stroke-linecap="round"/>
+        <g class="willy-page">
+          <rect class="k" stroke-width="5" x="222" y="296" width="52" height="66" rx="5" fill="#FFF6E0" transform="rotate(8 248 329)"/>
+          <path d="M234 312h26M233 324h28M232 336h20M231 348h26" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" opacity=".55" transform="rotate(8 248 329)"/>
+        </g>
+        <circle class="k" cx="240" cy="316" r="14" fill="#FFF4D6"/>
+      </g>
+      <!-- tower -->
+      <path class="k" d="M108 168L192 168L214 426Q215 438 203 438L97 438Q85 438 86 426Z" fill="#FFF4D6"/>
+      <path d="M103 228L197 228L201.3 278L98.7 278Z" fill="#17B5B0"/>
+      <path d="M93.5 338L206.5 338L210.8 388L89.2 388Z" fill="#17B5B0"/>
+      <path d="M176 168L192 168L214 426Q215 438 203 438L180 438Q196 430 194 400Z" fill="#1D1238" opacity=".13"/>
+      <path class="k" d="M108 168L192 168L214 426Q215 438 203 438L97 438Q85 438 86 426Z" fill="none"/>
+      <circle class="k" stroke-width="5" cx="150" cy="308" r="17" fill="#8FE3F7"/>
+      <path d="M150 291v34M133 308h34" stroke="var(--ink)" stroke-width="4"/>
+      <path class="k" stroke-width="5" d="M134 438v-28a16 16 0 0 1 32 0v28" fill="#27357E"/>
+      <circle cx="159" cy="420" r="3" fill="#FFD23F"/>
+      <!-- lantern (his face) -->
+      <rect class="k" x="108" y="60" width="84" height="100" rx="22" fill="url(#g-glass)"/>
+      <ellipse cx="126" cy="122" rx="8" ry="5" fill="#FF9E7A" opacity=".7"/>
+      <ellipse cx="174" cy="122" rx="8" ry="5" fill="#FF9E7A" opacity=".7"/>
+      <g class="eyes">
+        <circle cx="132" cy="106" r="7" fill="var(--ink)"/>
+        <circle cx="168" cy="106" r="7" fill="var(--ink)"/>
+        <circle cx="134.5" cy="103.5" r="2.3" fill="#fff"/>
+        <circle cx="170.5" cy="103.5" r="2.3" fill="#fff"/>
+      </g>
+      <path class="k" stroke-width="5" d="M134 124Q150 140 166 124" fill="none"/>
+      <!-- gallery deck and rail -->
+      <path d="M96 142H204M98 142v16M124 142v16M150 142v16M176 142v16M202 142v16" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+      <rect class="k" x="86" y="156" width="128" height="18" rx="7" fill="#27357E"/>
+      <!-- roof -->
+      <path class="k" d="M150 34v-16" fill="none"/>
+      <circle class="k" stroke-width="5" cx="150" cy="14" r="8" fill="#FFD23F"/>
+      <path class="k" d="M98 66Q150 0 202 66Z" fill="#27357E"/>
+      <path d="M178 40Q192 52 198 64L186 64Q184 50 178 40Z" fill="#1D1238" opacity=".25"/>
+      <rect class="k" x="94" y="58" width="112" height="13" rx="6.5" fill="#3D50B0"/>
+      <!-- near arm, waving -->
+      <g class="willy-arm-a">
+        <path d="M98 252C68 244 52 218 54 190" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/>
+        <path d="M98 252C68 244 52 218 54 190" fill="none" stroke="#FFF4D6" stroke-width="12" stroke-linecap="round"/>
+        <circle class="k" cx="54" cy="184" r="14" fill="#FFF4D6"/>
+      </g>
+    </g>
+  </symbol><symbol id="sully" viewBox="0 0 240 330">
+    <ellipse cx="120" cy="320" rx="86" ry="7" fill="#0b0620" opacity=".28"/>
+    <!-- the tentacles she stands on: four at the back, two in front that step when she walks -->
+    <g class="sul-back">
+      <path d="M72 192C50 224 28 250 28 280C28 298 46 304 52 292" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="M72 192C50 224 28 250 28 280C28 298 46 304 52 292" fill="none" stroke="#F0875E" stroke-width="14" stroke-linecap="round"/>
+      <path d="M168 192C190 224 212 250 212 280C212 298 194 304 188 292" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="M168 192C190 224 212 250 212 280C212 298 194 304 188 292" fill="none" stroke="#F0875E" stroke-width="14" stroke-linecap="round"/>
+      <path d="M92 198C86 236 70 262 74 290C77 308 94 308 94 296" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="M92 198C86 236 70 262 74 290C77 308 94 308 94 296" fill="none" stroke="#F0875E" stroke-width="14" stroke-linecap="round"/>
+      <path d="M148 198C154 236 170 262 166 290C163 308 146 308 146 296" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="M148 198C154 236 170 262 166 290C163 308 146 308 146 296" fill="none" stroke="#F0875E" stroke-width="14" stroke-linecap="round"/>
+    </g>
+    <g class="leg leg-a">
+      <path d="M108 200C106 240 96 268 100 296C102 312 116 312 116 300" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="M108 200C106 240 96 268 100 296C102 312 116 312 116 300" fill="none" stroke="#FFB085" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="103" cy="254" r="3.2" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/><circle cx="99" cy="274" r="3.2" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/><circle cx="102" cy="293" r="3.2" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/>
+    </g>
+    <g class="leg leg-b">
+      <path d="M132 200C134 240 144 268 140 296C138 312 124 312 124 300" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round"/><path d="M132 200C134 240 144 268 140 296C138 312 124 312 124 300" fill="none" stroke="#FFB085" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="137" cy="254" r="3.2" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/><circle cx="141" cy="274" r="3.2" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/><circle cx="138" cy="293" r="3.2" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/>
+    </g>
+    <g class="sul-body">
+      <!-- arms, behind the head so they come out from under it -->
+      <g class="sul-arm-a"><path d="M62 176C36 184 24 206 30 226C35 240 50 238 48 226" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M62 176C36 184 24 206 30 226C35 240 50 238 48 226" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/><circle cx="33" cy="210" r="2.8" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/><circle cx="35" cy="230" r="2.8" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/></g>
+      <g class="sul-arm-b"><path d="M178 176C204 184 216 206 210 226C205 240 190 238 192 226" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M178 176C204 184 216 206 210 226C205 240 190 238 192 226" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/><circle cx="207" cy="210" r="2.8" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/><circle cx="205" cy="230" r="2.8" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/></g>
+      <!-- reading the outside of an envelope: the arms (the envelope and their tips come after the head) -->
+      <g class="sul-read"><path d="M62 178C40 196 52 226 84 230" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M62 178C40 196 52 226 84 230" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/><path d="M178 178C200 196 188 226 156 230" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M178 178C200 196 188 226 156 230" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/></g>
+      <!-- handing over a letter -->
+      <g class="sul-give">
+        <path d="M60 174C32 174 16 158 20 140" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M60 174C32 174 16 158 20 140" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/>
+        <g transform="rotate(-10 22 128)">
+          <rect class="k" stroke-width="4.5" x="0" y="110" width="44" height="30" rx="4" fill="#FFF6E0"/>
+          <path d="M3 113L22 127L41 113" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+        </g>
+        <path d="M20 140C18 132 26 128 32 134" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M20 140C18 132 26 128 32 134" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/>
+      </g>
+      <!-- hello -->
+      <g class="sul-wave"><path d="M176 178C210 176 226 152 224 124C222 110 208 110 210 122" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M176 178C210 176 226 152 224 124C222 110 208 110 210 122" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/><circle cx="221" cy="154" r="2.8" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/><circle cx="222" cy="136" r="2.8" fill="#FFE6D2" stroke="var(--ink)" stroke-width="2"/></g>
+      <g class="sul-head">
+        <path class="k" d="M120 34C172 34 194 84 194 134C194 184 168 214 120 214C72 214 46 184 46 134C46 84 68 34 120 34Z" fill="#FFB085"/>
+        <path d="M166 58C186 82 190 120 186 156C182 186 164 206 140 212C170 196 178 160 176 122C175 98 172 78 166 58Z" fill="#F0875E" opacity=".6"/>
+        <circle cx="62" cy="124" r="6" fill="#FFE6D2" opacity=".8"/>
+        <circle cx="70" cy="142" r="3.5" fill="#FFE6D2" opacity=".8"/>
+        <circle cx="178" cy="128" r="5" fill="#FFE6D2" opacity=".55"/>
+        <!-- knit beanie, a little to one side, with a pom-pom and an envelope badge -->
+        <g transform="rotate(-5 120 70)">
+          <path class="k" d="M50 92C46 42 84 22 120 22C156 22 194 42 190 92Z" fill="#3D50B0"/>
+          <path d="M70 86C66 64 72 46 84 34M95 88C93 62 97 40 106 27M120 90V25M145 88C147 62 143 40 134 27M170 86C174 64 168 46 156 34" fill="none" stroke="#27357E" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+          <path class="k" d="M46 78Q120 98 194 78L196 104Q120 126 44 104Z" fill="#27357E"/>
+          <path d="M58 85V104M70 87V106M82 89V108M94 91V110M146 91V110M158 89V108M170 87V106M182 85V104" fill="none" stroke="#1D1238" stroke-width="3.5" stroke-linecap="round" opacity=".6"/>
+          <rect class="k" stroke-width="3.5" x="108" y="94" width="24" height="16" rx="2.5" fill="#FFD23F"/>
+          <path d="M110 96L120 103L130 96" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle class="k" cx="120" cy="19" r="13" fill="#FFD23F"/>
+          <path d="M112 15q4 -4 8 0M120 23q4 -4 8 0M111 24q3 -3 6 0" fill="none" stroke="#F5A524" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <!-- face: one big eye -->
+        <ellipse cx="84" cy="184" rx="10" ry="6" fill="#FF8FB0" opacity=".75"/>
+        <ellipse cx="156" cy="184" rx="10" ry="6" fill="#FF8FB0" opacity=".75"/>
+        <circle cx="120" cy="151" r="30" fill="#fff"/>
+        <g class="eyes">
+          <g class="sul-pupils">
+            <circle cx="120" cy="154" r="16" fill="#3D50B0"/>
+            <circle cx="120" cy="154" r="9" fill="var(--ink)"/>
+            <circle cx="126" cy="148" r="4.5" fill="#fff"/>
+            <circle cx="114" cy="160" r="2" fill="#fff"/>
+          </g>
+        </g>
+        <path class="sul-lids" d="M92.1 140A30 30 0 0 1 147.9 140Z" fill="#F0875E" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="120" cy="151" r="30" fill="none" stroke="var(--ink)" stroke-width="5"/>
+        <path class="k sul-smile" stroke-width="5" d="M107 194Q120 203 133 194" fill="none"/>
+        <g class="sul-grin">
+          <path class="k" stroke-width="4.5" d="M103 191Q120 200 137 191Q133 209 120 209Q107 209 103 191Z" fill="#5B1A3B"/>
+          <path d="M111 204Q120 198 129 204Q125 208 120 208Q115 208 111 204Z" fill="#FF7A9A"/>
+        </g>
+      </g>
+      <!-- the envelope she is reading, held up by the tips of her arms -->
+      <g class="sul-read">
+        <g transform="rotate(-4 120 218)">
+          <rect class="k" stroke-width="5" x="90" y="198" width="60" height="42" rx="5" fill="#FFF6E0"/>
+          <path d="M93 202L120 220L147 202" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+          <rect x="132" y="222" width="10" height="11" fill="#FF4D5E" stroke="var(--ink)" stroke-width="2.5"/>
+        </g>
+        <path d="M84 230C92 230 96 222 90 218" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M84 230C92 230 96 222 90 218" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/><path d="M156 230C148 230 144 222 150 218" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linecap="round"/><path d="M156 230C148 230 144 222 150 218" fill="none" stroke="#FFB085" stroke-width="12" stroke-linecap="round"/>
+      </g>
+    </g>
+  </symbol><symbol id="sack" viewBox="0 0 120 140">
+    <ellipse cx="60" cy="134" rx="46" ry="5" fill="#0b0620" opacity=".25"/>
+    <rect class="k" stroke-width="4" x="30" y="10" width="32" height="24" rx="3" fill="#FFF6E0" transform="rotate(-16 46 22)"/>
+    <rect class="k" stroke-width="4" x="56" y="6" width="32" height="24" rx="3" fill="#FFE9A8" transform="rotate(12 72 18)"/>
+    <path class="k" d="M34 42C16 70 12 108 24 124C40 136 80 136 96 124C108 108 104 70 86 42Z" fill="#E8C48A"/>
+    <path d="M84 50C98 74 102 106 92 122C86 128 76 131 66 132C92 120 96 84 84 50Z" fill="#C99B5A" opacity=".7"/>
+    <path class="k" d="M30 44Q60 30 90 44L84 30Q60 20 36 30Z" fill="#C99B5A"/>
+    <path d="M34 46Q60 56 86 46" fill="none" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
+    <rect x="42" y="78" width="36" height="24" rx="3" fill="none" stroke="var(--ink)" stroke-width="4" opacity=".7"/>
+    <path d="M44 81L60 93L76 81" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" opacity=".7"/>
+  </symbol><symbol id="rolly" viewBox="0 0 260 290"><g class="leg leg-a"><path d="M100 232v34" fill="none" stroke="#1d1238" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" /><path d="M76 268q0-14 22-13 18 1 18 13z" fill="#ff4d5e" class="k"/></g><g class="leg leg-b"><path d="M160 232v34" fill="none" stroke="#1d1238" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" /><path d="M144 268q0-12 18-13 22-1 22 13z" fill="#ff4d5e" class="k"/></g><g class="rol-body"><g transform="rotate(-72 130 138)"><g class="card-flap" style="animation-delay:-0.00s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="108" y="35" width="24" height="17" rx="5" fill="#ff4d5e" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(-54 130 138)"><g class="card-flap" style="animation-delay:-0.13s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="122" y="35" width="24" height="17" rx="5" fill="#ffd23f" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(-36 130 138)"><g class="card-flap" style="animation-delay:-0.26s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="136" y="35" width="24" height="17" rx="5" fill="#5ee6b5" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(-18 130 138)"><g class="card-flap" style="animation-delay:-0.39s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="108" y="35" width="24" height="17" rx="5" fill="#53d8e8" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(0 130 138)"><g class="card-flap" style="animation-delay:-0.52s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="122" y="35" width="24" height="17" rx="5" fill="#b79cff" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(18 130 138)"><g class="card-flap" style="animation-delay:-0.65s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="136" y="35" width="24" height="17" rx="5" fill="#ff7b54" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(36 130 138)"><g class="card-flap" style="animation-delay:-0.78s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="108" y="35" width="24" height="17" rx="5" fill="#ff4d9d" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(54 130 138)"><g class="card-flap" style="animation-delay:-0.91s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="122" y="35" width="24" height="17" rx="5" fill="#ffd23f" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><g transform="rotate(72 130 138)"><g class="card-flap" style="animation-delay:-1.04s"><rect x="103" y="46" width="54" height="86" rx="7" fill="#fff6e0" class="k"/><rect x="136" y="35" width="24" height="17" rx="5" fill="#5ee6b5" class="k"/><path d="M112 62h36M112 74h26" fill="none" stroke="#8d86a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g></g><circle cx="46" cy="138" r="26" fill="#b79cff" class="k"/><circle cx="46" cy="138" r="9" fill="#ffd23f" class="k"/><circle cx="214" cy="138" r="26" fill="#b79cff" class="k"/><circle cx="214" cy="138" r="9" fill="#ffd23f" class="k"/><path d="M48 138q0-10 12-10h140q12 0 12 10v70q0 30-32 30H80q-32 0-32-30z" fill="#17b5b0" class="k"/><path d="M62 142h136" fill="none" class="k" opacity=".35"/><g class="eyes"><ellipse cx="105" cy="176" rx="10.4" ry="13" fill="#1d1238"/><circle cx="108.25" cy="171.45" r="3.9" fill="#fff"/><ellipse cx="155" cy="176" rx="10.4" ry="13" fill="#1d1238"/><circle cx="158.25" cy="171.45" r="3.9" fill="#fff"/></g><g class="rol-stern"><path d="M87 152l30 10M173 152l-30 10" fill="none" stroke="#1d1238" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /></g><circle cx="82" cy="200" r="9" fill="#ff9ec4" /><circle cx="178" cy="200" r="9" fill="#ff9ec4" /><g class="rol-smile"><path d="M110 198q20 26 40 0z" fill="#8f1a6c" class="k"/></g><g class="rol-flat"><path d="M114 208q16-6 32 0" fill="none" stroke="#1d1238" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g><g class="rol-rest"><path d="M50 190q-30 8-30 38" fill="none" stroke="#1d1238" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><circle cx="20" cy="230" r="11" fill="#fff6e0" class="k"/><path d="M210 190q30 8 30 38" fill="none" stroke="#1d1238" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><circle cx="240" cy="230" r="11" fill="#fff6e0" class="k"/></g><g class="rol-reach"><path d="M50 190q-30 8-30 38" fill="none" stroke="#1d1238" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><circle cx="20" cy="230" r="11" fill="#fff6e0" class="k"/><path d="M210 188q52-20 34-76-12-36-74-40" fill="none" stroke="#1d1238" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><circle cx="168" cy="72" r="13" fill="#fff6e0" class="k"/></g><g class="rol-card"><g transform="rotate(-9 140 30)"><rect x="108" y="4" width="68" height="50" rx="7" fill="#fff" class="k"/><circle cx="126" cy="26" r="9" fill="#53d8e8" /><path d="M142 22h24M142 34h18M118 44h48" fill="none" stroke="#8d86a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></g></g><g class="rol-snack"><g transform="rotate(-8 140 30)"><path d="M106 46l34-40 36 40z" fill="#f5c26b" class="k"/><path d="M110 46h62l-4 9h-54z" fill="#5ee6b5" class="k"/><path d="M112 55h58v9h-58z" fill="#f5c26b" class="k"/></g></g></g></symbol><symbol id="pip" viewBox="0 0 120 140"><path d="M50 112v18M72 112v18" fill="none" stroke="#f5a524" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" /><circle cx="60" cy="70" r="46" fill="#ffd23f" class="k"/><g class="wing-l"><path d="M20 72q-20 8-8 30 16-2 22-16" fill="#ffe873" class="k"/></g><g class="wing-r"><path d="M100 72q20 8 8 30-16-2-22-16" fill="#ffe873" class="k"/></g><path d="M52 24q2-18 12-20-2 10 6 14" fill="none" class="k"/><g class="eyes"><ellipse cx="46" cy="62" rx="6.4" ry="8" fill="#1d1238"/><circle cx="48.0" cy="59.2" r="2.4" fill="#fff"/><ellipse cx="74" cy="62" rx="6.4" ry="8" fill="#1d1238"/><circle cx="76.0" cy="59.2" r="2.4" fill="#fff"/></g><path d="M50 78h20l-10 14z" fill="#ff7b54" class="k"/></symbol><symbol id="dot" viewBox="0 0 170 140"><path d="M16 128q-8-20 14-24l84-2q10-40 30-42 20 0 18 26l-8 30q-6 14-30 14H40q-20 0-24-2z" fill="#9be89a" class="k"/><circle cx="70" cy="76" r="48" fill="#ff7b54" class="k"/><path d="M70 76q12 0 12-12 0-16-18-16-24 0-24 26 0 30 32 30 34 0 36-34" fill="none" stroke="#1d1238" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><g class="stalks"><path d="M134 62l-8-30M150 64l10-28" fill="none" stroke="#1d1238" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="126" cy="30" r="9" fill="#fff" class="k"/><circle cx="161" cy="34" r="9" fill="#fff" class="k"/><path d="M121 30h10M156 34h10" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></g><path d="M134 98q8 6 16 0" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><text class="zz zz1" x="96" y="26" font-size="22" font-weight="900" fill="#fff6e0">z</text><text class="zz zz2" x="80" y="10" font-size="28" font-weight="900" fill="#fff6e0">z</text><text class="zz zz3" x="62" y="-8" font-size="34" font-weight="900" fill="#fff6e0">z</text></symbol><symbol id="gus" viewBox="0 0 150 150"><path d="M52 126v14M98 126v14" fill="none" stroke="#1d1238" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><g class="quills"><path d="M22 108L15 64L34 65L27 44L44 52L45 29L59 43L67 22L75 40L90 24L92 43L112 34L106 52L128 50L116 65L137 72L121 82L128 108q-10 26-53 26t-53-26z" fill="#8a5a44" class="k"/></g><path d="M38 100q0-34 37-34t37 34q0 30-37 30t-37-30z" fill="#f3cfa4" class="k"/><g class="eyes"><ellipse cx="60" cy="94" rx="6.4" ry="8" fill="#1d1238"/><circle cx="62.0" cy="91.2" r="2.4" fill="#fff"/><ellipse cx="90" cy="94" rx="6.4" ry="8" fill="#1d1238"/><circle cx="92.0" cy="91.2" r="2.4" fill="#fff"/></g><circle cx="75" cy="108" r="6" fill="#1d1238" /><path d="M64 122q11-6 22 0" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M48 80l18 6M102 80l-18 6" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></symbol><symbol id="gus-look" viewBox="0 0 150 150"><path d="M52 126v14M98 126v14" fill="none" stroke="#1d1238" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><path d="M22 108L15 64L34 65L27 44L44 52L45 29L59 43L67 22L75 40L90 24L92 43L112 34L106 52L128 50L116 65L137 72L121 82L128 108q-10 26-53 26t-53-26z" fill="#8a5a44" class="k"/><path d="M38 100q0-34 37-34t37 34q0 30-37 30t-37-30z" fill="#f3cfa4" class="k"/><circle cx="75" cy="108" r="6" fill="#1d1238" /><circle cx="60" cy="93" r="11" fill="#fff" stroke="#1d1238" stroke-width="3"/><circle cx="90" cy="93" r="11" fill="#fff" stroke="#1d1238" stroke-width="3"/><circle cx="55" cy="89" r="5.5" fill="#1d1238" /><circle cx="85" cy="89" r="5.5" fill="#1d1238" /><path d="M48 80l16-8M102 80l-16-8" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="75" cy="122" rx="5" ry="6" fill="#8f1a6c" stroke="#1d1238" stroke-width="3"/></symbol><symbol id="gus-smirk" viewBox="0 0 150 150"><path d="M52 126v14M98 126v14" fill="none" stroke="#1d1238" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><path d="M22 108L15 64L34 65L27 44L44 52L45 29L59 43L67 22L75 40L90 24L92 43L112 34L106 52L128 50L116 65L137 72L121 82L128 108q-10 26-53 26t-53-26z" fill="#8a5a44" class="k"/><path d="M38 100q0-34 37-34t37 34q0 30-37 30t-37-30z" fill="#f3cfa4" class="k"/><circle cx="75" cy="108" r="6" fill="#1d1238" /><circle cx="60" cy="93" r="11" fill="#fff" stroke="#1d1238" stroke-width="3"/><circle cx="90" cy="93" r="11" fill="#fff" stroke="#1d1238" stroke-width="3"/><circle cx="54" cy="95" r="5" fill="#1d1238" /><circle cx="84" cy="95" r="5" fill="#1d1238" /><path d="M49 93q11-18 22 0zM79 93q11-18 22 0z" fill="#f3cfa4" stroke="#1d1238" stroke-width="3"/><path d="M50 82h19M82 76l18-4" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M62 121q16 8 30-8" fill="none" stroke="#1d1238" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M90 110q6 0 7 6" fill="none" stroke="#1d1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></symbol><symbol id="gus-phew" viewBox="0 0 150 150"><path d="M52 126v14M98 126v14" fill="none" stroke="#1d1238" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><path d="M22 108L15 64L34 65L27 44L44 52L45 29L59 43L67 22L75 40L90 24L92 43L112 34L106 52L128 50L116 65L137 72L121 82L128 108q-10 26-53 26t-53-26z" fill="#8a5a44" class="k"/><path d="M38 100q0-34 37-34t37 34q0 30-37 30t-37-30z" fill="#f3cfa4" class="k"/><circle cx="75" cy="108" r="6" fill="#1d1238" /><path d="M52 95q8-11 16 0M82 95q8-11 16 0" fill="none" stroke="#1d1238" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><circle cx="50" cy="108" r="7" fill="#ff9ec4" /><circle cx="100" cy="108" r="7" fill="#ff9ec4" /><path d="M60 116q15 22 30 0z" fill="#8f1a6c" stroke="#1d1238" stroke-width="4" stroke-linejoin="round"/><path d="M116 70q-9 13 0 17 9-4 0-17z" fill="#9fe8f5" stroke="#1d1238" stroke-width="3"/></symbol><symbol id="bart" viewBox="0 0 190 150"><g class="leg-back"><path d="M30 108h24v26H30z" fill="#7fbf7a" class="k"/></g><g class="leg-front"><path d="M106 108h24v26h-24z" fill="#7fbf7a" class="k"/></g><g class="bart-head"><path d="M122 98q20 6 24-2-4-40 18-40t20 26q0 22-22 24h-34z" fill="#9be89a" class="k"/><g class="bart-open"><circle cx="162" cy="74" r="9" fill="#fff" class="k"/><circle cx="180" cy="76" r="8" fill="#fff" class="k"/><circle cx="163" cy="75" r="3" fill="#1d1238" /><circle cx="179" cy="77" r="3" fill="#1d1238" /><path d="M152 74h-6M171 74h2" fill="none" stroke="#1d1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g><g class="bart-shut"><path d="M154 70l12 5-12 5M188 72l-11 5 11 5" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /></g><circle cx="181" cy="87" r="6" fill="#ff7b8a" /><g class="bart-smile"><path d="M152 94q12 10 24 0 0 11-12 11t-12-11z" fill="#fff" class="k"/></g><g class="bart-gape"><ellipse cx="164" cy="100" rx="11" ry="12" fill="#8f1a6c" class="k"/></g><g class="bart-drip"><path d="M183 93q-7 10 0 13 7-3 0-13z" fill="#9fe8f5" class="k" stroke-width="3"/></g></g><g class="bart-shell"><path d="M14 112q0-84 70-84t70 84z" fill="#2c9a6e" class="k"/><path d="M84 30v80M44 52l20 34-20 24M124 52l-20 34 20 24" fill="none" stroke="#17574a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M8 108h152v14H8z" fill="#c8f5d8" class="k"/></g></symbol></svg>
+<header class="title">
+<p class="kicker">An illustrated explainer</p>
+<h1>rolly</h1>
+<p class="sub">A private rolodex that lives on your own computer.</p>
+<p class="story-name">in “The Party List”</p>
+<svg class="title-art" viewBox="0 0 800 340" role="img" aria-label="Rolly walking along between Moxie and Jot"><svg class="who moxie is-walking" x="84" y="70" width="232" height="250" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg><svg class="who rolly is-walking" x="276" y="30" width="269" height="300" viewBox="0 0 260 290" overflow="visible"><use href="#rolly"/></svg><svg class="who jot is-walking is-waving" x="518" y="90" width="184" height="230" viewBox="0 0 200 250" overflow="visible"><use href="#jot"/></svg></svg>
+<p><a class="btn" href="#scene-1">Start the story</a></p>
+</header>
+<main>
+<ol class="story">
+<li class="scene" id="scene-1"><h2><span>1</span> The plan</h2><p class="cap">It is nearly Jot's birthday. Moxie is planning a <strong>surprise</strong> party, and has written the whole guest list.</p><svg class="art sky-dawn" viewBox="0 0 800 480" role="img" aria-label="Moxie beside a cake, holding up a guest list that says only Me"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="act bounce"><svg class="who moxie joy" x="70" y="150" width="260" height="280" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g transform="rotate(-4 440 120)"><rect x="345.0" y="120" width="190" height="200" rx="10" fill="#fff6e0" class="k"/><text x="440" y="156" font-size="24" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(0 440 156)">GUEST LIST</text><text x="440" y="198" font-size="26" text-anchor="middle" fill="#5b2a8c" class="display" transform="rotate(0 440 198)">1. Me</text></g><rect x="580" y="370" width="140" height="60" rx="10" fill="#ff9ec4" class="k"/><path d="M580 370q17 22 35 0t35 0 35 0 35 0v-12h-140z" fill="#fff6e0" class="k"/><rect x="610" y="330" width="10" height="30" rx="3" fill="#53d8e8" class="k"/><g class="act flame b0"><path d="M615 330q-9-12 0-22 9 10 0 22z" fill="#ffd23f" class="k"/></g><rect x="646" y="330" width="10" height="30" rx="3" fill="#53d8e8" class="k"/><g class="act flame b1"><path d="M651 330q-9-12 0-22 9 10 0 22z" fill="#ffd23f" class="k"/></g><rect x="682" y="330" width="10" height="30" rx="3" fill="#53d8e8" class="k"/><g class="act flame b2"><path d="M687 330q-9-12 0-22 9 10 0 22z" fill="#ffd23f" class="k"/></g></svg><div class="talk"><p class="say moxie"><b>Moxie</b> “Guest list: me. Done.”</p></div></li>
+<li class="scene" id="scene-2"><h2><span>2</span> A little panic</h2><p class="cap">Then a thought arrives. Jot says hello to <em>everyone</em>. Moxie knows six of them, and two are pigeons.</p><svg class="art sky-storm" viewBox="0 0 800 480" role="img" aria-label="A worried Moxie surrounded by question marks"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="act tremble"><svg class="who moxie worried" x="261" y="130" width="279" height="300" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g class="act bob b0"><text x="150" y="130" font-size="110" text-anchor="middle" fill="#ffd23f" class="display" transform="rotate(-15 150 130)">?</text></g><g class="act bob b0"><text x="630" y="110" font-size="130" text-anchor="middle" fill="#53d8e8" class="display" transform="rotate(12 630 110)">?</text></g><g class="act bob b2"><text x="245" y="80" font-size="70" text-anchor="middle" fill="#ff4d9d" class="display" transform="rotate(8 245 80)">?</text></g><g class="act bob b2"><text x="560" y="260" font-size="80" text-anchor="middle" fill="#5ee6b5" class="display" transform="rotate(-10 560 260)">?</text></g><g class="act bob b2"><text x="110" y="300" font-size="60" text-anchor="middle" fill="#fff6e0" class="display" transform="rotate(14 110 300)">?</text></g><g class="act bob b0"><text x="690" y="330" font-size="70" text-anchor="middle" fill="#ffd23f" class="display" transform="rotate(-8 690 330)">?</text></g></svg><div class="talk"><p class="say moxie"><b>Moxie</b> “What if I leave someone out? What if it is someone <em>nice</em>?”</p></div></li>
+<li class="scene" id="scene-3"><h2><span>3</span> Meet Rolly</h2><p class="cap">Along comes Rolly, a walking rolodex, cards flapping. Rolly is one of Jot's friends, and can reach inside for any contact. Usually.</p><svg class="art sky-day" viewBox="0 0 800 480" role="img" aria-label="Rolly, a smiling walking rolodex, reaches into his own cards and pulls out a sandwich"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><svg class="who moxie " x="84" y="180" width="232" height="250" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg><svg class="who rolly reach snack is-walking" x="378" y="90" width="305" height="340" viewBox="0 0 260 290" overflow="visible"><use href="#rolly"/></svg></svg><div class="talk"><p class="say rolly"><b>Rolly</b> “One moment… here we are!”</p><p class="say moxie"><b>Moxie</b> “That is a sandwich.”</p><p class="say rolly"><b>Rolly</b> “Wrong pocket.”</p></div></li>
+<li class="scene" id="scene-4"><h2><span>4</span> Not so fast</h2><p class="cap">Rolly does not hand out Jot's friends to just anyone. Moxie digs through every pocket and finds the <strong>secret pass</strong> Jot gave her “for emergencies”.</p><svg class="art sky-night" viewBox="0 0 800 480" role="img" aria-label="A stern Rolly inspects the golden pass Moxie holds up"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="act huff"><svg class="who moxie grump" x="79" y="170" width="241" height="260" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g transform="rotate(-8 350 250)"><rect x="285" y="215" width="150" height="82" rx="10" fill="#ffd23f" class="k"/><text x="360" y="247" font-size="19" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(0 360 247)">SECRET PASS</text><text x="360" y="276" font-size="19" text-anchor="middle" fill="#8f1a6c" class="display" transform="rotate(0 360 276)">look only</text></g><g class="act sway"><svg class="who rolly stern" x="442" y="100" width="296" height="330" viewBox="0 0 260 290" overflow="visible"><use href="#rolly"/></svg></g></svg><div class="talk"><p class="say rolly"><b>Rolly</b> “Pass, please. These are Jot's friends.”</p><p class="say moxie"><b>Moxie</b> “It is a CAKE emergency.”</p><p class="say rolly"><b>Rolly</b> “Those are the worst kind. In you come.”</p></div></li>
+<li class="scene" id="scene-5"><h2><span>5</span> Reach in</h2><p class="cap">Moxie cannot remember names, only details. Rolly does not mind one bit.</p><svg class="art sky-day" viewBox="0 0 800 480" role="img" aria-label="Rolly pulls out cards for Willy and Sully while Moxie points"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="act bounce"><svg class="who moxie grin" x="19" y="190" width="223" height="240" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g class="act sway"><svg class="who rolly reach card" x="267" y="110" width="287" height="320" viewBox="0 0 260 290" overflow="visible"><use href="#rolly"/></svg></g><g transform="rotate(8 655 130)"><rect x="593" y="58" width="124" height="144" rx="10" fill="#fff6e0" class="k"/><svg class="who willy " x="626" y="72" width="59" height="98" viewBox="0 0 300 500" overflow="visible"><use href="#willy"/></svg><text x="655" y="193" font-size="18" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(0 655 193)">Willy</text></g><g transform="rotate(-6 690 300)"><rect x="628" y="228" width="124" height="144" rx="10" fill="#fff6e0" class="k"/><svg class="who sully " x="654" y="242" width="71" height="98" viewBox="0 0 240 330" overflow="visible"><use href="#sully"/></svg><text x="690" y="363" font-size="18" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(0 690 363)">Sully</text></g></svg><div class="talk"><p class="say moxie"><b>Moxie</b> “The tall one! With the glowing hat!”</p><p class="say rolly"><b>Rolly</b> “Willy.”</p><p class="say moxie"><b>Moxie</b> “The one with all the letters!”</p><p class="say rolly"><b>Rolly</b> “Sully. Keep them coming.”</p></div></li>
+<li class="scene" id="scene-6"><h2><span>6</span> Two Pips</h2><p class="cap">Rolly finds Pip. Then Rolly finds Pip. Moxie is already counting out a second party hat.</p><svg class="art sky-dawn" viewBox="0 0 800 480" role="img" aria-label="Two matching cards for Pip with an arrow squeezing them into one, while the one real Pip waves"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="arrows"><path d="M240 170q70 10 90 60M240 320q70-10 90-60" fill="none" stroke="#ffd23f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><path d="M310 222l26 22-34 6" fill="none" stroke="#ffd23f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /></g><g class="merged"><g transform="rotate(0 430 250)"><rect x="368" y="178" width="124" height="144" rx="10" fill="#c8f5d8" class="k"/><svg class="who pip " x="388" y="192" width="84" height="98" viewBox="0 0 120 140" overflow="visible"><use href="#pip"/></svg><text x="430" y="313" font-size="18" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(0 430 313)">Pip</text></g></g><g class="merge-a"><g transform="rotate(-10 150 160)"><rect x="88" y="88" width="124" height="144" rx="10" fill="#fff6e0" class="k"/><svg class="who pip " x="108" y="102" width="84" height="98" viewBox="0 0 120 140" overflow="visible"><use href="#pip"/></svg><text x="150" y="223" font-size="18" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(0 150 223)">Pip</text></g></g><g class="merge-b"><g transform="rotate(8 150 320)"><rect x="88" y="248" width="124" height="144" rx="10" fill="#fff6e0" class="k"/><svg class="who pip " x="108" y="262" width="84" height="98" viewBox="0 0 120 140" overflow="visible"><use href="#pip"/></svg><text x="150" y="383" font-size="18" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(0 150 383)">Pip (also)</text></g></g><g class="squish"><text x="430" y="145" font-size="40" text-anchor="middle" fill="#ffd23f" class="display" transform="rotate(-6 430 145)">Squish!</text></g><g class="act hop"><svg class="who pip " x="587" y="260" width="146" height="170" viewBox="0 0 120 140" overflow="visible"><use href="#pip"/></svg><g transform="translate(660 285) scale(1)"><path d="M-18 0L0-44L18 0Z" fill="#ff4d9d" class="k"/><circle cx="0" cy="-46" r="7" fill="#ffd23f" class="k"/></g></g><g class="cheep"><text x="575" y="250" font-size="26" text-anchor="middle" fill="#1d1238" class="display" transform="rotate(-8 575 250)">cheep!</text></g></svg><div class="talk"><p class="say moxie"><b>Moxie</b> “Twins!”</p><p class="say rolly"><b>Rolly</b> “One Pip. Two cards.”</p><p class="say sound"><em>Squish.</em></p></div></li>
+<li class="scene" id="scene-7"><h2><span>7</span> The quiet ones</h2><p class="cap">Rolly blows the dust off some cards: friends Jot has not spoken to in ages. Old Bartholomew. Dot. Gus. Moxie goes very quiet.</p><svg class="art sky-dusk" viewBox="0 0 800 480" role="img" aria-label="Old Bartholomew the tortoise sneezes off dust as Moxie looks on, touched, with Dot the snail and Gus the porcupine nearby"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="act sway"><svg class="who moxie sniff" x="49" y="190" width="223" height="240" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g class="crawl"><svg class="who bart sneezing" x="261" y="250" width="228" height="180" viewBox="0 0 190 150" overflow="visible"><use href="#bart"/></svg></g><g class="act glide"><svg class="who dot " x="552" y="310" width="146" height="120" viewBox="0 0 170 140" overflow="visible"><use href="#dot"/></svg></g><g class="startle"><g class="act breathe"><svg class="who gus " x="662" y="305" width="125" height="125" viewBox="0 0 150 150" overflow="visible"><use href="#gus"/></svg></g></g><g class="dust" style="--dx:40px;--dy:-30px"><circle cx="500" cy="335" r="14" fill="#cfc7e8" /></g><g class="dust" style="--dx:55px;--dy:-55px"><circle cx="522" cy="318" r="9" fill="#cfc7e8" /></g><g class="dust" style="--dx:60px;--dy:10px"><circle cx="530" cy="352" r="18" fill="#cfc7e8" /></g><g class="dust" style="--dx:75px;--dy:-35px"><circle cx="552" cy="326" r="7" fill="#cfc7e8" /></g><g class="dust" style="--dx:50px;--dy:28px"><circle cx="545" cy="372" r="11" fill="#cfc7e8" /></g><g class="dust" style="--dx:20px;--dy:-60px"><circle cx="505" cy="300" r="8" fill="#cfc7e8" /></g><g class="ah ah1"><text x="455" y="250" font-size="28" text-anchor="middle" fill="#fff6e0" class="display" transform="rotate(-6 455 250)">Ah…</text></g><g class="ah ah2"><text x="505" y="218" font-size="36" text-anchor="middle" fill="#fff6e0" class="display" transform="rotate(5 505 218)">AH…</text></g><g class="choo"><text x="545" y="262" font-size="52" text-anchor="middle" fill="#ffd23f" class="display" transform="rotate(8 545 262)">CHOO!</text></g></svg><div class="talk"><p class="say bartholomew"><b>Bartholomew</b> “Ah… ah… CHOO!”</p><p class="say moxie"><b>Moxie</b> “They are coming. All of them.”</p></div></li>
+<li class="scene" id="scene-8"><h2><span>8</span> The small print</h2><p class="cap">Jot writes little notes on the cards. “Dot can't do mornings.” “Gus is scared of balloons.” Moxie had ordered forty.</p><svg class="art sky-night" viewBox="0 0 800 480" role="img" aria-label="Balloons float up while Gus watches. Moxie reads that Gus is scared of balloons, then pops them with a pin, and Gus looks relieved"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="note"><rect x="555" y="36" width="225" height="92" rx="10" fill="#fff6e0" class="k"/><text x="667" y="74" font-size="26" text-anchor="middle" fill="#5b2a8c" class="display" transform="rotate(0 667 74)">Gus is scared</text><text x="667" y="108" font-size="26" text-anchor="middle" fill="#5b2a8c" class="display" transform="rotate(0 667 108)">of balloons</text></g><svg class="who dot still" x="684" y="335" width="115" height="95" viewBox="0 0 170 140" overflow="visible"><use href="#dot"/></svg><g class="face-look"><svg class="who gus-look still" x="562" y="255" width="175" height="175" viewBox="0 0 150 150" overflow="visible"><use href="#gus-look"/></svg></g><g class="face-smirk"><svg class="who gus-smirk still" x="562" y="255" width="175" height="175" viewBox="0 0 150 150" overflow="visible"><use href="#gus-smirk"/></svg></g><g class="face-phew"><svg class="who gus-phew still" x="562" y="255" width="175" height="175" viewBox="0 0 150 150" overflow="visible"><use href="#gus-phew"/></svg></g><g class="balloon b-1"><g class="act float"><path d="M420 254q-10 30 4 60" fill="none" stroke="#1d1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="420" cy="220" rx="26" ry="34" fill="#ff4d5e" class="k"/></g></g><g class="balloon b-2"><g class="act float"><path d="M495 184q-10 30 4 60" fill="none" stroke="#1d1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="495" cy="150" rx="26" ry="34" fill="#53d8e8" class="k"/></g></g><g class="balloon b-3"><g class="act float"><path d="M538 266q-10 30 4 60" fill="none" stroke="#1d1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="538" cy="232" rx="26" ry="34" fill="#ffd23f" class="k"/></g></g><g class="jab"><g class="mox-joy-s"><svg class="who moxie joy still" x="109" y="170" width="241" height="260" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g class="mox-worry-s"><svg class="who moxie worried still" x="109" y="170" width="241" height="260" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g class="mox-pin-s"><svg class="who moxie grin still" x="109" y="170" width="241" height="260" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g class="pin"><path d="M327 337L397 249" fill="none" stroke="#1d1238" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" /><path d="M327 337L397 249" fill="none" stroke="#e8e8f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="327" cy="337" r="13" fill="#ff4d9d" class="k"/></g></g><g class="burst u-1"><path d="M432 220L450 220" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M428 228L441 241" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M420 232L420 250" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M412 228L399 241" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M408 220L390 220" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M412 212L399 199" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M420 208L420 190" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M428 212L441 199" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><text x="420" y="184" font-size="22" text-anchor="middle" fill="#fff6e0" class="display" transform="rotate(-8 420 184)">pop!</text></g><g class="burst u-2"><path d="M507 150L525 150" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M503 158L516 171" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M495 162L495 180" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M487 158L474 171" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M483 150L465 150" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M487 142L474 129" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M495 138L495 120" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M503 142L516 129" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><text x="495" y="114" font-size="22" text-anchor="middle" fill="#fff6e0" class="display" transform="rotate(-8 495 114)">pop!</text></g><g class="burst u-3"><path d="M550 232L568 232" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M546 240L559 253" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M538 244L538 262" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M530 240L517 253" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M526 232L508 232" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M530 224L517 211" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M538 220L538 202" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><path d="M546 224L559 211" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><text x="538" y="196" font-size="22" text-anchor="middle" fill="#fff6e0" class="display" transform="rotate(-8 538 196)">pop!</text></g></svg><div class="talk"><p class="say moxie"><b>Moxie</b> “Party at three. And no balloons.”</p><p class="say sound"><em>Pop. Pop. Pop.</em> (Thirty-seven more.)</p><p class="say gus"><b>Gus</b> “…Thank you.”</p></div></li>
+<li class="scene" id="scene-9"><h2><span>9</span> Off to the post</h2><p class="cap">The list is ready: thirty-one friends. Moxie picks up the letters one by one and hands them to Sully.</p><svg class="art sky-day" viewBox="0 0 800 480" role="img" aria-label="Moxie picks up letters from a pile and hands them one by one to Sully, who puts them in a mailbag, while Rolly watches"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="picker"><svg class="who moxie grin onearm still" x="89" y="170" width="241" height="260" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><svg class="who sully " x="524" y="180" width="182" height="250" viewBox="0 0 240 330" overflow="visible"><use href="#sully"/></svg><g class="act sway"><svg class="who rolly " x="649" y="260" width="152" height="170" viewBox="0 0 260 290" overflow="visible"><use href="#rolly"/></svg></g><g class="post post-0"><g transform="rotate(-12 326 406)"><rect x="292" y="384" width="68" height="44" rx="5" fill="#fff6e0" class="k"/><path d="M292 384l34 24 34-24" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="326" cy="408" r="7" fill="#ff4d5e" /></g></g><g class="post post-1"><g transform="rotate(9 368 388)"><rect x="334" y="366" width="68" height="44" rx="5" fill="#fff6e0" class="k"/><path d="M334 366l34 24 34-24" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="368" cy="390" r="7" fill="#ff4d5e" /></g></g><g class="post post-2"><g transform="rotate(4 395 412)"><rect x="361" y="390" width="68" height="44" rx="5" fill="#fff6e0" class="k"/><path d="M361 390l34 24 34-24" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="395" cy="414" r="7" fill="#ff4d5e" /></g></g><g class="post post-3"><g transform="rotate(-6 332 374)"><rect x="298" y="352" width="68" height="44" rx="5" fill="#fff6e0" class="k"/><path d="M298 352l34 24 34-24" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="332" cy="376" r="7" fill="#ff4d5e" /></g></g><g class="post post-4"><g transform="rotate(-18 398 388)"><rect x="364" y="366" width="68" height="44" rx="5" fill="#fff6e0" class="k"/><path d="M364 366l34 24 34-24" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="398" cy="390" r="7" fill="#ff4d5e" /></g></g><g class="post post-5"><g transform="rotate(14 362 416)"><rect x="328" y="394" width="68" height="44" rx="5" fill="#fff6e0" class="k"/><path d="M328 394l34 24 34-24" fill="none" stroke="#1d1238" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><circle cx="362" cy="418" r="7" fill="#ff4d5e" /></g></g><g class="bag"><svg class="who sack still" x="441" y="310" width="103" height="120" viewBox="0 0 120 140" overflow="visible"><use href="#sack"/></svg></g><g class="arm"><g class="reach"><path d="M0 0H100" fill="none" stroke="#1d1238" stroke-width="28"/><path d="M0 0H100" fill="none" stroke="#B79CFF" stroke-width="17.6"/></g><circle cx="0" cy="0" r="9" fill="#B79CFF" /></g><g class="hand"><circle cx="0" cy="0" r="19.5" fill="#B79CFF" class="k"/><path d="M-9 4v9M0 2v11M9 4v9" fill="none" stroke="#1d1238" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/></g></svg><div class="talk"><p class="say moxie"><b>Moxie</b> “Rolly, you will send the invitations?”</p><p class="say rolly"><b>Rolly</b> “I never send anything. I only remember.”</p><p class="say moxie"><b>Moxie</b> “Sully?”</p><p class="say sully"><b>Sully</b> “At work I never send. For Jot, I will walk them to the postbox.”</p></div></li>
+<li class="scene" id="scene-10"><h2><span>10</span> The party</h2><p class="cap">Everyone is there. The tall one. The one with the letters. One Pip. Bartholomew arrives last, having set off early.</p><svg class="art sky-party" viewBox="0 0 800 480" role="img" aria-label="A party with Willy, Sully, Jot, Moxie, Rolly, Pip, Dot, Gus and Bartholomew around a cake"><ellipse cx="400" cy="440" rx="370" ry="34" fill="#3b1e7a"/><g class="bunting"><path d="M0 30q200 60 400 0t400 0" fill="none" stroke="#fff6e0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M52 52l18 34 18-34z" fill="#ff4d5e" class="k"/><path d="M152 52l18 34 18-34z" fill="#ffd23f" class="k"/><path d="M252 52l18 34 18-34z" fill="#5ee6b5" class="k"/><path d="M352 52l18 34 18-34z" fill="#53d8e8" class="k"/><path d="M452 52l18 34 18-34z" fill="#b79cff" class="k"/><path d="M552 52l18 34 18-34z" fill="#ff7b54" class="k"/><path d="M652 52l18 34 18-34z" fill="#ff4d9d" class="k"/><path d="M752 52l18 34 18-34z" fill="#ffd23f" class="k"/></g><svg class="who willy " x="-6" y="90" width="171" height="285" viewBox="0 0 300 500" overflow="visible"><use href="#willy"/></svg><svg class="who sully " x="152" y="175" width="145" height="200" viewBox="0 0 240 330" overflow="visible"><use href="#sully"/></svg><g class="act hop"><svg class="who jot is-waving" x="283" y="170" width="164" height="205" viewBox="0 0 200 250" overflow="visible"><use href="#jot"/></svg><g transform="translate(365 178) scale(1)"><path d="M-18 0L0-44L18 0Z" fill="#53d8e8" class="k"/><circle cx="0" cy="-46" r="7" fill="#ffd23f" class="k"/></g></g><g class="act bounce"><svg class="who moxie joy" x="432" y="175" width="186" height="200" viewBox="0 0 260 280" overflow="visible"><use href="#moxie"/></svg></g><g class="act sway"><svg class="who rolly " x="589" y="153" width="202" height="225" viewBox="0 0 260 290" overflow="visible"><use href="#rolly"/></svg></g><g class="act glide"><svg class="who dot " x="100" y="384" width="100" height="82" viewBox="0 0 170 140" overflow="visible"><use href="#dot"/></svg></g><g class="act hop late"><svg class="who pip " x="236" y="376" width="77" height="90" viewBox="0 0 120 140" overflow="visible"><use href="#pip"/></svg><g transform="translate(275 390) scale(0.6)"><path d="M-18 0L0-44L18 0Z" fill="#ff4d9d" class="k"/><circle cx="0" cy="-46" r="7" fill="#ffd23f" class="k"/></g></g><rect x="350" y="402" width="140" height="60" rx="10" fill="#ff9ec4" class="k"/><path d="M350 402q17 22 35 0t35 0 35 0 35 0v-12h-140z" fill="#fff6e0" class="k"/><rect x="380" y="362" width="10" height="30" rx="3" fill="#53d8e8" class="k"/><g class="act flame b0"><path d="M385 362q-9-12 0-22 9 10 0 22z" fill="#ffd23f" class="k"/></g><rect x="416" y="362" width="10" height="30" rx="3" fill="#53d8e8" class="k"/><g class="act flame b1"><path d="M421 362q-9-12 0-22 9 10 0 22z" fill="#ffd23f" class="k"/></g><rect x="452" y="362" width="10" height="30" rx="3" fill="#53d8e8" class="k"/><g class="act flame b2"><path d="M457 362q-9-12 0-22 9 10 0 22z" fill="#ffd23f" class="k"/></g><svg class="who bart " x="517" y="364" width="127" height="100" viewBox="0 0 190 150" overflow="visible"><use href="#bart"/></svg><g class="act breathe"><svg class="who gus " x="672" y="371" width="95" height="95" viewBox="0 0 150 150" overflow="visible"><use href="#gus"/></svg></g></svg><div class="talk"><p class="say everyone"><b>Everyone</b> “SURPRISE!”</p><p class="say jot"><b>Jot</b> “Hi, hi, hi! Hi! Hi, hi!”</p><p class="say sound">(That is one for every guest.)</p></div></li>
+</ol>
+<section id="real" class="real">
+<h2>What rolly really does</h2>
+<p>Rolly the character is made up. The program is not.</p>
+<h3 class="group">Keep your people</h3><ul><li><h4>Add them</h4><p>Type one person in, or bring in your LinkedIn connections and a photos file. Every import saves a backup first.</p></li><li><h4>One card holds it all</h4><p>Emails, phone numbers, links, how you know them and how close you are. Add fields of your own, such as a birthday.</p></li><li><h4>One person, one card</h4><p>A “Possible duplicates” view shows likely doubles. Merge 2 to 20 cards, and unmerge if you got it wrong.</p></li></ul><h3 class="group">Find your people</h3><ul><li><h4>Search and filter</h4><p>Type part of a name, email, company, role or place. Filter by where you know them from, save your own views, and sort.</p></li><li><h4>Find by meaning</h4><p>Optional. Describe who you want in your own words. It needs an AI model that runs on your computer.</p></li><li><h4>Separate lists</h4><p>Keep a second rolodex, say for one event, with its own people and settings.</p></li></ul><h3 class="group">Stay in touch</h3><ul><li><h4>Write it down</h4><p>Note calls, meetings and favours, and little things such as “no balloons”. It all stays on their card.</p></li><li><h4>See patterns</h4><p>Who close to you has gone quiet, where you talk, and who helped whom. It counts what you wrote down. No AI.</p></li><li><h4>You do the sending</h4><p>rolly can draft a newsletter invite for you to copy. It never emails or messages anyone.</p></li></ul><h3 class="group">Get help, if you want it</h3><ul><li><h4>AI agents</h4><p>Give an agent a token, a secret pass. It can look people up, or also log a call. You see each change and can undo it. It cannot merge, import or export your list.</p></li><li><h4>Fill the gaps</h4><p>With your own Hunter.io key, look up a missing role, email, company, location or phone, or find colleagues. You see the most it could cost first.</p></li><li><h4>Keep it safe</h4><p>Back everything up into one file and put it back later. Export to Excel. Hide someone without deleting them.</p></li></ul>
+<div class="leaves"><h3>What leaves your computer?</h3>
+<p>Your rolodex lives in a folder on your computer, with no account to sign up for. Details leave only if you set one of these up:</p>
+<ul>
+<li><strong>A cloud AI agent.</strong> What it looks up goes to that AI's company.</li>
+<li><strong>Hunter.</strong> It gets an email or LinkedIn profile name, or a name with a company, to look someone up. Never your notes or history.</li>
+<li><strong>The remote door,</strong> for chat apps on the web. It is off until you switch it on, and has been tried only once.</li>
+</ul></div>
+</section>
+<section class="get" id="get">
+<h2>Get rolly</h2>
+<p><strong>There is no release yet.</strong> Until the first one, you build rolly yourself. The user guide shows how, one line at a time, and will show the one-line install.</p>
+<p><a class="btn" href="https://github.com/agentic-incubator/rolly/blob/main/docs/user-guide.md#1-getting-started">Getting started</a> <a class="btn alt" href="https://github.com/agentic-incubator/rolly">See the code</a></p>
+</section>
+</main>
+<footer><p>Jot, Moxie, Willy, Sully, Rolly, Pip, Dot, Gus and Bartholomew are made-up characters. Jot and Moxie come from <a href="https://github.com/agentic-incubator/willy">willy</a>, and Sully from <a href="https://github.com/agentic-incubator/sully">sully</a>. Fonts: Titan One and Nunito, under the SIL Open Font License.</p></footer>
+</body>
+</html>
