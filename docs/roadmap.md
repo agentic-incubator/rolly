@@ -38,7 +38,7 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| R2 | Installing from a release, and the install guide | **Needs testers** | Release 0.1.0 is out. Its install, start and uninstall were tried by hand on an Apple-chip Mac, and the install check repeats them on Linux and Windows. Intel Macs have not been tried, and no new person has followed the guide. |
+| R2 | Installing from a release, and the install guide | **Needs testers** | Release 0.1.0 is out. The install check passed on Linux, Windows and an Intel Mac, and an Apple-chip Mac was tried by hand. No new person has followed the guide. |
 | R3 | The `~/.rolly` folder for every copy | **Needs testers** | Built ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). Not tried on Windows or Linux by a person. |
 | R4 | Telling people what to do about "unknown developer" warnings | **Needs testers** | Written in the user guide. The install line did not set one off on a Mac; a download through a browser has not been tried. No signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 | R5 | Named collections (`--collection`) | **Needs testers** | Built. No screen for switching: you choose when you start rolly. |
@@ -98,6 +98,7 @@ Nothing here is a promise or a date.
 | D5 | Tidying old entries in the change list | **Not built** | The decision record says a rule is needed later. |
 | D6 | Links between contacts | **Not built** | For example "introduced by". |
 | D7 | Grouping people into themes | **Parked** | You parked it on 2026-12-19. |
+| D8 | Importing any spreadsheet or CSV | **Not built** | Import takes LinkedIn's file, photos and the old page's data. An agent with a changing token can add people one by one, which has not been tried with a real file. |
 
 ## Testing and code
 
@@ -219,6 +220,7 @@ suggested: usually the cheapest step that settles the question.
 | D5 | Measure growth first | Keep a year, after a backup |
 | D6 | One "introduced by" field | Full links with kinds; Leave out |
 | D7 | Leave parked | A small trial on real notes |
+| D8 | An import screen, for you only: drop in a CSV, match its columns to fields, preview, then save after a backup | A command that takes a mapping file; Leave it to agents and write down how |
 | T1 | A few browser tests for merge, fill gaps and colleagues | Keep a written hand-check list |
 | T2 | Command test against a pretend Hunter | — |
 | T3 | Leave the examples frozen | Rewrite the script to use a made-up page |
