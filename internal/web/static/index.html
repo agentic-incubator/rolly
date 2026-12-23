@@ -63,7 +63,7 @@
     <button type="button" class="chip" id="importLi">Import LinkedIn connections</button><input type="file" id="liFile" accept=".csv,text/csv" hidden>
     <button type="button" class="chip" id="importPh">Import photos</button><input type="file" id="photoJson" accept=".json,application/json" hidden>
     <button type="button" class="chip" id="exportXlsx">Export to Excel (.xlsx)</button>
-    <button type="button" class="chip" id="mergeMode" aria-pressed="false">Merge two…</button>
+    <button type="button" class="chip" id="mergeMode" aria-pressed="false">Merge…</button>
     <button type="button" class="chip" id="fillBtn" aria-pressed="false" title="Tick people, then look up what is missing about them with Hunter">Fill gaps…</button>
     <select id="sortBy" aria-label="Sort by"></select>
     <button type="button" class="chip" id="sortDir" aria-label="Sort direction">A→Z</button>
@@ -97,7 +97,7 @@
   <div class="main">
     <section class="list" aria-label="People">
       <div class="listhead"><span id="count"></span><span id="dbState">Loading your marks…</span></div>
-      <div class="mergeBar" id="mergeBar" hidden><span id="mergeInfo">Tick two people in the list to merge them.</span><button type="button" class="primary" id="mergeGo" disabled>Compare and merge…</button><button type="button" id="mergeClear">Clear</button></div>
+      <div class="mergeBar" id="mergeBar" hidden><span id="mergeInfo">Tick the people who are the same person.</span><button type="button" class="primary" id="mergeGo" disabled>Compare and merge…</button><button type="button" id="mergeClear">Clear</button></div>
       <div class="mergeBar" id="pickBar" hidden><span id="pickInfo" role="status"></span><button type="button" class="primary" id="pickGo" disabled>Fill gaps for them…</button><button type="button" id="pickAll">Use the whole list</button><button type="button" id="pickClear">Clear</button></div>
       <div id="rows"></div>
       <div class="more" id="moreWrap" hidden><button type="button" id="more">Show more</button></div>

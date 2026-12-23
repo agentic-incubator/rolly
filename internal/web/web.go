@@ -605,10 +605,16 @@ func (h *handler) undo(w http.ResponseWriter, r *http.Request) error {
 type pair struct {
 	Primary   string `json:"primary"`
 	Secondary string `json:"secondary"`
+	// Others are several to fold in at once, instead of Secondary.
+	Others []string `json:"others,omitempty"`
 }
 
 func (h *handler) mergePreview(w http.ResponseWriter, r *http.Request) error {
-	p, err := h.cfg.Core.MergePreview(r.Context(), r.URL.Query().Get("a"), r.URL.Query().Get("b"))
+	ids := r.URL.Query()["id"]
+	if len(ids) == 0 {
+		ids = []string{r.URL.Query().Get("a"), r.URL.Query().Get("b")}
+	}
+	p, err := h.cfg.Core.MergePreview(r.Context(), ids...)
 	if err != nil {
 		return err
 	}
@@ -619,6 +625,13 @@ func (h *handler) merge(w http.ResponseWriter, r *http.Request) error {
 	var in pair
 	if err := read(w, r, &in); err != nil {
 		return err
+	}
+	if len(in.Others) > 0 {
+		changes, err := h.cfg.Core.MergeMany(r.Context(), core.Owner, in.Primary, in.Others)
+		if err != nil {
+			return err
+		}
+		return send(w, changed{Change: changes[len(changes)-1], ID: in.Primary})
 	}
 	_, change, err := h.cfg.Core.Merge(r.Context(), core.Owner, in.Primary, in.Secondary)
 	if err != nil {

@@ -60,7 +60,7 @@
   let drawnShape = '';        // the set-up the open card was drawn with
   let revision = 0;           // moves whenever anything in the rolodex changes
   let mergeMode = false;
-  const mergeSel = [];        // up to two {id, name}
+  const mergeSel = [];        // the {id, name} ticked to merge, in the order ticked
   let pickMode = false;
   const picked = new Map();     // id -> name, the people ticked for filling gaps
   let comparing = false;      // the compare-and-merge screen is open in the card
@@ -216,7 +216,7 @@
     }
     if (ck) {
       const i = mergeSel.findIndex(x => x.id === ck.dataset.mid);
-      if (ck.checked) { if (i < 0) mergeSel.push({id: ck.dataset.mid, name: ck.dataset.name}); while (mergeSel.length > 2) mergeSel.shift(); }
+      if (ck.checked) { if (i < 0) mergeSel.push({id: ck.dataset.mid, name: ck.dataset.name}); }
       else if (i >= 0) mergeSel.splice(i, 1);
       mergeBar(); drawList(); return;
     }
@@ -529,7 +529,7 @@
     }
     const cp = t.closest('[data-copy]');
     if (cp) { const p = navigator.clipboard ? navigator.clipboard.writeText(cp.dataset.copy) : Promise.reject(new Error('no clipboard')); p.then(() => { cp.textContent = 'Copied'; }, () => { cp.textContent = 'Select it'; }); return; }
-    if (t.id === 'mergeDo') { const c = $('card').querySelector('input[name=mprim]:checked'); if (!c) return; const other = mergeSel.find(x => x.id !== c.value); if (other) doMerge(c.value, other.id); return; }
+    if (t.id === 'mergeDo') { const c = $('card').querySelector('input[name=mprim]:checked'); if (!c) return; const others = mergeSel.map(x => x.id).filter(id => id !== c.value); if (others.length) doMerge(c.value, others); return; }
     if (t.id === 'mergeCancel') { if (sel) open(sel); else emptyCard(); return; }
     const un = t.closest('[data-unmerge]');
     if (un && sel) { act(() => api('POST', '/api/unmerge', {primary: sel, secondary: un.dataset.unmerge})); return; }
@@ -613,18 +613,20 @@
 
   // ---- merging ----
 
+  const MERGE_MOST = 20;
   function mergeBar() {
     $('mergeBar').hidden = !mergeMode; if (!mergeMode) return;
     const names = mergeSel.map(x => x.name || 'Unknown');
-    $('mergeInfo').textContent = mergeSel.length === 0 ? 'Tick two people in the list to merge them.' : mergeSel.length === 1 ? `Selected: ${names[0]}. Tick one more.` : `Selected: ${names[0]} and ${names[1]}.`;
-    $('mergeGo').disabled = mergeSel.length !== 2;
+    const n = mergeSel.length;
+    $('mergeInfo').textContent = n === 0 ? 'Tick the people who are the same person.' : n === 1 ? `Selected: ${names[0]}. Tick at least one more.` : n > MERGE_MOST ? `${n} ticked. Merge at most ${MERGE_MOST} at a time.` : `${n} selected: ${names.join(', ')}.`;
+    $('mergeGo').disabled = n < 2 || n > MERGE_MOST;
   }
   $('mergeMode').addEventListener('click', e => { if (!mergeMode && pickMode) setPick(false); mergeMode = !mergeMode; if (!mergeMode) mergeSel.length = 0; e.currentTarget.setAttribute('aria-pressed', String(mergeMode)); mergeBar(); drawList(); });
   $('mergeClear').addEventListener('click', () => { mergeSel.length = 0; mergeBar(); drawList(); });
   $('mergeGo').addEventListener('click', async () => {
-    if (mergeSel.length !== 2) return;
+    if (mergeSel.length < 2) return;
     let pre;
-    try { pre = await api('GET', `/api/merge?a=${encodeURIComponent(mergeSel[0].id)}&b=${encodeURIComponent(mergeSel[1].id)}`); }
+    try { pre = await api('GET', '/api/merge?' + mergeSel.map(x => 'id=' + encodeURIComponent(x.id)).join('&')); }
     catch (err) { if (!(err instanceof SignedOut)) $('mergeInfo').textContent = 'Couldn\u2019t compare them: ' + say(err); return; }
     flushNote(); comparing = true;
     const col = side => {
@@ -638,15 +640,15 @@
         h('span', {class: 'note'}, 'Sources: ' + ((c.memberships || []).map(mem => label('source', mem.source)).join(', ') || 'none')),
         h('span', {class: 'note'}, `${n} logged ${many(n, 'interaction', 'interactions')} \u00b7 closeness ${label('closeness', f.closeness || fallback('closeness'))}${f.note ? ' \u00b7 has notes' : ''}`));
     };
-    fill($('card'), sec('Merge two records',
-      h('p', {class: 'note'}, 'Pick the record to keep as the main one. The other is folded into it: emails, links, sources, interaction log, notes and photo are combined, empty fields are filled from it, and it leaves the list. Nothing is deleted, and you can unmerge later from the main record.'),
+    fill($('card'), sec(`Merge ${pre.sides.length} records`,
+      h('p', {class: 'note'}, 'Pick the record to keep as the main one. The others are folded into it: emails, links, sources, interaction log, notes and photo are combined, empty fields are filled from them, and they leave the list. Nothing is deleted, and you can unmerge each one later from the main record.'),
       h('div', {class: 'mgrid'}, pre.sides.map(col)),
       h('div', {class: 'formbtns'}, h('button', {type: 'button', class: 'primary', id: 'mergeDo'}, 'Merge'), h('button', {type: 'button', id: 'mergeCancel'}, 'Cancel')),
       h('div', {class: 'note', id: 'saveState'})));
     if (innerWidth <= 860) $('card').scrollIntoView({behavior: 'auto'});
   });
-  async function doMerge(primary, secondary) {
-    try { await api('POST', '/api/merge', {primary, secondary}); }
+  async function doMerge(primary, others) {
+    try { await api('POST', '/api/merge', {primary, others}); }
     catch (err) { if (!(err instanceof SignedOut)) saved('Couldn\u2019t merge: ' + say(err)); return; }
     mergeSel.length = 0; mergeMode = false; $('mergeMode').setAttribute('aria-pressed', 'false'); mergeBar();
     await refreshList(); await open(primary);
