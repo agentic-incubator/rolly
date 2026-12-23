@@ -38,11 +38,11 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| R1 | First release | **Planned** | Build step 9. The set-up is built; the upload and signed build record have never run. |
-| R2 | Installer, install check and install guide | **Needs testers** | Scripts, their check and the guide (user guide, section 1) are written. None has met a real release. |
+| R2 | Installing from a release, and the install guide | **Needs testers** | Release 0.1.0 is out. Its install, start and uninstall were tried by hand on an Apple-chip Mac, and the install check repeats them on Linux and Windows. Intel Macs have not been tried, and no new person has followed the guide. |
 | R3 | The `~/.rolly` folder for every copy | **Needs testers** | Built ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). Not tried on Windows or Linux by a person. |
-| R4 | Telling people what to do about "unknown developer" warnings | **Needs testers** | Written in the user guide. Not tried with a real download. No signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
+| R4 | Telling people what to do about "unknown developer" warnings | **Needs testers** | Written in the user guide. The install line did not set one off on a Mac; a download through a browser has not been tried. No signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 | R5 | Named collections (`--collection`) | **Needs testers** | Built. No screen for switching: you choose when you start rolly. |
+| R6 | The install check on Macs | **Partly built** | It runs on its own after a release, but GitHub often has no Mac free, so it may not run at all. More are not expected before March 2027. |
 
 ## Screens and computers
 
@@ -119,7 +119,7 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| O1 | Explainer page, privacy guide, agent skills | **Planned** | Build step 10. |
+| O1 | Explainer page, privacy guide, agent skills | **Partly built** | Build step 10. The explainer page ([index.html](index.html)) is written but not published. The other two are not started. |
 
 ## Left out on purpose
 
@@ -194,11 +194,11 @@ suggested: usually the cheapest step that settles the question.
 
 | ID | Suggested | Other options |
 |---|---|---|
-| R1 | Try the workflow as a pre-release first, then publish | Publish 0.1.0 straight from the waiting pull request; Stay build-from-source for now |
+| R6 | Until Macs are free, run the install line by hand on a Mac after each release | Rent a Mac runner elsewhere; Leave it |
 | S1 | One pass through the user guide in a Windows virtual machine | Ask a Windows user to try it; Call Windows experimental |
 | S2 | Click through once in Firefox and Safari | Add an automated browser test for these flows; State Chrome as the tested browser |
 | S3 | Open a practice export in both | Add a check against the file format in tests |
-| S4 | One short hand-check list, run before the first release | Automated browser tests |
+| S4 | One short hand-check list, run before each release | Automated browser tests |
 | H1 | Add the source to what agents read, respecting hidden fields | Add only a yes-or-no "has Hunter facts"; Leave agents as they are and record that |
 | H2 | Keep it out: agents cannot spend credits | One person at a time, with a daily limit; Agent asks, owner approves |
 | H3 | Search each distinct company among the ticked, with one cost check | Leave as one card at a time |
@@ -222,7 +222,7 @@ suggested: usually the cheapest step that settles the question.
 | T1 | A few browser tests for merge, fill gaps and colleagues | Keep a written hand-check list |
 | T2 | Command test against a pretend Hunter | — |
 | T3 | Leave the examples frozen | Rewrite the script to use a made-up page |
-| X1 | Ask one reviewer before the first release | An automated security review now, a person later; Call the door experimental |
+| X1 | Ask one reviewer before the next release | An automated security review now, a person later; Call the door experimental |
 | X2 | Write the missing tests | — |
 | X3 | Keep and document | Limit requests per caller |
 | O1 | Privacy guide first | Explainer page first; Agent skills first |
