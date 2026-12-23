@@ -32,16 +32,12 @@ On Windows it is **PowerShell**.
 - [Install rolly](#install-rolly)
 - [If your computer warns you](#if-your-computer-warns-you)
 - [Check a download yourself](#check-a-download-yourself)
-- [Build it yourself, until the first release](#build-it-yourself-until-the-first-release)
+- [Build it yourself](#build-it-yourself)
 - [Set up and open](#set-up-and-open)
 - [Keeping separate lists](#keeping-separate-lists)
 - [Uninstall](#uninstall)
 
 ### Install rolly
-
-> **There is no release yet.** These lines will stop with a message until the first one is made.
-> Nobody has tried them with a real release. For now,
-> [build it yourself](#build-it-yourself-until-the-first-release).
 
 **Mac or Linux:**
 
@@ -104,15 +100,15 @@ Get-FileHash <the file>
 
 A match means the file arrived in one piece. It does **not** prove who made it, because both files
 come from the same place. If you have [GitHub's `gh` tool](https://cli.github.com), this asks
-GitHub whether rolly's own build made the file. It has not been tried yet:
+GitHub whether rolly's own build made the file:
 
 ```bash
 gh attestation verify <the file> --repo agentic-incubator/rolly
 ```
 
-### Build it yourself, until the first release
+### Build it yourself
 
-You need [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
+Most people do not need this: use the install line above. To build it, you need [Git](https://git-scm.com) and [Go](https://go.dev) 1.26 or newer.
 
 ![Four steps: build, set up, open, add people](images/first-run.svg)
 

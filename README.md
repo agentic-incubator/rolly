@@ -1,5 +1,7 @@
 # rolly
 
+[![The illustrated explainer: Rolly, Moxie and Jot plan a party. What rolly does, how to install it and how to remove it](docs/assets/explainer-badge.svg)](https://agentic-incubator.github.io/rolly/)
+
 [![CI](https://github.com/agentic-incubator/rolly/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agentic-incubator/rolly/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/agentic-incubator/rolly)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/agentic-incubator/rolly)](https://github.com/agentic-incubator/rolly/releases)
@@ -14,8 +16,8 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 [sully](https://github.com/agentic-incubator/sully) sorts mail, and rolly remembers people.
 
 > [!NOTE]
-> **Early days, and no release yet:** you build rolly from source. New here? Read the
-> [user guide](docs/user-guide.md). Working on the code? Read the
+> **Early days.** New here? Read the [user guide](docs/user-guide.md), or the
+> [illustrated explainer](https://agentic-incubator.github.io/rolly/). Working on the code? Read the
 > [maintainer guide](docs/maintainer-guide.md). What is not built or not yet tried is in the
 > [roadmap](docs/roadmap.md).
 
@@ -40,7 +42,7 @@ It is the third of a family: [willy](https://github.com/agentic-incubator/willy)
 
 ## What works today
 
-**Install.** There is no release yet, so these lines do not work until the first one is made.
+**Install.** One line: the first is for Mac and Linux, the second for Windows.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.sh | sh
@@ -50,9 +52,18 @@ curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/instal
 irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/install.ps1 | iex
 ```
 
-The first is for Mac and Linux, the second for Windows. The
-[user guide](docs/user-guide.md#1-getting-started) covers warnings your computer may show, checking
-a download, building rolly yourself and uninstalling without losing your contacts.
+**Remove.** This takes away the program and keeps your contacts, backups and settings.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.sh | sh
+```
+
+```powershell
+irm https://raw.githubusercontent.com/agentic-incubator/rolly/main/uninstall.ps1 | iex
+```
+
+The [user guide](docs/user-guide.md#1-getting-started) covers warnings your computer may show,
+checking a download and building rolly yourself.
 
 | Command | What it does |
 |---|---|

@@ -10,7 +10,7 @@ What is open is in `docs/roadmap.md`. build step 8 of 10 (the opt-in remote door
 owner on 2026-12-21. The owner tried it once on 2026-12-20 with Claude on the web, a practice
 rolodex and a tunnel they ran; it has not been tried with ChatGPT or with real data. Step 9
 (packaging and releases) was started on 2026-12-21: the licence is MIT, the notices and the release
-set-up are built, and no release has been made. The first release needs the owner's yes. Step 7 (pattern reports,
+set-up are built. The first release, 0.1.0, was made on 2026-12-23; each release needs the owner's yes. Step 7 (pattern reports,
 meaning-based search and the RuVector trial) was approved on 2026-12-19.
 After two RuVector trials (ADR-005) the owner decided on
 2026-12-19 to leave RuVector out: rolly has one engine for meaning-based search, the built-in one.
