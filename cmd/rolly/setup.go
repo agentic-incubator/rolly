@@ -49,30 +49,8 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 	if err != nil {
 		return err
 	}
-	// The folders that are not there yet, deepest first, so that a refusal can take them away again.
-	var missing []string
-	for d := dir; ; d = filepath.Dir(d) {
-		if _, err := os.Stat(d); !errors.Is(err, os.ErrNotExist) {
-			break
-		}
-		missing = append(missing, d)
-	}
-	found, err := datadir.MakeLayout(dir)
+	found, line, _, err := makeDataDir(dir)
 	if err != nil {
-		return fmt.Errorf("make the data folder %s: %w", dir, err)
-	}
-	// Ask git before a single contact can land here.
-	line, ok, err := gitProblem(found.Dir)
-	if err == nil && !ok {
-		err = fmt.Errorf("%s. Nothing was set up", line)
-	}
-	if err != nil {
-		if len(missing) > 0 {
-			// Take away the empty folders just made. Remove only ever deletes an empty folder.
-			for _, d := range append([]string{found.Backups(), found.Imports(), found.Photos()}, missing...) {
-				_ = os.Remove(d)
-			}
-		}
 		return err
 	}
 
@@ -98,19 +76,63 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 		return err
 	}
 
-	was, had, err := datadir.ReadConfig(a.env.ConfigPath())
+	next, err := a.remember(found)
 	if err != nil {
 		return err
 	}
-	// Making a collection by name leaves the default alone. The exception is the default collection
-	// itself, when there is no default yet.
-	remember := a.collection == "" || (a.collection == datadir.DefaultCollection && !had)
-	if !remember {
-		a.out("Open it by adding --collection %s to a command. What opens without it has not changed.\n", a.collection)
+	a.out("Git: %s.\nNext: `rolly doctor%s` to check it, then `rolly import%s` to bring your data in.\n", line, next, next)
+	return nil
+}
+
+// makeDataDir makes the data folder and asks git about it before a single contact can land there.
+// line says how git sees it. drop takes away again the empty folders this call made.
+func makeDataDir(dir string) (found datadir.Found, line string, drop func(), err error) {
+	// The folders that are not there yet, deepest first.
+	var missing []string
+	for d := dir; ; d = filepath.Dir(d) {
+		if exists(d) {
+			break
+		}
+		missing = append(missing, d)
 	}
-	if path := a.env.SavePath(); remember && (!had || was.DataDir != found.Dir) {
+	found, err = datadir.MakeLayout(dir)
+	if err != nil {
+		return found, "", nil, fmt.Errorf("make the data folder %s: %w", dir, err)
+	}
+	drop = func() {
+		if len(missing) > 0 {
+			// Remove only ever deletes an empty folder.
+			for _, d := range append([]string{found.Backups(), found.Imports(), found.Photos()}, missing...) {
+				_ = os.Remove(d)
+			}
+		}
+	}
+	line, ok, err := gitProblem(found.Dir)
+	if err == nil && !ok {
+		err = fmt.Errorf("%s. Nothing was set up", line)
+	}
+	if err != nil {
+		drop()
+		return found, "", nil, err
+	}
+	return found, line, drop, nil
+}
+
+// remember makes found the folder that opens by default, unless it was made as a collection by
+// name. The exception is the default collection itself, when there is no default yet. next is what
+// to add to a following command so that it opens this folder.
+func (a *app) remember(found datadir.Found) (next string, err error) {
+	was, had, err := datadir.ReadConfig(a.env.ConfigPath())
+	if err != nil {
+		return "", err
+	}
+	if a.collection != "" && (a.collection != datadir.DefaultCollection || had) {
+		a.out("Open it by adding --collection %s to a command. What opens without it has not changed.\n", a.collection)
+		return " --collection " + a.collection, nil
+	}
+	if path := a.env.SavePath(); !had || was.DataDir != found.Dir {
 		if err := datadir.WriteConfig(path, datadir.Config{DataDir: found.Dir}); err != nil {
-			return fmt.Errorf("remember the folder in %s: %w", path, err)
+			return "", fmt.Errorf("remember the folder in %s: %w", path, err)
 		}
 		if had && was.DataDir != "" {
 			a.out("The settings file %s pointed at %s. It now points at %s.\n", path, was.DataDir, found.Dir)
@@ -118,12 +140,7 @@ func cmdInit(ctx context.Context, a *app, args []string) error {
 			a.out("Wrote the folder's full path to %s, so rolly finds it from anywhere.\n", path)
 		}
 	}
-	next := ""
-	if !remember {
-		next = " --collection " + a.collection
-	}
-	a.out("Git: %s.\nNext: `rolly doctor%s` to check it, then `rolly import%s` to bring your data in.\n", line, next, next)
-	return nil
+	return "", nil
 }
 
 // initDir says which folder `rolly init` sets up. Without --data-dir it keeps to the folder the
@@ -155,6 +172,11 @@ func initDir(a *app) (string, error) {
 		}
 	}
 	return a.env.DefaultDataDir(), nil
+}
+
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return !errors.Is(err, os.ErrNotExist)
 }
 
 func hasRolodex(dir string) bool {
@@ -223,7 +245,7 @@ func cmdDoctor(ctx context.Context, a *app, args []string) error {
 	db, err := store.Open(ctx, found.DB())
 	if err != nil {
 		if errors.Is(err, store.ErrNoDatabase) {
-			say(false, "The data folder has no database in it. To start an empty rolodex there: rolly init --data-dir %s. To put a backup back, unzip it into that folder first", found.Dir)
+			say(false, "The data folder has no database in it. To start an empty rolodex there: rolly init --data-dir %s. To put a backup back: rolly restore <backup.zip> --data-dir %s", found.Dir, found.Dir)
 		} else {
 			say(false, "The database cannot be opened: %v", err)
 		}

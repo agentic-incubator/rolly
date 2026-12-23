@@ -91,7 +91,7 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| D1 | One-step `rolly restore` | **Planned** | Waits for packaging (build step 9). By hand it takes two steps. |
+| D1 | One-step `rolly restore` | **Needs testers** | Built, on the command line only. It restores only where there are no contacts. |
 | D2 | Clearing out unused photo files | **Not built** | Waits for you to ask, because it deletes files. |
 | D3 | Faster search index | **Not built** | Only if it is ever needed. |
 | D4 | A view's saved sort order | **Partly built** | Stored but not used. |
@@ -215,7 +215,6 @@ suggested: usually the cheapest step that settles the question.
 | C2 | Leave out until someone asks | Check its published address and add it |
 | C3 | Write up one named tunnel service | Leave the choice to the user, with a checklist |
 | M1 | A timing test with a few thousand made-up people | Try LM Studio once; Say what was tried and stop there |
-| D1 | `rolly restore <zip>` into a new folder only | Restore button in set-up |
 | D2 | A command that lists them, and deletes only on `--yes` | Leave them |
 | D3 | Measure with a few thousand made-up people first | Add SQLite full-text search |
 | D4 | Use it when the view is picked | Remove the setting |

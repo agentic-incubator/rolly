@@ -59,6 +59,7 @@ go build -o rolly ./cmd/rolly
 | `rolly import linkedin <Connections.csv>` | Brings in a LinkedIn connections file. |
 | `rolly import photos <photos-thumbs.json>` | Brings in a photos file. |
 | `rolly backup` | Saves the database and every photo into one file. Add `--to <folder>` to put it somewhere else. |
+| `rolly restore <backup.zip>` | Puts a backup back, only into a folder with no contacts in it. `--collection` or `--data-dir` says where. |
 | `rolly find <words>` | Looks people up by name, email, company, role or place. With `--view`, `--source`, `--details`, `--sort` and `--reverse` it lists people the way the screen does. |
 | `rolly show <id>` | Shows everything about one person. The id is the code at the start of each line `find` prints. |
 | `rolly insights` | Lists the pattern reports. `rolly insights going_cold` prints one: who is going cold, who is out of rhythm, where you talk, give and take, shared ground. |
@@ -155,8 +156,9 @@ When a newer rolly needs to change the database's shape, it first saves a copy o
 your `backups` folder, tells you where, and stops if it cannot make the copy.
 
 Every import saves a backup first, and can be run again without losing your notes or edits. To put a
-backup back, unzip it into an empty folder and run `rolly init --data-dir <that folder>`. To keep
-your data somewhere else, say where when you set up: `rolly init --data-dir ~/rolodex`.
+backup back, run `rolly restore <backup.zip>`. It restores only into a folder with no contacts in
+it, so add `--collection <name>` to put it beside the ones you have. To keep your data somewhere
+else, say where when you set up: `rolly init --data-dir ~/rolodex`.
 
 ## Connecting an AI agent
 

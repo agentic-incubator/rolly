@@ -296,6 +296,51 @@ func TestABackupCanBePutBack(t *testing.T) {
 	wantAll(t, w.ok("backup"), "the database and 1 photo")
 }
 
+func TestRestore(t *testing.T) {
+	w := newWorld(t)
+	w.ok("init")
+	w.write("page/contacts.json", pageContacts)
+	w.write("page/marks.json", pageMarks)
+	w.ok("import", "page", "page")
+	away := t.TempDir()
+	w.ok("backup", "--to", away)
+	zips, _ := filepath.Glob(filepath.Join(away, "rolly-backup-*.zip"))
+	if len(zips) != 1 {
+		t.Fatalf("want one backup, got %v", zips)
+	}
+
+	// Contacts that are there are never overwritten; beside them is fine.
+	_, errOut, code := w.rolly("restore", zips[0])
+	if code != exitFailure {
+		t.Fatalf("restore over a rolodex: exit %d", code)
+	}
+	wantAll(t, errOut, "never overwrites", "--collection")
+	wantAll(t, w.ok("restore", zips[0], "--collection", "copy"), "Restored the backup", "has not changed", "Hunter key")
+	wantAll(t, w.ok("doctor", "--collection", "copy"), "All good.", "2 people in the list")
+
+	// The database is lost but the folder remains: restore puts it back where it was.
+	db := filepath.Join(w.env.DefaultDataDir(), "rolly.db")
+	for _, p := range []string{db, db + "-wal", db + "-shm"} {
+		if err := os.Remove(p); err != nil && !os.IsNotExist(err) {
+			t.Fatal(err)
+		}
+	}
+	wantAll(t, w.ok("restore", zips[0]), "Restored the backup into "+w.env.DefaultDataDir())
+	wantAll(t, w.ok("doctor"), "All good.", "2 people in the list")
+
+	// A new computer: nothing is set up, and the backup becomes the default.
+	w2 := newWorld(t)
+	wantAll(t, w2.ok("restore", zips[0]), w2.env.DefaultDataDir(), "Wrote the folder's full path")
+	wantAll(t, w2.ok("find", "ada"), "Ada Example")
+
+	// A file that is no backup leaves nothing behind.
+	w3 := newWorld(t)
+	_, _, code = w3.rolly("restore", w3.write("notes.zip", "hello"))
+	if code != exitFailure || exists(w3.env.Root()) {
+		t.Errorf("a bad file: exit %d, folder left: %v", code, exists(w3.env.Root()))
+	}
+}
+
 // rolly never makes a data folder or a database by mistake, and never quietly opens an empty one.
 func TestNothingIsMadeByMistake(t *testing.T) {
 	w := newWorld(t)

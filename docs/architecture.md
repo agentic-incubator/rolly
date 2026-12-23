@@ -45,7 +45,7 @@ rolly is one Go program. Inside, it is split into packages with one job each.
 
 | Part | Job |
 |---|---|
-| `cmd/rolly` | The commands: `init`, `collections`, `doctor`, `import`, `backup`, `serve`, `mcp`, `find`, `show`, `insights`, `enrich`, `embed`, `similar`, `meta`, `demo`, `licenses`, `version` |
+| `cmd/rolly` | The commands: `init`, `collections`, `doctor`, `import`, `backup`, `restore`, `serve`, `mcp`, `find`, `show`, `insights`, `enrich`, `embed`, `similar`, `meta`, `demo`, `licenses`, `version` |
 | `internal/datadir` | Finds the data folder, reads and writes the settings file, and asks git whether the folder is safe from commits |
 | `internal/store` | The SQLite database: tables and upgrades between versions. It opens a database but never makes one by accident |
 | `internal/meta` | The definitions of fields, lists, views and settings, and the starter set |
@@ -195,8 +195,8 @@ A box you emptied stays empty. Removing the layer takes back everything it fille
 - **Unmerge** follows the same rule for what the merge added to your marks. A closeness or status you
   changed after the merge stays as you set it.
 - **An import is not undone from the journal.** `rolly import` saves a backup first, and that backup
-  is the way back: unzip it into an empty folder, then run `rolly init --data-dir <that folder>`.
-  rolly finds the database, leaves it as it is, and points itself at that folder.
+  is the way back: `rolly restore <backup.zip>`. It takes only the database and photos from the file,
+  and writes only where there are no contacts.
 
 ### Bringing data in
 

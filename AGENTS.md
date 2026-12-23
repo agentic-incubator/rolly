@@ -123,7 +123,7 @@ before changing anything.
 | `internal/enrich/` | Who can be looked up with Hunter, what it may cost, and the run itself. It changes the rolodex only through `internal/core` |
 | `internal/pagerules/` | The rolodex page's text rules, carried over exactly and checked against `testdata/page_golden.json` |
 | `internal/pagedata/` | Reads a folder holding a copy of the page's data |
-| `internal/backup/` | Saves the database and photos into one file |
+| `internal/backup/` | Saves the database and photos into one file, and puts one back |
 | `internal/intake/` | Runs an import safely: a backup first, then the import, then a kept copy of the file |
 | `internal/export/` | Writes the Excel file, with the standard library only |
 | `internal/auth/` | The sign-in code and the browser sessions |

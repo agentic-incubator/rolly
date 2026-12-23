@@ -63,7 +63,7 @@ unmerge, and re-import without losing edits.
   come with the web app (step 4).
 - **Putting a backup back takes two steps by hand:** unzip it into an empty folder, then run
   `rolly init --data-dir <that folder>`. A test does exactly this. A one-step `rolly restore` command
-  was pencilled in for step 5 and did not come with it; it now waits for packaging (step 9).
+  was pencilled in for step 5 and did not come with it. It was built with packaging (step 9).
 - **The file of page-rule examples cannot be remade from the repo.** It was made by running the
   page's own code, which is private, on made-up input. The script that did it is kept out of the
   repo for that reason.

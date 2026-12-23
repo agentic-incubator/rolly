@@ -94,6 +94,7 @@ func init() {
 		{"import", "Bring data in: the rolodex page's data, a LinkedIn file, or photos",
 			"import page <folder> [--marks first|skip|replace]\n  rolly import linkedin <Connections.csv>\n  rolly import photos <photos-thumbs.json>", cmdImport},
 		{"backup", "Save everything into one file", "backup [--to <folder>]", cmdBackup},
+		{"restore", "Put a backup back, into a place with no contacts in it", "restore <backup.zip> [--collection <name> | --data-dir <folder>]", cmdRestore},
 		{"serve", "Open your rolodex in a browser, on this computer only", "serve [--port <number>] [--remote-port <number>]", cmdServe},
 		{"mcp", "Let an AI agent on this computer use your rolodex (the agent starts this itself)", "mcp", cmdMCP},
 		{"find", "Look people up, or list them the way the screen does",
@@ -256,7 +257,7 @@ func (a *app) open(ctx context.Context) (*opened, error) {
 		return nil, errNoCollection(a.collection)
 	}
 	if errors.Is(err, store.ErrNoDatabase) {
-		return nil, fmt.Errorf("the data folder %s (from %s) has no database in it. To start an empty rolodex there: rolly init --data-dir %s. To put a backup back, unzip it into that folder first", found.Dir, found.From, found.Dir)
+		return nil, fmt.Errorf("the data folder %s (from %s) has no database in it. To start an empty rolodex there: rolly init --data-dir %s. To put a backup back: rolly restore <backup.zip> --data-dir %s", found.Dir, found.From, found.Dir, found.Dir)
 	}
 	if err != nil {
 		return nil, err

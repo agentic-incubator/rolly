@@ -297,18 +297,23 @@ somewhere else too:
 A backup covers one collection. Back up each one, such as with
 `./rolly backup --collection ces-2027`.
 
-**To get a backup back:** unzip it into a new, empty folder, then run:
+**To get a backup back**, give the file to `restore`:
 
 ```bash
-./rolly init --data-dir <that folder>
+./rolly restore <the backup file>
 ```
 
-From then on rolly uses that folder.
+- It restores only into a folder with no contacts in it. It never writes over your people.
+- To look at a backup beside what you have, add `--collection old-copy`.
+- Agent tokens come back as they were when the backup was made. One you switched off later works
+  again, so check **Agents** in set-up. Connected chat apps and the remote door come back too.
+- Your Hunter key is not in a backup. Add it again.
 
 ## 14. When something goes wrong
 
 | You see | Try this |
 |---|---|
+| "there are contacts in ... already" | Restore beside them: add `--collection <new name>` |
 | "there is no collection called ..." | Check the spelling with `./rolly collections` |
 | "This browser is not signed in", or the link fails | Run `./rolly serve` again and use the new link |
 | rolly will not start because another one is running | Stop the other one, or add `--port 7700` |
