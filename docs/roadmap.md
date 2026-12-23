@@ -120,7 +120,7 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| O1 | Explainer page, privacy guide, agent skills | **Planned** | Build step 10. |
+| O1 | Explainer page, privacy guide, agent skills | **Partly built** | Build step 10. The explainer page ([index.html](index.html)) is written but not published. The other two are not started. |
 
 ## Left out on purpose
 

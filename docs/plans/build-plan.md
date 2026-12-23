@@ -575,7 +575,8 @@ computer.
 
 ## Step 10: Explainer and docs
 
-- The explainer page in willy's style.
+- The explainer page in willy's style. Written on 2026-12-23 as [`docs/index.html`](../index.html), a
+  story called “The Party List”. It is not published yet.
 - The README, the privacy guide and agent skills.
 - An honesty pass: every claim in the docs checked against what the code does.
 
