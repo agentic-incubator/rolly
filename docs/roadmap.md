@@ -38,7 +38,7 @@ Nothing here is a promise or a date.
 
 | ID | Item | Status | Where it stands |
 |---|---|---|---|
-| R2 | Installing from a release, and the install guide | **Needs testers** | Release 0.1.0 is out. Its install, start and uninstall were tried by hand on an Apple-chip Mac, and the install check repeats them on Linux and Windows. Intel Macs have not been tried, and no new person has followed the guide. |
+| R2 | Installing from a release, and the install guide | **Needs testers** | Release 0.1.0 is out. The install check passed on Linux, Windows and an Intel Mac, and an Apple-chip Mac was tried by hand. No new person has followed the guide. |
 | R3 | The `~/.rolly` folder for every copy | **Needs testers** | Built ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). Not tried on Windows or Linux by a person. |
 | R4 | Telling people what to do about "unknown developer" warnings | **Needs testers** | Written in the user guide. The install line did not set one off on a Mac; a download through a browser has not been tried. No signing for now ([ADR-009](adr/ADR-009-rolly-folder-and-collections.md)). |
 | R5 | Named collections (`--collection`) | **Needs testers** | Built. No screen for switching: you choose when you start rolly. |
